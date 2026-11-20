@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: getOfferSsp
+qq:
+  bot:
+    app-id: ${QQ_BOT_APP_ID}
+    secret: ${QQ_BOT_SECRET}
