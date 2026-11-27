@@ -1,0 +1,2 @@
+{"type":"message","id":"9125ae44-8899-4560-b7a9-01706844cdf9","parentId":"dc72bc89-ba46-9286-b7af-12b43550a572","timestamp":1795438957.626503000,"role":"USER","content":"我叫什么？"}
+{"type":"message","id":"ac596296-6a25-9470-b5ba-38f0224ee475","parentId":"9125ae44-8899-4560-b7a9-01706844cdf9","timestamp":1795438957.626505000,"role":"ASSISTANT","content":"你叫**小明** 😊"}

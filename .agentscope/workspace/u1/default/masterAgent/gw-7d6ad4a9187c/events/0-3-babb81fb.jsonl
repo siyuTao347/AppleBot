@@ -1,0 +1,4 @@
+{"type":"message","id":"11f8c53c-392c-42cf-ae49-a2f6ce40babb","timestamp":1795438956.819572000,"role":"USER","content":"我叫小明，记住这个名字"}
+{"type":"message","id":"604a5b8a-b213-48e3-9b1b-b74761d1e099","parentId":"11f8c53c-392c-42cf-ae49-a2f6ce40babb","timestamp":1795438956.819625000,"role":"USER","content":"我叫小明，记住这个名字"}
+{"type":"message","id":"c559d9f7-4503-4e8d-b200-4c518ad4b39c","parentId":"604a5b8a-b213-48e3-9b1b-b74761d1e099","timestamp":1795438956.819629000,"role":"USER","content":"我叫小明，记住这个名字"}
+{"type":"message","id":"dc72bc89-ba46-9286-b7af-12b43550a572","parentId":"c559d9f7-4503-4e8d-b200-4c518ad4b39c","timestamp":1795438956.819631000,"role":"ASSISTANT","content":"已记住 — 你的名字是**小明** ✅  \n我会在后续对话中使用这个名字，并持续保留在长期记忆中。"}

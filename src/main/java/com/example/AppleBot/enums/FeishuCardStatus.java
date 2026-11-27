@@ -1,0 +1,22 @@
+package com.example.AppleBot.enums;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum FeishuCardStatus {
+
+    THINKING("正在思考…"),
+    PROCESSING("正在处理："),
+    EXECUTING("正在执行："),
+    STOPPED("已停止"),
+    FAILED("生成中断"),
+    COMPLETED("已完成");
+
+    private final String text;
+
+    public String withDetail(String detail) {
+        return text + detail;
+    }
+}

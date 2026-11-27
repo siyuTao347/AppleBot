@@ -1,0 +1,238 @@
+package com.example.AppleBot.channels;
+
+import com.example.AppleBot.enums.FeishuCardAction;
+import com.example.AppleBot.enums.FeishuCardElement;
+import com.example.AppleBot.enums.FeishuCardStatus;
+import com.example.AppleBot.enums.FeishuMsgType;
+import com.example.AppleBot.enums.FeishuReplyText;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.lark.oapi.Client;
+import com.lark.oapi.service.cardkit.v1.enums.CardTypeEnum;
+import com.lark.oapi.service.cardkit.v1.model.*;
+import com.lark.oapi.service.im.v1.model.ReplyMessageReq;
+import com.lark.oapi.service.im.v1.model.ReplyMessageReqBody;
+import com.lark.oapi.service.im.v1.model.ReplyMessageResp;
+import io.agentscope.core.event.*;
+import io.agentscope.core.message.GenerateReason;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.StringUtils;
+import reactor.core.publisher.Flux;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+
+@Slf4j
+public class FeishuCardRenderer {
+
+    private static final long THROTTLE_MS = 300L;
+
+    private final Client apiClient;
+    private final ObjectMapper objectMapper;
+
+    public FeishuCardRenderer(Client apiClient, ObjectMapper
+            objectMapper) {
+        this.apiClient = apiClient;
+        this.objectMapper = objectMapper;
+    }
+
+    public void renderStream(String replyToMessageId, Flux<AgentEvent> events) throws Exception {
+        renderStream(replyToMessageId, UUID.randomUUID().toString(), events);
+    }
+
+    public void renderStream(String replyToMessageId, String turnId, Flux<AgentEvent> events) throws Exception {
+        String cardId = createStreamingCard(turnId);
+        boolean interrupted = false;
+        replyWithCard(replyToMessageId, cardId);
+        AtomicInteger seq = new AtomicInteger(0);
+        StringBuilder fullText = new StringBuilder();
+        String lastFlushedText = "";
+        long lastPushMs = 0L;
+        boolean failed = false;
+        try {
+            for (AgentEvent event : events.toIterable()){
+                if (event instanceof AgentStartEvent start) {
+                    String agentLabel = StringUtils.hasText(start.getSource())
+                            ? start.getSource()
+                            : start.getName();
+                    if (StringUtils.hasText(agentLabel)) {
+                        updateElement(cardId, FeishuCardElement.STATUS.getElementId(),
+                                FeishuCardStatus.PROCESSING.withDetail(agentLabel), seq);
+                    }
+                } else if (event instanceof ToolCallStartEvent tool) {
+                    if (StringUtils.hasText(tool.getToolCallName())) {
+                        updateElement(cardId, FeishuCardElement.STATUS.getElementId(),
+                                FeishuCardStatus.EXECUTING.withDetail(tool.getToolCallName()), seq);
+                    }
+                } else if (event instanceof TextBlockDeltaEvent delta) {
+                    if (delta.getDelta() != null && !delta.getDelta().isEmpty()) {
+                        fullText.append(delta.getDelta());
+                        long now = System.currentTimeMillis();
+                        if (now - lastPushMs >= THROTTLE_MS) {
+                            String current = fullText.toString();
+                            updateElement(cardId, FeishuCardElement.CONTENT.getElementId(), current, seq);
+                            lastFlushedText = current;
+                            lastPushMs = now;
+                        }
+                    }
+                } else if (event instanceof AgentResultEvent result && result.getResult() != null) {
+                    String finalContent = result.getResult().getTextContent();
+                    if (finalContent != null && !finalContent.isEmpty() && fullText.isEmpty()) {
+                        fullText.append(finalContent);
+                    }
+                    if(result.getResult().getGenerateReason()== GenerateReason.INTERRUPTED){
+                        interrupted = true;
+                    }
+                }
+            }
+        }catch (Exception e){
+            failed = true;
+            log.error("流式事件消费异常, cardId={}", cardId, e);
+            if (fullText.isEmpty()) {
+                fullText.append(FeishuReplyText.STREAM_ERROR.getText());
+            }
+        }finally {
+            String finalText = fullText.isEmpty() ? FeishuReplyText.EMPTY_REPLY.getText() :
+                    fullText.toString();
+            if (!finalText.equals(lastFlushedText)) {
+                safeUpdateElement(cardId, FeishuCardElement.CONTENT.getElementId(), finalText, seq);
+            }
+            FeishuCardStatus finalStatus = interrupted ? FeishuCardStatus.STOPPED
+                    : (failed ? FeishuCardStatus.FAILED : FeishuCardStatus.COMPLETED);
+            safeUpdateElement(cardId, FeishuCardElement.STATUS.getElementId(), finalStatus.getText(), seq);
+            safeDeleteStopButtonMode(cardId , seq);
+            closeStreamingMode(cardId, seq);
+        }
+    }
+
+    private void safeDeleteStopButtonMode(String cardId, AtomicInteger seq) {
+        try {
+            DeleteCardElementReq req = DeleteCardElementReq.newBuilder()
+                    .cardId(cardId)
+                    .elementId(FeishuCardElement.STOP_BUTTON.getElementId())
+                    .deleteCardElementReqBody(DeleteCardElementReqBody.newBuilder()
+                            .sequence(seq.incrementAndGet())
+                            .uuid(UUID.randomUUID().toString())
+                            .build())
+                    .build();
+            DeleteCardElementResp resp = apiClient.cardkit().v1().cardElement().delete(req);
+            if(resp!=null&&!resp.success()){
+                log.warn("delete req failure , because : {}", resp.getError());
+            }
+        }catch (Exception e){
+            log.warn("delete stop button mode error, cardId = {}", cardId,e);
+        }
+    }
+
+    private void closeStreamingMode(String cardId, AtomicInteger seq) {
+        try {
+            String settingsJson = objectMapper.writeValueAsString(
+                    Map.of("config", Map.of("streaming_mode",
+                            false)));
+            SettingsCardReq req = SettingsCardReq.newBuilder()
+                    .cardId(cardId)
+                    .settingsCardReqBody(SettingsCardReqBody.newBuilder()
+                                    .settings(settingsJson)
+                                    .sequence(seq.incrementAndGet())
+                                    .uuid(UUID.randomUUID().toString())
+                                    .build())
+                    .build();
+            var resp = apiClient.cardkit().v1().card().settings(req);
+            if (!resp.success()) {
+                log.warn("关闭流式模式失败, cardId={}, code={}, msg={}",
+                        cardId, resp.getCode(), resp.getMsg());
+            }
+        } catch (Exception e) {
+            log.warn("关闭流式模式异常, cardId={}", cardId, e);
+        }
+    }
+
+    private void safeUpdateElement(String cardId, String elementId, String content, AtomicInteger seq) {
+        try {
+            updateElement(cardId, elementId, content, seq);
+        } catch (Exception e) {
+            log.warn("收尾更新卡片元素失败, cardId={}, elementId={}",
+                    cardId, elementId, e);
+        }
+    }
+
+    private String createStreamingCard(String turnId) throws Exception {
+        Map<String, Object> card = Map.of(
+                "schema", "2.0",
+                "config", Map.of(
+                        "streaming_mode", true,
+                        "summary", Map.of("content", FeishuCardStatus.THINKING.getText())),
+                "body", Map.of(
+                        "elements", List.of(
+                                Map.of("tag", "markdown",
+                                        "element_id", FeishuCardElement.STATUS.getElementId(), "content",
+                                        FeishuCardStatus.THINKING.getText()),
+                                Map.of("tag", "markdown",
+                                        "element_id", FeishuCardElement.CONTENT.getElementId(), "content",
+                                        ""),
+                                Map.of("tag", "button",
+                                        "element_id", FeishuCardElement.STOP_BUTTON.getElementId(),
+                                        "text", Map.of("tag", "plain_text", "content", FeishuCardAction.STOP.getButtonText()),
+                                        "type", "danger",
+                                        "size", "small",
+                                        "behaviors", List.of(Map.of(
+                                                "type", "callback",
+                                                "value", Map.of(
+                                                        FeishuCardAction.ACTION_KEY, FeishuCardAction.STOP.getCode(),
+                                                        FeishuCardAction.TURN_ID_KEY, turnId)
+                                        ))))));
+
+        CreateCardReq req = CreateCardReq.newBuilder()
+                .createCardReqBody(CreateCardReqBody.newBuilder()
+                        .type(CardTypeEnum.CARD_JSON.getValue())
+                        .data(objectMapper.writeValueAsString(card))
+                        .build())
+                .build();
+        CreateCardResp resp =
+                apiClient.cardkit().v1().card().create(req);
+        if (!resp.success() || resp.getData() == null) {
+            throw new IllegalStateException(
+                    "创建流式卡片失败, code=" + resp.getCode() + ",msg=" + resp.getMsg());
+        }
+        return resp.getData().getCardId();
+    }
+
+    private void replyWithCard(String messageId, String cardId) throws Exception {
+        String contentJson = objectMapper.writeValueAsString(
+                Map.of("type", "card", "data", Map.of("card_id",
+                        cardId)));
+        ReplyMessageReq req = ReplyMessageReq.newBuilder()
+                .messageId(messageId)
+                .replyMessageReqBody(ReplyMessageReqBody.newBuilder()
+                        .msgType(FeishuMsgType.INTERACTIVE.getValue())
+                        .content(contentJson)
+                        .build())
+                .build();
+        ReplyMessageResp resp =
+                apiClient.im().v1().message().reply(req);
+        if (!resp.success()) {
+            throw new IllegalStateException(
+                    "发送卡片消息失败, code=" + resp.getCode() + ",msg=" + resp.getMsg());
+        }
+    }
+
+    private void updateElement(String cardId, String elementId, String content, AtomicInteger seq) throws Exception {
+        ContentCardElementReq req = ContentCardElementReq.newBuilder()
+                .cardId(cardId)
+                .elementId(elementId)
+                .contentCardElementReqBody(ContentCardElementReqBody.newBuilder()
+                                .content(content)
+                                .sequence(seq.incrementAndGet())
+                                .uuid(UUID.randomUUID().toString())
+                                .build())
+                .build();
+        var resp =
+                apiClient.cardkit().v1().cardElement().content(req);
+        if (!resp.success()) {
+            log.warn("更新卡片元素失败, cardId={}, elementId={}, code={}, msg={}",
+                    cardId, elementId, resp.getCode(), resp.getMsg());
+        }
+    }
+}

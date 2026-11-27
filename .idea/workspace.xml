@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="getOfferSSP--init1">
+      <change afterPath="$PROJECT_DIR$/doc/upToDoc/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-1-骨架与飞书通道.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-2-多智能体编排.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-3-会话状态与人机协同.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-4-工具技能知识与上下文治理.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-5-集群可观测与上线.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/GetOfferSspApplication.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AppleBotProperties.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/RedissonConfig.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/ActiveTurn.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/img.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/getofferssp/GetOfferSspApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/getofferssp/GetOfferSspApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/GetOfferSspApplicationTests.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="13" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="localRepository" value="$MAVEN_REPOSITORY$" />
+        <option name="userSettingsFile" value="/opt/homebrew/opt/maven/libexec/conf/settings.xml" />
+      </MavenGeneralSettings>
+    </option>
+    <option name="importingSettings">
+      <MavenImportingSettings>
+        <option name="jdkForImporter" value="#JAVA_HOME" />
+      </MavenImportingSettings>
+    </option>
+  </component>
+  <component name="MavenRunner">
+    <option name="jreName" value="#JAVA_HOME" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="2.0050345978240462E-33" />
+      <entry key="MS500" value="2.886861799353831E-7" />
+      <entry key="S2" value="0.02488813712662556" />
+      <entry key="S5" value="0.35288312132382815" />
+      <entry key="S10" value="1.1173650134716016" />
+      <entry key="S30" value="3.0066943648881654" />
+      <entry key="S60" value="4.741331704552412" />
+      <entry key="M2" value="7.452558019337388" />
+      <entry key="M5" value="11.290760930095585" />
+      <entry key="M10" value="13.382456455188283" />
+      <entry key="M15" value="14.611607279590272" />
+      <entry key="M30" value="20.982949108270525" />
+      <entry key="H1" value="39.063279671875506" />
+      <entry key="H2" value="69.33877051072139" />
+      <entry key="H4" value="108.27881097648924" />
+      <entry key="D1" value="252.8884568462444" />
+      <entry key="W1" value="612.799843439143" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.000001451524171" />
+      <entry key="S2" value="1.0351157595785276" />
+      <entry key="S5" value="1.304705119198448" />
+      <entry key="S10" value="1.7204847315464311" />
+      <entry key="S30" value="2.5616601622505355" />
+      <entry key="S60" value="3.857073826320328" />
+      <entry key="M2" value="6.292985807412325" />
+      <entry key="M5" value="9.781122979538667" />
+      <entry key="M10" value="11.660599475689244" />
+      <entry key="M15" value="12.73064979255294" />
+      <entry key="M30" value="18.14259063437312" />
+      <entry key="H1" value="34.3629691342628" />
+      <entry key="H2" value="64.19025185508247" />
+      <entry key="H4" value="105.60582506800107" />
+      <entry key="D1" value="247.6369006868612" />
+      <entry key="W1" value="436.5802775213862" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="6.96266916423598E-5" />
+      <entry key="MS500" value="0.14741987773794143" />
+      <entry key="S2" value="0.6488928011192628" />
+      <entry key="S5" value="1.3206987726590749" />
+      <entry key="S10" value="2.5378551832814225" />
+      <entry key="S30" value="5.387970839328739" />
+      <entry key="S60" value="8.453107906870237" />
+      <entry key="M2" value="13.621476575886062" />
+      <entry key="M5" value="20.99279727758516" />
+      <entry key="M10" value="24.99561083004959" />
+      <entry key="M15" value="27.307800628978278" />
+      <entry key="M30" value="39.101796166625675" />
+      <entry key="H1" value="73.40479640118106" />
+      <entry key="H2" value="133.50966144384535" />
+      <entry key="H4" value="213.86914178341954" />
+      <entry key="D1" value="500.5195534137108" />
+      <entry key="W1" value="1049.3786166324066" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3MNBQwCEj04Cd7CHTwoahW3aNNf" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "JUnit.GetOfferSspApplicationTests.contextLoads.executor": "Run",
+    "JUnit.test.test.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "Spring Boot.GetOfferSspApplication (1).executor": "Run",
+    "Spring Boot.GetOfferSspApplication.executor": "Run",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "main",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/yu/IdeaProjects/AppleBot",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.0",
+    "settings.editor.selected.configurable": "preferences.lookFeel",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/src/main/java/com/example/AppleBot" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/doc" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Spring Boot.GetOfferSspApplication">
+    <configuration name="GetOfferSspApplicationTests.contextLoads" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AppleBot" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.AppleBot.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.example.AppleBot" />
+      <option name="MAIN_CLASS_NAME" value="com.example.AppleBot.GetOfferSspApplicationTests" />
+      <option name="METHOD_NAME" value="contextLoads" />
+      <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="GetOfferSspApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="AppleBot" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.example.AppleBot.GetOfferSspApplication" />
+      <option name="VM_PARAMETERS" value="-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7890 -Dhttp.nonProxyHosts=&quot;localhost|127.0.0.1|100.*|10.*|192.168.*&quot;" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="JUnit.GetOfferSspApplicationTests.contextLoads" />
+      <item itemvalue="Spring Boot.GetOfferSspApplication" />
+    </list>
+    <recent_temporary>
+      <list>
+        <item itemvalue="JUnit.GetOfferSspApplicationTests.contextLoads" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-37e91769500f-intellij.indexing.shared.core-IU-261.25134.95" />
+        <option value="bundled-js-predefined-d6986cc7102b-31caf2ab9e3c-JavaScript-IU-261.25134.95" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="" />
+      <created>1780723256047</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1780723256047</updated>
+      <workItem from="1780723259798" duration="949000" />
+      <workItem from="1795181135564" duration="16543000" />
+      <workItem from="1795348168882" duration="48060000" />
+    </task>
+    <task id="LOCAL-00001" summary="getOfferSSP--init">
+      <option name="closed" value="true" />
+      <created>1795184039132</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1795184039132</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="getOfferSSP--init" />
+    <option name="LAST_COMMIT_MESSAGE" value="getOfferSSP--init" />
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>
