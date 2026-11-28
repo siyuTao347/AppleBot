@@ -7,7 +7,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum FeishuToastType {
 
-    INFO("info");
+    INFO("info"),
+    SUCCESS("success"),
+    WARNING("warning"),
+    ERROR("error");
 
     private final String value;
 }

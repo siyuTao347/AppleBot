@@ -1,5 +1,0 @@
-{"type":"message","id":"f10f03b6-ad2c-41c1-8278-6fdd61eb6136","timestamp":1795446296.730369000,"role":"USER","content":"你好"}
-{"type":"message","id":"fc67ab8f-8c03-4b5d-9083-219cc26ffb27","parentId":"f10f03b6-ad2c-41c1-8278-6fdd61eb6136","timestamp":1795446296.730486000,"role":"USER","content":"哈喽"}
-{"type":"message","id":"1165e320-3cea-4962-be40-cf0a8b21141f","parentId":"fc67ab8f-8c03-4b5d-9083-219cc26ffb27","timestamp":1795446296.730494000,"role":"USER","content":"Apple bot"}
-{"type":"message","id":"54150f68-9167-474b-82db-549f6827deab","parentId":"1165e320-3cea-4962-be40-cf0a8b21141f","timestamp":1795446296.730503000,"role":"USER","content":"哈喽 apple"}
-{"type":"message","id":"97434fcf-2422-93c2-a529-f897b249aa91","parentId":"54150f68-9167-474b-82db-549f6827deab","timestamp":1795446296.730509000,"role":"ASSISTANT","content":"用户只是随意打招呼，我应该简短友好地回应，不需要调用任何工具。\n哈喽！👋 我是 AppleBot，很高兴见到你～\n\n有什么我可以帮你的吗？比如：\n- 💻 看看你的 AppleBot 项目代码、跑测试、排查问题\n- 📝 查资料、整理文档\n- 🧠 回忆之前聊过的内容和决定\n\n随便说，我在。"}

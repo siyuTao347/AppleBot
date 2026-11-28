@@ -12,6 +12,7 @@ public enum FeishuCardStatus {
     EXECUTING("正在执行："),
     STOPPED("已停止"),
     FAILED("生成中断"),
+    SUMMARIZING("正在汇总结果"),
     COMPLETED("已完成");
 
     private final String text;

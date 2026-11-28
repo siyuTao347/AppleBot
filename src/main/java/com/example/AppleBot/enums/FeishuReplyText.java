@@ -13,6 +13,11 @@ public enum FeishuReplyText {
     PROCESS_ERROR("处理消息出错，请稍后重试"),
     STREAM_ERROR("生成回复时出现异常，请稍后重试。"),
     USER_UNBOUND("飞书账号尚未绑定系统员工信息"),
-    EMPTY_REPLY("（无回复内容）");
+    EMPTY_REPLY("（无回复内容）"),
+    TRAVEL_ORDER_CONFIRMED("差旅申请单已提交审批"),
+    TRAVEL_ORDER_FEEDBACK_RECEIVED("已收到修改反馈，正在为您重新处理…"),
+    TRAVEL_ORDER_FEEDBACK_EMPTY("请填写需要修改的具体内容后再提交"),
+    TRAVEL_ORDER_NOT_DRAFT("该差旅申请单已非草稿状态，无法修改"),
+    TRAVEL_ORDER_NOT_FOUND("未找到对应的差旅申请单");
     private final String text;
 }

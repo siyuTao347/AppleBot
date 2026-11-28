@@ -4,6 +4,7 @@ import com.example.AppleBot.config.AppleBotProperties;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.record.ActiveTurn;
 import com.example.AppleBot.entity.record.FeishuContactInfo;
+import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.BotAgentEnum;
 import com.example.AppleBot.enums.BotChannelEnum;
 import com.example.AppleBot.enums.FeishuCardAction;
@@ -13,11 +14,16 @@ import com.example.AppleBot.enums.FeishuMsgType;
 import com.example.AppleBot.enums.FeishuRedisKey;
 import com.example.AppleBot.enums.FeishuReplyText;
 import com.example.AppleBot.enums.FeishuToastType;
+import com.example.AppleBot.enums.TravelOrderStatus;
+import com.example.AppleBot.service.TravelOrderService;
 import com.example.AppleBot.service.UserAccountService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
 import com.lark.oapi.event.EventDispatcher;
 import com.lark.oapi.event.cardcallback.P2CardActionTriggerHandler;
+import com.lark.oapi.event.cardcallback.model.CallBackAction;
+import com.lark.oapi.event.cardcallback.model.CallBackCard;
+import com.lark.oapi.event.cardcallback.model.CallBackContext;
 import com.lark.oapi.event.cardcallback.model.CallBackToast;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTrigger;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTriggerResponse;
@@ -68,7 +74,8 @@ public class FeiShuChannel implements Channel {
     private RedissonClient redissonClient;
     @Resource
     private UserAccountService userAccountService;
-
+    @Resource
+    private TravelOrderService travelOrderService;
     public static final String CHANNEL_ID = BotChannelEnum.FEISHU.getChannelId();
     private static final String GATEWAY_SESSION_PREFIX = "gw-";
     private final AppleBotProperties properties;
@@ -132,46 +139,160 @@ public class FeiShuChannel implements Channel {
                 .start();
         log.info("FeishuChannel 长连接已启动");
     }
-    private P2CardActionTriggerResponse onCardAction(P2CardActionTrigger event) {
+    P2CardActionTriggerResponse onCardAction(P2CardActionTrigger event) {
         String eventId = event != null && event.getHeader() != null
                 ? event.getHeader().getEventId() : null;
         if (eventId != null && isDuplicateEvent(FeishuRedisKey.DEDUP_EVENT, eventId)) {
             log.info("忽略重复卡片回调事件, eventId={}", eventId);
             return new P2CardActionTriggerResponse();
         }
-        Map<String, Object> value = event != null
-                && event.getEvent() != null
-                && event.getEvent().getAction() != null
-                ? event.getEvent().getAction().getValue()
-                : null;
-        String action = value != null ? String.valueOf(value.get(FeishuCardAction.ACTION_KEY)) : "";
-        String turnId = value != null ? String.valueOf(value.get(FeishuCardAction.TURN_ID_KEY)) : "";
+        var data = event != null ? event.getEvent() : null;
+        CallBackAction actionObj = data != null ? data.getAction() : null;
+        Map<String, Object> value = actionObj != null ? actionObj.getValue() : null;
+        Map<String, Object> formValue = actionObj != null ? actionObj.getFormValue() : null;
+        String openId = data != null && data.getOperator() != null ? data.getOperator().getOpenId() : null;
+        CallBackContext context = data != null ? data.getContext() : null;
+        String chatId = context != null ? context.getOpenChatId() : null;
+        String openMessageId = context != null ? context.getOpenMessageId() : null;
+        String action = readStringValue(value, FeishuCardAction.ACTION_KEY);
 
-        String toastMsg = FeishuReplyText.ACTION_RECEIVED.getText();
         if (FeishuCardAction.STOP.matches(action)) {
-            ActiveTurn turn = activeTurnMap.get(turnId);
-            if (turn == null) {
-                toastMsg = FeishuReplyText.TURN_ENDED.getText();
+            return handleStopAction(readStringValue(value, FeishuCardAction.TURN_ID_KEY));
+        }
+        if (FeishuCardAction.CONFIRM_TRAVEL_ORDER.matches(action)) {
+            return handleConfirmTravelOrderAction(openId, readStringValue(value, FeishuCardAction.ORDER_NO_KEY));
+        }
+        if (FeishuCardAction.FEEDBACK_TRAVEL_ORDER.matches(action)) {
+            return handleFeedbackTravelOrderAction(
+                    openId, chatId, openMessageId, readStringValue(value, FeishuCardAction.ORDER_NO_KEY), formValue);
+        }
+        return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.ACTION_RECEIVED.getText(), null);
+    }
+
+    private P2CardActionTriggerResponse handleStopAction(String turnId) {
+        ActiveTurn turn = activeTurnMap.get(turnId);
+        if (turn == null) {
+            return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.TURN_ENDED.getText(), null);
+        }
+        log.info("收到停止请求: turnId={}, turn={}", turnId, turn);
+        if (gateway instanceof HarnessGateway harnessGateway) {
+            HarnessAgent agent = harnessGateway.findAgent(turn.agentId());
+            if (agent != null) {
+                agent.interrupt(turn.userId(), turn.sessionId());
             } else {
-                log.info("收到停止请求: turnId={}, turn={}", turnId, turn);
-                toastMsg = FeishuReplyText.STOPPING.getText();
-                if (gateway instanceof HarnessGateway harnessGateway){
-                    HarnessAgent agent = harnessGateway.findAgent(turn.agentId());
-                    if(agent != null){
-                        agent.interrupt(turn.userId(),turn.sessionId());
-                    }else {
-                        log.warn("not found agent for agentId={}", turn.agentId());
-                    }
-                }
+                log.warn("not found agent for agentId={}", turn.agentId());
             }
         }
+        return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.STOPPING.getText(), null);
+    }
 
+    private P2CardActionTriggerResponse handleConfirmTravelOrderAction(String openId, String orderNo) {
+        if (!StringUtils.hasText(orderNo)) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.TRAVEL_ORDER_NOT_FOUND.getText(), null);
+        }
+        Optional<UserAccount> accountOpt = resolveCardOperator(openId);
+        if (accountOpt.isEmpty()) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.USER_UNBOUND.getText(), null);
+        }
+        String userId = String.valueOf(accountOpt.get().getUserId());
+        try {
+            TravelOrderRespVO updated = travelOrderService.submitForApproval(userId, orderNo);
+            return buildCallbackResponse(
+                    FeishuToastType.SUCCESS,
+                    FeishuReplyText.TRAVEL_ORDER_CONFIRMED.getText(),
+                    TravelOrderCardBuilder.buildSubmittedCard(updated));
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            Map<String, Object> refreshCard = travelOrderService.findByOrderNo(userId, orderNo)
+                    .filter(order -> !TravelOrderStatus.DRAFT.matches(order.getStatus()))
+                    .map(order -> TravelOrderCardBuilder.buildStatusReadonlyCard(order, e.getMessage()))
+                    .orElse(null);
+            return buildCallbackResponse(FeishuToastType.WARNING, e.getMessage(), refreshCard);
+        }
+    }
+
+    private P2CardActionTriggerResponse handleFeedbackTravelOrderAction(String openId,
+                                                                        String chatId,
+                                                                        String openMessageId,
+                                                                        String orderNo,
+                                                                        Map<String, Object> formValue) {
+        String feedback = readStringValue(formValue, FeishuCardAction.FEEDBACK_INPUT_NAME).trim();
+        if (!StringUtils.hasText(feedback)) {
+            return buildCallbackResponse(
+                    FeishuToastType.WARNING, FeishuReplyText.TRAVEL_ORDER_FEEDBACK_EMPTY.getText(), null);
+        }
+        if (!StringUtils.hasText(orderNo)) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.TRAVEL_ORDER_NOT_FOUND.getText(), null);
+        }
+        Optional<UserAccount> accountOpt = resolveCardOperator(openId);
+        if (accountOpt.isEmpty()) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.USER_UNBOUND.getText(), null);
+        }
+        String userId = String.valueOf(accountOpt.get().getUserId());
+        Optional<TravelOrderRespVO> orderOpt = travelOrderService.findByOrderNo(userId, orderNo);
+        if (orderOpt.isEmpty()) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.TRAVEL_ORDER_NOT_FOUND.getText(), null);
+        }
+        TravelOrderRespVO order = orderOpt.get();
+        if (!TravelOrderStatus.DRAFT.matches(order.getStatus())) {
+            return buildCallbackResponse(
+                    FeishuToastType.WARNING,
+                    FeishuReplyText.TRAVEL_ORDER_NOT_DRAFT.getText(),
+                    TravelOrderCardBuilder.buildStatusReadonlyCard(order, FeishuReplyText.TRAVEL_ORDER_NOT_DRAFT.getText()));
+        }
+
+        if (StringUtils.hasText(chatId) && StringUtils.hasText(openMessageId)) {
+            String feedbackPrompt = buildFeedbackPrompt(orderNo, feedback);
+            executor.submit(() -> {
+                try {
+                    handleAsync(chatId, openId, openMessageId, feedbackPrompt);
+                } catch (Exception e) {
+                    log.error("异步处理差旅单修改反馈失败, orderNo={}, chatId={}", orderNo, chatId, e);
+                }
+            });
+        } else {
+            log.warn("差旅单修改反馈缺少会话上下文，无法自动续跑, orderNo={}, chatId={}, messageId={}",
+                    orderNo, chatId, openMessageId);
+        }
+        return buildCallbackResponse(
+                FeishuToastType.INFO,
+                FeishuReplyText.TRAVEL_ORDER_FEEDBACK_RECEIVED.getText(),
+                TravelOrderCardBuilder.buildFeedbackSubmittedCard(order, feedback));
+    }
+
+    private Optional<UserAccount> resolveCardOperator(String openId) {
+        if (!StringUtils.hasText(openId)) {
+            return Optional.empty();
+        }
+        return userAccountService.resolveOrBindFeishuUser(openId, () -> fetchFeishuContact(openId));
+    }
+
+    private P2CardActionTriggerResponse buildCallbackResponse(FeishuToastType toastType,
+                                                              String toastContent,
+                                                              Map<String, Object> updatedCard) {
         CallBackToast toast = new CallBackToast();
-        toast.setType(FeishuToastType.INFO.getValue());
-        toast.setContent(toastMsg);
+        toast.setType(toastType.getValue());
+        toast.setContent(toastContent);
         P2CardActionTriggerResponse resp = new P2CardActionTriggerResponse();
         resp.setToast(toast);
+        if (updatedCard != null) {
+            CallBackCard card = new CallBackCard();
+            card.setType(TravelOrderCardBuilder.CALLBACK_CARD_TYPE_RAW);
+            card.setData(updatedCard);
+            resp.setCard(card);
+        }
         return resp;
+    }
+
+    private String readStringValue(Map<String, Object> map, String key) {
+        if (map == null || !map.containsKey(key) || map.get(key) == null) {
+            return "";
+        }
+        return String.valueOf(map.get(key));
+    }
+
+    private String buildFeedbackPrompt(String orderNo, String feedback) {
+        return "我刚才提交的差旅草稿单（单号：" + orderNo + "）信息有误，需要按以下意见修改："
+                + feedback + "。请修改该草稿单并再次发给我确认。";
     }
     @Override
     public void stop() {
@@ -272,12 +393,14 @@ public class FeiShuChannel implements Channel {
                     .canonicalKey());
             activeTurnMap.put(turnId,new ActiveTurn(route.agentId(),
                     route.context().userId(),sessionId));
+            List<String> draftOrderNos;
             try {
-                new FeishuCardRenderer(apiClient,objectMapper)
-                        .renderStream(messageId,turnId,dispatchStream(inbound));
-            }finally {
+                draftOrderNos = new FeishuCardRenderer(apiClient, objectMapper)
+                        .renderStream(messageId, turnId, dispatchStream(inbound));
+            } finally {
                 activeTurnMap.remove(turnId);
             }
+            sendTravelOrderConfirmCards(messageId, emUserId, draftOrderNos);
         } catch (Exception e) {
             log.error("处理飞书消息异常，messageId = {}", messageId,
                     e);
@@ -309,6 +432,38 @@ public class FeiShuChannel implements Channel {
         } catch (Exception e) {
             log.warn("调用飞书通讯录接口异常, openId={}", openId, e);
             return null;
+        }
+    }
+
+    private void sendTravelOrderConfirmCards(String replyToMessageId, String userId, List<String> orderNos) {
+        if (orderNos == null || orderNos.isEmpty()) {
+            return;
+        }
+        for (String orderNo : orderNos) {
+            try {
+                Optional<TravelOrderRespVO> orderOpt = travelOrderService.findByOrderNo(userId, orderNo);
+                if (orderOpt.isPresent() && TravelOrderStatus.DRAFT.matches(orderOpt.get().getStatus())) {
+                    replyInteractiveCard(replyToMessageId, TravelOrderCardBuilder.buildConfirmCard(orderOpt.get()));
+                }
+            } catch (Exception e) {
+                log.error("发送差旅申请单确认卡片失败, orderNo={}, userId={}", orderNo, userId, e);
+            }
+        }
+    }
+
+    private void replyInteractiveCard(String messageId, Map<String, Object> card) throws Exception {
+        String contentJson = objectMapper.writeValueAsString(card);
+        ReplyMessageReq req = ReplyMessageReq.newBuilder()
+                .messageId(messageId)
+                .replyMessageReqBody(ReplyMessageReqBody.newBuilder()
+                        .msgType(FeishuMsgType.INTERACTIVE.getValue())
+                        .content(contentJson)
+                        .build())
+                .build();
+        ReplyMessageResp resp = apiClient.im().v1().message().reply(req);
+        if (!resp.success()) {
+            log.error("回复飞书交互卡片失败, code={}, msg={}, reqId={}",
+                    resp.getCode(), resp.getMsg(), resp.getRequestId());
         }
     }
 

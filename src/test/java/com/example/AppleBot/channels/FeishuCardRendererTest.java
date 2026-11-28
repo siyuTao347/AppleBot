@@ -21,6 +21,7 @@ import com.lark.oapi.service.im.v1.resource.Message;
 import io.agentscope.core.event.AgentStartEvent;
 import io.agentscope.core.event.TextBlockDeltaEvent;
 import io.agentscope.core.event.ToolCallStartEvent;
+import io.agentscope.core.event.ToolResultTextDeltaEvent;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
@@ -28,6 +29,7 @@ import reactor.core.publisher.Flux;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -92,5 +94,63 @@ class FeishuCardRendererTest {
         assertEquals("你好", requests.get(1).getContentCardElementReqBody().getContent());
         assertEquals(FeishuCardStatus.COMPLETED.getText(), requests.get(2).getContentCardElementReqBody().getContent());
         verify(cardResource, times(1)).settings(any(SettingsCardReq.class));
+    }
+
+    @Test
+    void renderStream_collectsDraftOrderNoFromApplyTripToolAndSkipsSubagentText() throws Exception {
+        Client client = mock(Client.class);
+        CardkitService cardkitService = mock(CardkitService.class);
+        com.lark.oapi.service.cardkit.v1.V1 cardkitV1 = mock(com.lark.oapi.service.cardkit.v1.V1.class);
+        Card cardResource = mock(Card.class);
+        CardElement cardElementResource = mock(CardElement.class);
+        ImService imService = mock(ImService.class);
+        com.lark.oapi.service.im.v1.V1 imV1 = mock(com.lark.oapi.service.im.v1.V1.class);
+        Message messageResource = mock(Message.class);
+
+        when(client.cardkit()).thenReturn(cardkitService);
+        when(cardkitService.v1()).thenReturn(cardkitV1);
+        when(cardkitV1.card()).thenReturn(cardResource);
+        when(cardkitV1.cardElement()).thenReturn(cardElementResource);
+        when(client.im()).thenReturn(imService);
+        when(imService.v1()).thenReturn(imV1);
+        when(imV1.message()).thenReturn(messageResource);
+
+        CreateCardRespBody cardRespBody = new CreateCardRespBody();
+        cardRespBody.setCardId("card_456");
+        CreateCardResp createCardResp = mock(CreateCardResp.class);
+        when(createCardResp.success()).thenReturn(true);
+        when(createCardResp.getData()).thenReturn(cardRespBody);
+        when(cardResource.create(any(CreateCardReq.class))).thenReturn(createCardResp);
+
+        ReplyMessageResp replyResp = mock(ReplyMessageResp.class);
+        when(replyResp.success()).thenReturn(true);
+        when(messageResource.reply(any(ReplyMessageReq.class))).thenReturn(replyResp);
+
+        ContentCardElementResp elementResp = mock(ContentCardElementResp.class);
+        when(elementResp.success()).thenReturn(true);
+        when(cardElementResource.content(any(ContentCardElementReq.class))).thenReturn(elementResp);
+
+        SettingsCardResp settingsResp = mock(SettingsCardResp.class);
+        when(settingsResp.success()).thenReturn(true);
+        when(cardResource.settings(any(SettingsCardReq.class))).thenReturn(settingsResp);
+
+        ToolResultTextDeltaEvent toolResult = (ToolResultTextDeltaEvent) new ToolResultTextDeltaEvent(
+                "r1", "tc1", "apply_trip_tool",
+                "差旅申请单草稿已创建：单号 TRV-20261128-ABCD1234，状态：DRAFT")
+                .withSource("gw-abc/travelOrderAgent");
+        TextBlockDeltaEvent subagentText = (TextBlockDeltaEvent) new TextBlockDeltaEvent("r1", "b1", "子智能体内部回复")
+                .withSource("gw-abc/travelOrderAgent");
+        TextBlockDeltaEvent masterText = new TextBlockDeltaEvent("r2", "b2", "已为您创建差旅草稿，请在卡片中确认。");
+
+        FeishuCardRenderer renderer = new FeishuCardRenderer(client, new ObjectMapper());
+        List<String> orderNos = renderer.renderStream("msg_2", Flux.just(toolResult, subagentText, masterText));
+
+        assertEquals(List.of("TRV-20261128-ABCD1234"), orderNos);
+        ArgumentCaptor<ContentCardElementReq> captor = ArgumentCaptor.forClass(ContentCardElementReq.class);
+        verify(cardElementResource, times(2)).content(captor.capture());
+        assertEquals("已为您创建差旅草稿，请在卡片中确认。",
+                captor.getAllValues().get(0).getContentCardElementReqBody().getContent());
+        assertTrue(captor.getAllValues().stream()
+                .noneMatch(r -> r.getContentCardElementReqBody().getContent().contains("子智能体内部回复")));
     }
 }

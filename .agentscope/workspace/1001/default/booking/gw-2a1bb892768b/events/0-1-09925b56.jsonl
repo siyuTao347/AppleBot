@@ -1,2 +1,0 @@
-{"type":"message","id":"147b52d6-7486-4525-8172-b62107dfd6df","timestamp":1795828879.217196000,"role":"USER","content":"帮我订航班"}
-{"type":"tool_use","id":"c-0:use:call_ask_1","parentId":"147b52d6-7486-4525-8172-b62107dfd6df","timestamp":1795828879.217225000,"toolCallId":"call_ask_1","name":"ask_user","input":{"question":"请问出发日期？"},"truncated":false}

@@ -1,14 +1,14 @@
 package com.example.AppleBot.channels;
 
-import com.example.AppleBot.enums.FeishuCardAction;
-import com.example.AppleBot.enums.FeishuCardElement;
-import com.example.AppleBot.enums.FeishuCardStatus;
-import com.example.AppleBot.enums.FeishuMsgType;
-import com.example.AppleBot.enums.FeishuReplyText;
+import com.example.AppleBot.enums.*;
+import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
+import com.example.AppleBot.tools.TravelOrderTools;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
+
 import com.lark.oapi.service.cardkit.v1.enums.CardTypeEnum;
 import com.lark.oapi.service.cardkit.v1.model.*;
+
 import com.lark.oapi.service.im.v1.model.ReplyMessageReq;
 import com.lark.oapi.service.im.v1.model.ReplyMessageReqBody;
 import com.lark.oapi.service.im.v1.model.ReplyMessageResp;
@@ -18,8 +18,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -38,11 +41,11 @@ public class FeishuCardRenderer {
         this.objectMapper = objectMapper;
     }
 
-    public void renderStream(String replyToMessageId, Flux<AgentEvent> events) throws Exception {
-        renderStream(replyToMessageId, UUID.randomUUID().toString(), events);
+    public List<String> renderStream(String replyToMessageId, Flux<AgentEvent> events) throws Exception {
+        return renderStream(replyToMessageId, UUID.randomUUID().toString(), events);
     }
 
-    public void renderStream(String replyToMessageId, String turnId, Flux<AgentEvent> events) throws Exception {
+    public List<String> renderStream(String replyToMessageId, String turnId, Flux<AgentEvent> events) throws Exception {
         String cardId = createStreamingCard(turnId);
         boolean interrupted = false;
         replyWithCard(replyToMessageId, cardId);
@@ -51,23 +54,40 @@ public class FeishuCardRenderer {
         String lastFlushedText = "";
         long lastPushMs = 0L;
         boolean failed = false;
+        Map<String, StringBuilder> draftToolResults = new LinkedHashMap<>();
         try {
-            for (AgentEvent event : events.toIterable()){
+            for (AgentEvent event : events.toIterable()) {
                 if (event instanceof AgentStartEvent start) {
                     String agentLabel = StringUtils.hasText(start.getSource())
-                            ? start.getSource()
+                            ? BotAgentEnum.resolveDisplayName(start.getSource())
                             : start.getName();
                     if (StringUtils.hasText(agentLabel)) {
                         updateElement(cardId, FeishuCardElement.STATUS.getElementId(),
                                 FeishuCardStatus.PROCESSING.withDetail(agentLabel), seq);
                     }
                 } else if (event instanceof ToolCallStartEvent tool) {
-                    if (StringUtils.hasText(tool.getToolCallName())) {
-                        updateElement(cardId, FeishuCardElement.STATUS.getElementId(),
-                                FeishuCardStatus.EXECUTING.withDetail(tool.getToolCallName()), seq);
+                    if (!StringUtils.hasText(tool.getToolCallName())) {
+                        continue;
+                    }
+                    String statusText = StringUtils.hasText(tool.getSource())
+                            ? BotAgentEnum.resolveDisplayName(tool.getSource())
+                                    + FeishuCardStatus.EXECUTING.withDetail(tool.getToolCallName())
+                            : FeishuCardStatus.EXECUTING.withDetail(tool.getToolCallName());
+                    updateElement(cardId, FeishuCardElement.STATUS.getElementId(), statusText, seq);
+                } else if (event instanceof ToolResultTextDeltaEvent toolDelta) {
+                    if (TravelOrderTools.isDraftMutationTool(toolDelta.getToolCallName())
+                            && StringUtils.hasText(toolDelta.getDelta())) {
+                        String key = StringUtils.hasText(toolDelta.getToolCallId())
+                                ? toolDelta.getToolCallId()
+                                : toolDelta.getToolCallName();
+                        draftToolResults.computeIfAbsent(key, k -> new StringBuilder())
+                                .append(toolDelta.getDelta());
                     }
                 } else if (event instanceof TextBlockDeltaEvent delta) {
                     if (delta.getDelta() != null && !delta.getDelta().isEmpty()) {
+                        if (StringUtils.hasText(delta.getSource())) {
+                            continue;
+                        }
                         fullText.append(delta.getDelta());
                         long now = System.currentTimeMillis();
                         if (now - lastPushMs >= THROTTLE_MS) {
@@ -78,22 +98,30 @@ public class FeishuCardRenderer {
                         }
                     }
                 } else if (event instanceof AgentResultEvent result && result.getResult() != null) {
+                    if (StringUtils.hasText(result.getSource())) {
+                        continue;
+                    }
                     String finalContent = result.getResult().getTextContent();
                     if (finalContent != null && !finalContent.isEmpty() && fullText.isEmpty()) {
                         fullText.append(finalContent);
                     }
-                    if(result.getResult().getGenerateReason()== GenerateReason.INTERRUPTED){
+                    if (result.getResult().getGenerateReason() == GenerateReason.INTERRUPTED) {
                         interrupted = true;
+                    }
+                } else if (event instanceof AgentEndEvent end) {
+                    if (StringUtils.hasText(end.getSource())) {
+                        updateElement(cardId, FeishuCardElement.STATUS.getElementId(),
+                                FeishuCardStatus.SUMMARIZING.getText(), seq);
                     }
                 }
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             failed = true;
             log.error("流式事件消费异常, cardId={}", cardId, e);
             if (fullText.isEmpty()) {
                 fullText.append(FeishuReplyText.STREAM_ERROR.getText());
             }
-        }finally {
+        } finally {
             String finalText = fullText.isEmpty() ? FeishuReplyText.EMPTY_REPLY.getText() :
                     fullText.toString();
             if (!finalText.equals(lastFlushedText)) {
@@ -102,9 +130,18 @@ public class FeishuCardRenderer {
             FeishuCardStatus finalStatus = interrupted ? FeishuCardStatus.STOPPED
                     : (failed ? FeishuCardStatus.FAILED : FeishuCardStatus.COMPLETED);
             safeUpdateElement(cardId, FeishuCardElement.STATUS.getElementId(), finalStatus.getText(), seq);
-            safeDeleteStopButtonMode(cardId , seq);
+            safeDeleteStopButtonMode(cardId, seq);
             closeStreamingMode(cardId, seq);
         }
+
+        if (failed || interrupted || draftToolResults.isEmpty()) {
+            return List.of();
+        }
+        Set<String> orderNos = new LinkedHashSet<>();
+        for (StringBuilder resultText : draftToolResults.values()) {
+            TravelOrderServiceImpl.extractOrderNo(resultText.toString()).ifPresent(orderNos::add);
+        }
+        return List.copyOf(orderNos);
     }
 
     private void safeDeleteStopButtonMode(String cardId, AtomicInteger seq) {
@@ -228,8 +265,7 @@ public class FeishuCardRenderer {
                                 .uuid(UUID.randomUUID().toString())
                                 .build())
                 .build();
-        var resp =
-                apiClient.cardkit().v1().cardElement().content(req);
+        ContentCardElementResp resp = apiClient.cardkit().v1().cardElement().content(req);
         if (!resp.success()) {
             log.warn("更新卡片元素失败, cardId={}, elementId={}, code={}, msg={}",
                     cardId, elementId, resp.getCode(), resp.getMsg());
