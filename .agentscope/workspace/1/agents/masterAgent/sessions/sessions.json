@@ -1,8 +1,12 @@
 {
   "sessions" : {
     "gw-c2f872ab7c71" : {
+      "summary" : "transcript updated (2 entries)",
+      "updatedAt" : "2026-11-28T09:32:28.733042Z"
+    },
+    "gw-b8ae30005423" : {
       "summary" : "transcript updated (8 entries)",
-      "updatedAt" : "2026-11-28T05:36:41.351311Z"
+      "updatedAt" : "2026-11-28T09:40:35.603926Z"
     }
   },
   "version" : 1

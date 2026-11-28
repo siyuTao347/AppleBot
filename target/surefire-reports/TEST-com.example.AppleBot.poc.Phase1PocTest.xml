@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.poc.Phase1PocTest" time="0.759" tests="2" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.poc.Phase1PocTest" time="0.78" tests="2" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -13,10 +13,10 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261128113226650_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-11-28T11-32-26_626-jvmRun1 surefire-20261128113226650_1tmp surefire_0-20261128113226650_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261128170202212_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-11-28T17-02-02_182-jvmRun1 surefire-20261128170202212_1tmp surefire_0-20261128170202212_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
-    <property name="test" value="FeishuCardRendererTest,UserAccountServiceImplTest,Phase1PocTest,TravelOrderToolsTest"/>
+    <property name="test" value="!GetOfferSspApplicationTests"/>
     <property name="surefire.test.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/test-classes:/Users/yu/IdeaProjects/AppleBot/target/classes:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-starter/4.0.10/spring-boot-starter-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-starter-logging/4.0.10/spring-boot-starter-logging-4.0.10.jar:/Users/yu/.m2/repository/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar:/Users/yu/.m2/repository/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar:/Users/yu/.m2/repository/org/apache/logging/log4j/log4j-to-slf4j/2.25.5/log4j-to-slf4j-2.25.5.jar:/Users/yu/.m2/repository/org/apache/logging/log4j/log4j-api/2.25.5/log4j-api-2.25.5.jar:/Users/yu/.m2/repository/org/slf4j/jul-to-slf4j/2.0.20/jul-to-slf4j-2.0.20.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/4.0.10/spring-boot-autoconfigure-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot/4.0.10/spring-boot-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/spring-context/7.0.11/spring-context-7.0.11.jar:/Users/yu/.m2/repository/org/springframework/spring-aop/7.0.11/spring-aop-7.0.11.jar:/Users/yu/.m2/repository/org/springframework/spring-expression/7.0.11/spring-expression-7.0.11.jar:/Users/yu/.m2/repository/jakarta/annotation/jakarta.annotation-api/3.0.0/jakarta.annotation-api-3.0.0.jar:/Users/yu/.m2/repository/org/yaml/snakeyaml/2.5/snakeyaml-2.5.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-starter-test/4.0.10/spring-boot-starter-test-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-test/4.0.10/spring-boot-test-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-test-autoconfigure/4.0.10/spring-boot-test-autoconfigure-4.0.10.jar:/Users/yu/.m2/repository/com/jayway/jsonpath/json-path/2.10.0/json-path-2.10.0.jar:/Users/yu/.m2/repository/jakarta/xml/bind/jakarta.xml.bind-api/4.0.5/jakarta.xml.bind-api-4.0.5.jar:/Users/yu/.m2/repository/jakarta/activation/jakarta.activation-api/2.1.4/jakarta.activation-api-2.1.4.jar:/Users/yu/.m2/repository/net/minidev/json-smart/2.6.1/json-smart-2.6.1.jar:/Users/yu/.m2/repository/net/minidev/accessors-smart/2.6.1/accessors-smart-2.6.1.jar:/Users/yu/.m2/repository/org/ow2/asm/asm/9.11.1/asm-9.11.1.jar:/Users/yu/.m2/repository/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar:/Users/yu/.m2/repository/org/awaitility/awaitility/4.3.0/awaitility-4.3.0.jar:/Users/yu/.m2/repository/org/hamcrest/hamcrest/3.0/hamcrest-3.0.jar:/Users/yu/.m2/repository/org/junit/jupiter/junit-jupiter/6.0.3/junit-jupiter-6.0.3.jar:/Users/yu/.m2/repository/org/junit/jupiter/junit-jupiter-api/6.0.3/junit-jupiter-api-6.0.3.jar:/Users/yu/.m2/repository/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar:/Users/yu/.m2/repository/org/junit/platform/junit-platform-commons/6.0.3/junit-platform-commons-6.0.3.jar:/Users/yu/.m2/repository/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar:/Users/yu/.m2/repository/org/junit/jupiter/junit-jupiter-params/6.0.3/junit-jupiter-params-6.0.3.jar:/Users/yu/.m2/repository/org/junit/jupiter/junit-jupiter-engine/6.0.3/junit-jupiter-engine-6.0.3.jar:/Users/yu/.m2/repository/org/junit/platform/junit-platform-engine/6.0.3/junit-platform-engine-6.0.3.jar:/Users/yu/.m2/repository/org/mockito/mockito-core/5.20.0/mockito-core-5.20.0.jar:/Users/yu/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar:/Users/yu/.m2/repository/org/objenesis/objenesis/3.3/objenesis-3.3.jar:/Users/yu/.m2/repository/org/mockito/mockito-junit-jupiter/5.20.0/mockito-junit-jupiter-5.20.0.jar:/Users/yu/.m2/repository/org/skyscreamer/jsonassert/1.5.3/jsonassert-1.5.3.jar:/Users/yu/.m2/repository/com/vaadin/external/google/android-json/0.0.20131108.vaadin1/android-json-0.0.20131108.vaadin1.jar:/Users/yu/.m2/repository/org/springframework/spring-core/7.0.11/spring-core-7.0.11.jar:/Users/yu/.m2/repository/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar:/Users/yu/.m2/repository/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar:/Users/yu/.m2/repository/org/springframework/spring-test/7.0.11/spring-test-7.0.11.jar:/Users/yu/.m2/repository/org/xmlunit/xmlunit-core/2.10.4/xmlunit-core-2.10.4.jar:/Users/yu/.m2/repository/com/alibaba/cloud/spring-cloud-starter-alibaba-nacos-config/2025.1.0.0/spring-cloud-starter-alibaba-nacos-config-2025.1.0.0.jar:/Users/yu/.m2/repository/com/alibaba/cloud/spring-cloud-alibaba-commons/2025.1.0.0/spring-cloud-alibaba-commons-2025.1.0.0.jar:/Users/yu/.m2/repository/com/alibaba/cloud/spring-alibaba-nacos-config/2025.1.0.0/spring-alibaba-nacos-config-2025.1.0.0.jar:/Users/yu/.m2/repository/org/springframework/spring-web/7.0.11/spring-web-7.0.11.jar:/Users/yu/.m2/repository/org/springframework/spring-beans/7.0.11/spring-beans-7.0.11.jar:/Users/yu/.m2/repository/io/micrometer/micrometer-observation/1.16.9/micrometer-observation-1.16.9.jar:/Users/yu/.m2/repository/com/alibaba/nacos/nacos-client/3.1.1/nacos-client-3.1.1.jar:/Users/yu/.m2/repository/com/alibaba/nacos/nacos-client-basic/3.1.1/nacos-client-basic-3.1.1.jar:/Users/yu/.m2/repository/com/alibaba/nacos/nacos-auth-plugin/3.1.1/nacos-auth-plugin-3.1.1.jar:/Users/yu/.m2/repository/com/alibaba/nacos/nacos-encryption-plugin/3.1.1/nacos-encryption-plugin-3.1.1.jar:/Users/yu/.m2/repository/com/alibaba/nacos/nacos-logback-adapter-12/3.1.1/nacos-logback-adapter-12-3.1.1.jar:/Users/yu/.m2/repository/com/alibaba/nacos/logback-adapter/1.1.4/logback-adapter-1.1.4.jar:/Users/yu/.m2/repository/com/alibaba/nacos/nacos-log4j2-adapter/3.1.1/nacos-log4j2-adapter-3.1.1.jar:/Users/yu/.m2/repository/org/apache/httpcomponents/client5/httpclient5/5.5.2/httpclient5-5.5.2.jar:/Users/yu/.m2/repository/org/apache/httpcomponents/core5/httpcore5-h2/5.3.6/httpcore5-h2-5.3.6.jar:/Users/yu/.m2/repository/org/apache/httpcomponents/core5/httpcore5/5.3.6/httpcore5-5.3.6.jar:/Users/yu/.m2/repository/io/prometheus/simpleclient/0.16.0/simpleclient-0.16.0.jar:/Users/yu/.m2/repository/io/prometheus/simpleclient_tracer_otel/0.16.0/simpleclient_tracer_otel-0.16.0.jar:/Users/yu/.m2/repository/io/prometheus/simpleclient_tracer_common/0.16.0/simpleclient_tracer_common-0.16.0.jar:/Users/yu/.m2/repository/io/prometheus/simpleclient_tracer_otel_agent/0.16.0/simpleclient_tracer_otel_agent-0.16.0.jar:/Users/yu/.m2/repository/io/micrometer/micrometer-core/1.16.9/micrometer-core-1.16.9.jar:/Users/yu/.m2/repository/io/micrometer/micrometer-commons/1.16.9/micrometer-commons-1.16.9.jar:/Users/yu/.m2/repository/org/hdrhistogram/HdrHistogram/2.2.2/HdrHistogram-2.2.2.jar:/Users/yu/.m2/repository/org/latencyutils/LatencyUtils/2.0.3/LatencyUtils-2.0.3.jar:/Users/yu/.m2/repository/org/springframework/cloud/spring-cloud-commons/5.0.5/spring-cloud-commons-5.0.5.jar:/Users/yu/.m2/repository/org/springframework/security/spring-security-crypto/7.0.9/spring-security-crypto-7.0.9.jar:/Users/yu/.m2/repository/org/springframework/cloud/spring-cloud-context/5.0.5/spring-cloud-context-5.0.5.jar:/Users/yu/.m2/repository/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar:/Users/yu/.m2/repository/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar:/Users/yu/.m2/repository/com/larksuite/oapi/oapi-sdk/2.8.7/oapi-sdk-2.8.7.jar:/Users/yu/.m2/repository/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar:/Users/yu/.m2/repository/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar:/Users/yu/.m2/repository/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar:/Users/yu/.m2/repository/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/Users/yu/.m2/repository/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/Users/yu/.m2/repository/org/apache/httpcomponents/httpmime/4.5.13/httpmime-4.5.13.jar:/Users/yu/.m2/repository/com/larksuite/oapi/larksuite-oapi-shaded-protobuf/2.4.6/larksuite-oapi-shaded-protobuf-2.4.6.jar:/Users/yu/.m2/repository/com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar:/Users/yu/.m2/repository/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/Users/yu/.m2/repository/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/Users/yu/.m2/repository/com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar:/Users/yu/.m2/repository/io/agentscope/agentscope-harness/2.0.3/agentscope-harness-2.0.3.jar:/Users/yu/.m2/repository/io/agentscope/agentscope-core/2.0.3/agentscope-core-2.0.3.jar:/Users/yu/.m2/repository/com/github/victools/jsonschema-generator/4.38.0/jsonschema-generator-4.38.0.jar:/Users/yu/.m2/repository/com/fasterxml/classmate/1.7.3/classmate-1.7.3.jar:/Users/yu/.m2/repository/com/github/victools/jsonschema-module-jackson/4.38.0/jsonschema-module-jackson-4.38.0.jar:/Users/yu/.m2/repository/io/modelcontextprotocol/sdk/mcp/0.17.2/mcp-0.17.2.jar:/Users/yu/.m2/repository/io/modelcontextprotocol/sdk/mcp-json-jackson2/0.17.2/mcp-json-jackson2-0.17.2.jar:/Users/yu/.m2/repository/io/modelcontextprotocol/sdk/mcp-json/0.17.2/mcp-json-0.17.2.jar:/Users/yu/.m2/repository/io/modelcontextprotocol/sdk/mcp-core/0.17.2/mcp-core-0.17.2.jar:/Users/yu/.m2/repository/com/squareup/okhttp3/okhttp/4.12.1/okhttp-4.12.1.jar:/Users/yu/.m2/repository/com/squareup/okio/okio/3.6.0/okio-3.6.0.jar:/Users/yu/.m2/repository/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.2.21/kotlin-stdlib-jdk8-2.2.21.jar:/Users/yu/.m2/repository/org/jetbrains/kotlin/kotlin-stdlib-jdk7/2.2.21/kotlin-stdlib-jdk7-2.2.21.jar:/Users/yu/.m2/repository/com/squareup/okhttp3/okhttp-jvm/5.3.2/okhttp-jvm-5.3.2.jar:/Users/yu/.m2/repository/com/squareup/okio/okio-jvm/3.16.4/okio-jvm-3.16.4.jar:/Users/yu/.m2/repository/org/jetbrains/kotlin/kotlin-stdlib/2.2.21/kotlin-stdlib-2.2.21.jar:/Users/yu/.m2/repository/org/jetbrains/annotations/13.0/annotations-13.0.jar:/Users/yu/.m2/repository/com/networknt/json-schema-validator/2.0.0/json-schema-validator-2.0.0.jar:/Users/yu/.m2/repository/com/ethlo/time/itu/1.14.0/itu-1.14.0.jar:/Users/yu/.m2/repository/io/github/bonede/tree-sitter/0.24.4/tree-sitter-0.24.4.jar:/Users/yu/.m2/repository/io/github/bonede/tree-sitter-bash/0.23.3/tree-sitter-bash-0.23.3.jar:/Users/yu/.m2/repository/io/opentelemetry/opentelemetry-api/1.55.0/opentelemetry-api-1.55.0.jar:/Users/yu/.m2/repository/io/opentelemetry/opentelemetry-context/1.55.0/opentelemetry-context-1.55.0.jar:/Users/yu/.m2/repository/io/opentelemetry/opentelemetry-common/1.55.0/opentelemetry-common-1.55.0.jar:/Users/yu/.m2/repository/io/opentelemetry/instrumentation/opentelemetry-reactor-3.1/2.27.0-alpha/opentelemetry-reactor-3.1-2.27.0-alpha.jar:/Users/yu/.m2/repository/io/opentelemetry/instrumentation/opentelemetry-instrumentation-api/2.27.0/opentelemetry-instrumentation-api-2.27.0.jar:/Users/yu/.m2/repository/io/opentelemetry/opentelemetry-api-incubator/1.61.0-alpha/opentelemetry-api-incubator-1.61.0-alpha.jar:/Users/yu/.m2/repository/io/opentelemetry/semconv/opentelemetry-semconv/1.40.0/opentelemetry-semconv-1.40.0.jar:/Users/yu/.m2/repository/io/opentelemetry/instrumentation/opentelemetry-instrumentation-api-incubator/2.27.0-alpha/opentelemetry-instrumentation-api-incubator-2.27.0-alpha.jar:/Users/yu/.m2/repository/io/opentelemetry/instrumentation/opentelemetry-instrumentation-annotations-support/2.27.0-alpha/opentelemetry-instrumentation-annotations-support-2.27.0-alpha.jar:/Users/yu/.m2/repository/io/opentelemetry/semconv/opentelemetry-semconv-incubating/1.40.0-alpha/opentelemetry-semconv-incubating-1.40.0-alpha.jar:/Users/yu/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-yaml/2.21.8/jackson-dataformat-yaml-2.21.8.jar:/Users/yu/.m2/repository/org/apache/commons/commons-compress/1.27.1/commons-compress-1.27.1.jar:/Users/yu/.m2/repository/commons-io/commons-io/2.16.1/commons-io-2.16.1.jar:/Users/yu/.m2/repository/org/apache/commons/commons-lang3/3.19.0/commons-lang3-3.19.0.jar:/Users/yu/.m2/repository/org/xerial/sqlite-jdbc/3.50.3.0/sqlite-jdbc-3.50.3.0.jar:/Users/yu/.m2/repository/io/agentscope/agentscope-dashscope-spring-boot-starter/2.0.3/agentscope-dashscope-spring-boot-starter-2.0.3.jar:/Users/yu/.m2/repository/io/agentscope/agentscope-spring-boot-starter/2.0.3/agentscope-spring-boot-starter-2.0.3.jar:/Users/yu/.m2/repository/io/agentscope/agentscope/2.0.3/agentscope-2.0.3.jar:/Users/yu/.m2/repository/io/agentscope/agentscope-extensions-model-dashscope/2.0.3/agentscope-extensions-model-dashscope-2.0.3.jar:/Users/yu/.m2/repository/com/alibaba/dashscope-sdk-java/2.22.9/dashscope-sdk-java-2.22.9.jar:/Users/yu/.m2/repository/io/reactivex/rxjava2/rxjava/2.2.21/rxjava-2.2.21.jar:/Users/yu/.m2/repository/com/squareup/okhttp3/logging-interceptor/4.12.1/logging-interceptor-4.12.1.jar:/Users/yu/.m2/repository/com/squareup/okhttp3/okhttp-sse/4.12.1/okhttp-sse-4.12.1.jar:/Users/yu/.m2/repository/org/redisson/redisson/3.52.0/redisson-3.52.0.jar:/Users/yu/.m2/repository/io/netty/netty-common/4.2.20.Final/netty-common-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-codec/4.2.20.Final/netty-codec-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-codec-base/4.2.20.Final/netty-codec-base-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-codec-compression/4.2.20.Final/netty-codec-compression-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-codec-protobuf/4.2.20.Final/netty-codec-protobuf-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-codec-marshalling/4.2.20.Final/netty-codec-marshalling-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-buffer/4.2.20.Final/netty-buffer-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-transport/4.2.20.Final/netty-transport-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-resolver/4.2.20.Final/netty-resolver-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-resolver-dns/4.2.20.Final/netty-resolver-dns-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-codec-dns/4.2.20.Final/netty-codec-dns-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-handler/4.2.20.Final/netty-handler-4.2.20.Final.jar:/Users/yu/.m2/repository/io/netty/netty-transport-native-unix-common/4.2.20.Final/netty-transport-native-unix-common-4.2.20.Final.jar:/Users/yu/.m2/repository/javax/cache/cache-api/1.1.1/cache-api-1.1.1.jar:/Users/yu/.m2/repository/io/projectreactor/reactor-core/3.8.9/reactor-core-3.8.9.jar:/Users/yu/.m2/repository/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar:/Users/yu/.m2/repository/io/reactivex/rxjava3/rxjava/3.1.12/rxjava-3.1.12.jar:/Users/yu/.m2/repository/com/esotericsoftware/kryo/5.6.2/kryo-5.6.2.jar:/Users/yu/.m2/repository/com/esotericsoftware/reflectasm/1.11.9/reflectasm-1.11.9.jar:/Users/yu/.m2/repository/com/esotericsoftware/minlog/1.3.1/minlog-1.3.1.jar:/Users/yu/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar:/Users/yu/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.21.8/jackson-core-2.21.8.jar:/Users/yu/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.21.8/jackson-databind-2.21.8.jar:/Users/yu/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.8/jackson-datatype-jsr310-2.21.8.jar:/Users/yu/.m2/repository/net/bytebuddy/byte-buddy/1.17.8/byte-buddy-1.17.8.jar:/Users/yu/.m2/repository/org/jodd/jodd-util/6.3.0/jodd-util-6.3.0.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-starter-jdbc/4.0.10/spring-boot-starter-jdbc-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-jdbc/4.0.10/spring-boot-jdbc-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-sql/4.0.10/spring-boot-sql-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-transaction/4.0.10/spring-boot-transaction-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/boot/spring-boot-persistence/4.0.10/spring-boot-persistence-4.0.10.jar:/Users/yu/.m2/repository/org/springframework/spring-tx/7.0.11/spring-tx-7.0.11.jar:/Users/yu/.m2/repository/org/springframework/spring-jdbc/7.0.11/spring-jdbc-7.0.11.jar:/Users/yu/.m2/repository/com/zaxxer/HikariCP/7.0.2/HikariCP-7.0.2.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-spring-boot4-starter/3.5.18/mybatis-plus-spring-boot4-starter-3.5.18.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus/3.5.18/mybatis-plus-3.5.18.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-core/3.5.18/mybatis-plus-core-3.5.18.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-annotation/3.5.18/mybatis-plus-annotation-3.5.18.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-spring/3.5.18/mybatis-plus-spring-3.5.18.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-extension/3.5.18/mybatis-plus-extension-3.5.18.jar:/Users/yu/.m2/repository/org/mybatis/mybatis/3.5.19/mybatis-3.5.19.jar:/Users/yu/.m2/repository/org/mybatis/mybatis-spring/4.1.0/mybatis-spring-4.1.0.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-spring-boot-autoconfigure/3.5.18/mybatis-plus-spring-boot-autoconfigure-3.5.18.jar:/Users/yu/.m2/repository/com/baomidou/mybatis-plus-spring-boot-native-image/3.5.18/mybatis-plus-spring-boot-native-image-3.5.18.jar:/Users/yu/.m2/repository/com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.jar:/Users/yu/.m2/repository/io/agentscope/agentscope-extensions-mysql/2.0.3/agentscope-extensions-mysql-2.0.3.jar:"/>
     <property name="sun.cpu.endian" value="little"/>
     <property name="user.home" value="/Users/yu"/>
@@ -31,7 +31,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261128113226650_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261128170202212_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -61,121 +61,121 @@
     <property name="socksNonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="poc2_sessionTurnGateQueuesSameSessionSerially" classname="com.example.AppleBot.poc.Phase1PocTest" time="0.664">
-    <system-out><![CDATA[11:32:27.076 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-11:32:27.172 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-11:32:27.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-11:32:27.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-11:32:27.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-11:32:27.175 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-11:32:27.175 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-11:32:27.177 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-11:32:27.177 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_search' in group 'ungrouped'
-11:32:27.178 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_get' in group 'ungrouped'
-11:32:27.178 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_save' in group 'ungrouped'
-11:32:27.179 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_search' in group 'ungrouped'
-11:32:27.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_list' in group 'ungrouped'
-11:32:27.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_history' in group 'ungrouped'
-11:32:27.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-11:32:27.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-11:32:27.183 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-11:32:27.183 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-11:32:27.184 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-11:32:27.184 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-11:32:27.185 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-11:32:27.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-11:32:27.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-11:32:27.189 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-11:32:27.189 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-11:32:27.227 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-11:32:27.247 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-slow, messages=2
-11:32:27.410 [parallel-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: reply:T1
-11:32:27.421 [boundedElastic-4] INFO io.agentscope.harness.agent.memory.MemoryConsolidator -- MEMORY.md consolidated (2 chars), watermark advanced to 2026-11-28T03:32:27.418439Z
-11:32:27.457 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: reply:T1
-11:32:27.457 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-11:32:27.458 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-slow, messages=4
-11:32:27.610 [parallel-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: reply:T2
-11:32:27.616 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: reply:T2
+  <testcase name="poc2_sessionTurnGateQueuesSameSessionSerially" classname="com.example.AppleBot.poc.Phase1PocTest" time="0.686">
+    <system-out><![CDATA[17:02:02.593 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:02:02.711 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:02:02.712 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:02:02.713 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:02:02.713 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:02:02.714 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:02:02.714 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:02:02.716 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:02:02.716 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_search' in group 'ungrouped'
+17:02:02.717 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_get' in group 'ungrouped'
+17:02:02.718 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_save' in group 'ungrouped'
+17:02:02.719 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_search' in group 'ungrouped'
+17:02:02.719 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_list' in group 'ungrouped'
+17:02:02.720 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_history' in group 'ungrouped'
+17:02:02.721 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:02:02.722 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:02:02.722 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:02:02.723 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:02:02.724 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:02:02.724 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:02:02.725 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:02:02.725 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:02:02.726 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:02:02.729 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:02:02.729 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:02:02.769 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:02:02.790 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-slow, messages=2
+17:02:02.954 [parallel-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: reply:T1
+17:02:02.964 [boundedElastic-4] INFO io.agentscope.harness.agent.memory.MemoryConsolidator -- MEMORY.md consolidated (2 chars), watermark advanced to 2026-11-28T09:02:02.962714Z
+17:02:02.993 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: reply:T1
+17:02:02.993 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:02:02.994 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-slow, messages=4
+17:02:03.148 [parallel-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: reply:T2
+17:02:03.154 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: reply:T2
 ]]></system-out>
   </testcase>
-  <testcase name="poc1_subagentSuspendAndPermissionAsk" classname="com.example.AppleBot.poc.Phase1PocTest" time="0.091">
-    <system-out><![CDATA[11:32:27.621 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-11:32:27.621 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_ticket' in group 'ungrouped'
-11:32:27.621 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-11:32:27.625 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-11:32:27.626 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-11:32:27.626 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-11:32:27.627 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-11:32:27.627 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-11:32:27.627 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-11:32:27.628 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-11:32:27.628 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_search' in group 'ungrouped'
-11:32:27.629 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_get' in group 'ungrouped'
-11:32:27.629 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_save' in group 'ungrouped'
-11:32:27.629 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_search' in group 'ungrouped'
-11:32:27.630 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_list' in group 'ungrouped'
-11:32:27.630 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_history' in group 'ungrouped'
-11:32:27.631 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-11:32:27.631 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-11:32:27.632 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-11:32:27.632 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-11:32:27.633 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-11:32:27.633 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-11:32:27.634 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-11:32:27.634 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-11:32:27.635 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-11:32:27.635 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-11:32:27.635 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'booking' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-11:32:27.635 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-11:32:27.636 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-11:32:27.637 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-11:32:27.637 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-11:32:27.637 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-11:32:27.638 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-11:32:27.638 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-11:32:27.638 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-11:32:27.638 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_search' in group 'ungrouped'
-11:32:27.639 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_get' in group 'ungrouped'
-11:32:27.639 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_save' in group 'ungrouped'
-11:32:27.640 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_search' in group 'ungrouped'
-11:32:27.640 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_list' in group 'ungrouped'
-11:32:27.640 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_history' in group 'ungrouped'
-11:32:27.641 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-11:32:27.641 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-11:32:27.642 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-11:32:27.642 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-11:32:27.643 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-11:32:27.643 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-11:32:27.643 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-11:32:27.644 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-11:32:27.644 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-11:32:27.644 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-11:32:27.644 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-11:32:27.645 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-11:32:27.646 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-master, messages=2
-11:32:27.647 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_spawn_1, name=agent_spawn
-11:32:27.649 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_spawn_1, name=agent_spawn
-11:32:27.681 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_ACTING | id=call_spawn_1, name=agent_spawn, result_len=158, state=SUCCESS
-11:32:27.681 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-master, messages=4
-11:32:27.682 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: Master收到子智能体返回并结束
-11:32:27.692 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: Master收到子智能体返回并结束
-11:32:27.692 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_CALL  | 1 input message(s)
-11:32:27.693 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_REASONING  | model=mock-child, messages=2
-11:32:27.694 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_REASONING | tool_call: id=call_ask_1, name=ask_user
-11:32:27.694 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_ACTING  | id=call_ask_1, name=ask_user
-11:32:27.694 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_ACTING | id=call_ask_1, name=ask_user, result_len=14, state=RUNNING
-11:32:27.699 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-11:32:27.699 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_CALL  | 1 input message(s)
-11:32:27.700 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_REASONING  | model=mock-child, messages=4
-11:32:27.701 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_REASONING | tool_call: id=call_book_1, name=book_ticket
-11:32:27.701 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_ACTING  | id=call_book_1, name=book_ticket
-11:32:27.704 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-11:32:27.704 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_CALL  | 1 input message(s)
-11:32:27.705 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_ACTING  | id=call_book_1, name=book_ticket
-11:32:27.706 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_ACTING | id=call_book_1, name=book_ticket, result_len=12, state=SUCCESS
-11:32:27.706 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_REASONING  | model=mock-child, messages=6
-11:32:27.706 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_REASONING | text: 子智能体已完成出票
-11:32:27.709 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_CALL | response: 子智能体已完成出票
+  <testcase name="poc1_subagentSuspendAndPermissionAsk" classname="com.example.AppleBot.poc.Phase1PocTest" time="0.089">
+    <system-out><![CDATA[17:02:03.160 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:02:03.160 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_ticket' in group 'ungrouped'
+17:02:03.161 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:02:03.163 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:02:03.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:02:03.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:02:03.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:02:03.165 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:02:03.165 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:02:03.166 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:02:03.166 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_search' in group 'ungrouped'
+17:02:03.166 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_get' in group 'ungrouped'
+17:02:03.167 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_save' in group 'ungrouped'
+17:02:03.168 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_search' in group 'ungrouped'
+17:02:03.168 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_list' in group 'ungrouped'
+17:02:03.168 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_history' in group 'ungrouped'
+17:02:03.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:02:03.170 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:02:03.171 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:02:03.171 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:02:03.172 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:02:03.172 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:02:03.173 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:02:03.173 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:02:03.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:02:03.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:02:03.174 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'booking' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:02:03.174 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:02:03.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:02:03.177 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:02:03.177 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:02:03.177 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:02:03.178 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:02:03.178 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:02:03.178 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:02:03.178 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_search' in group 'ungrouped'
+17:02:03.179 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_get' in group 'ungrouped'
+17:02:03.179 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'memory_save' in group 'ungrouped'
+17:02:03.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_search' in group 'ungrouped'
+17:02:03.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_list' in group 'ungrouped'
+17:02:03.181 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'session_history' in group 'ungrouped'
+17:02:03.181 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:02:03.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:02:03.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:02:03.183 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:02:03.183 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:02:03.184 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:02:03.184 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:02:03.184 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:02:03.185 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:02:03.185 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:02:03.185 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:02:03.186 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:02:03.187 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-master, messages=2
+17:02:03.188 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_spawn_1, name=agent_spawn
+17:02:03.189 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_spawn_1, name=agent_spawn
+17:02:03.225 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_ACTING | id=call_spawn_1, name=agent_spawn, result_len=158, state=SUCCESS
+17:02:03.225 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-master, messages=4
+17:02:03.226 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: Master收到子智能体返回并结束
+17:02:03.234 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: Master收到子智能体返回并结束
+17:02:03.234 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_CALL  | 1 input message(s)
+17:02:03.235 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_REASONING  | model=mock-child, messages=2
+17:02:03.235 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_REASONING | tool_call: id=call_ask_1, name=ask_user
+17:02:03.236 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_ACTING  | id=call_ask_1, name=ask_user
+17:02:03.236 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_ACTING | id=call_ask_1, name=ask_user, result_len=14, state=RUNNING
+17:02:03.238 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:02:03.239 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_CALL  | 1 input message(s)
+17:02:03.240 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_REASONING  | model=mock-child, messages=4
+17:02:03.240 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_REASONING | tool_call: id=call_book_1, name=book_ticket
+17:02:03.240 [boundedElastic-5] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_ACTING  | id=call_book_1, name=book_ticket
+17:02:03.243 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:02:03.244 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_CALL  | 1 input message(s)
+17:02:03.245 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_ACTING  | id=call_book_1, name=book_ticket
+17:02:03.246 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_ACTING | id=call_book_1, name=book_ticket, result_len=12, state=SUCCESS
+17:02:03.246 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] PRE_REASONING  | model=mock-child, messages=6
+17:02:03.246 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_REASONING | text: 子智能体已完成出票
+17:02:03.248 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [booking] POST_CALL | response: 子智能体已完成出票
 ]]></system-out>
   </testcase>
 </testsuite>

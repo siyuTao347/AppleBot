@@ -5,102 +5,41 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="getOfferSSP--init1">
-      <change afterPath="$PROJECT_DIR$/.idea/sqldialects.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/SubAgentConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/SubagentSpec.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/vo/TravelOrderRespVO.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/TravelOrderTools.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/gw-c2f872ab7c71.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/gw-c2f872ab7c71.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/gw-c2f872ab7c71.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/gw-c2f872ab7c71.log.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/sessions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/memory/2026-11-28.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.log.jsonl" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/IntentRouteResult.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/component/IntentRuleMatcher.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.log.jsonl" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/sessions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.log.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.log.jsonl" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.log.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.log.jsonl" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/sessions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/0-1-09925b56.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/10-10-16163e6a.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/2-3-94c0126c.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/4-4-0e665721.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/5-6-3f4b57e3.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/7-7-fa7b2dc0.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/8-8-b771eb38.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/booking/gw-2a1bb892768b/events/9-9-604d5304.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/0-1-b1b1bec4.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/10-10-bf4c08c1.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/11-11-86742aea.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/12-12-91264d4d.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/13-13-06963d05.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/14-14-09e87411.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/2-2-44fba0dc.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/3-3-69ad3fd0.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/4-4-f150f277.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/5-5-e112fcbc.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/6-6-c17682b1.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/7-7-14a98348.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/8-8-19a441c8.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-44fed8c5b892/events/9-9-b8a82cfd.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/0-3-bd34d741.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/10-11-8bba6e6f.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/12-13-c210dfa1.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/14-15-54b5e96d.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/4-5-8654ad51.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/6-7-444bc022.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/default/masterAgent/gw-7e24ba89a749/events/8-9-a7a16e3b.jsonl" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/.consolidation_state" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/.consolidation_state" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/2026-11-28.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/agents/masterAgent/sessions/gw-fec4266a127f.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/agents/masterAgent/sessions/gw-fec4266a127f.log.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/0-4-9a8f882e.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/21-25-b3f87310.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/26-54-7d8a0913.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/5-20-24efe0ae.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/55-62-caaef929.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/63-66-12ccced2.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/70-72-132fd8c0.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/73-74-ef66b50f.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/default/masterAgent/gw-fec4266a127f/events/75-76-193d8dc6.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/memory/2026-11-23.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/memory/2026-11-25.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/ou_f9f722398eb01dfb3033ea8937ea2263/memory/2026-11-26.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/memory/2026-11-23.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/2e6b6313-8106-4495-a1c2-09b605834e3e.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/2e6b6313-8106-4495-a1c2-09b605834e3e.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/agents/masterAgent/sessions/gw-7d6ad4a9187c.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/agents/masterAgent/sessions/gw-7d6ad4a9187c.log.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/agents/masterAgent/sessions/sessions.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/0-3-babb81fb.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/4-5-2dc56762.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/6-7-a0edee2f.jsonl" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/8-15-224118b5.jsonl" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/doc/sql/01_init_apple_bot.sql" beforeDir="false" afterPath="$PROJECT_DIR$/doc/sql/pharse one/01_init_apple_bot.sql" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/BotAgentEnum.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/BotAgentEnum.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardAction.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardAction.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardStatus.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuToastType.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuToastType.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$1.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$2.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$2.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeishuCardRenderer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeishuCardRenderer.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/BotAgentEnum.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/BotAgentEnum.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardAction.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardAction.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardStatus.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuReplyText.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuReplyText.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuToastType.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuToastType.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.TravelOrderCardFlowTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.TravelOrderCardFlowTest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.poc.Phase1PocTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.poc.Phase1PocTest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.service.impl.UserAccountServiceImplTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.service.impl.UserAccountServiceImplTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.tools.TravelOrderToolsTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.tools.TravelOrderToolsTest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuCardRendererTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuCardRendererTest.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.TravelOrderCardFlowTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.TravelOrderCardFlowTest.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.poc.Phase1PocTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.poc.Phase1PocTest.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.service.impl.UserAccountServiceImplTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.service.impl.UserAccountServiceImplTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/channels/FeishuCardRendererTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/channels/FeishuCardRendererTest.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.tools.TravelOrderToolsTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.tools.TravelOrderToolsTest.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -114,8 +53,8 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="package-info" />
-        <option value="Record" />
         <option value="Enum" />
+        <option value="Record" />
         <option value="Class" />
       </list>
     </option>
@@ -145,61 +84,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.5898758432094748E-48" />
-      <entry key="MS500" value="4.164876642483539E-10" />
-      <entry key="S2" value="0.0074345085375763795" />
-      <entry key="S5" value="0.21297575358715953" />
-      <entry key="S10" value="0.6537337789013473" />
-      <entry key="S30" value="1.5944948982739329" />
-      <entry key="S60" value="2.464493458166964" />
-      <entry key="M2" value="3.44353751779566" />
-      <entry key="M5" value="5.493700025162362" />
-      <entry key="M10" value="8.145268995614106" />
-      <entry key="M15" value="10.193922250044103" />
-      <entry key="M30" value="18.624908746070172" />
-      <entry key="H1" value="45.10575326790275" />
-      <entry key="H2" value="91.86636737033179" />
-      <entry key="H4" value="141.69990113819296" />
-      <entry key="D1" value="366.39768642613757" />
-      <entry key="W1" value="933.1941817507052" />
+      <entry key="MS100" value="3.1196658684801843E-53" />
+      <entry key="MS500" value="5.4787606355999737E-11" />
+      <entry key="S2" value="0.004973391190190575" />
+      <entry key="S5" value="0.2193792797580835" />
+      <entry key="S10" value="0.8017914569190409" />
+      <entry key="S30" value="1.926932747874172" />
+      <entry key="S60" value="2.403549638273874" />
+      <entry key="M2" value="2.70300848247504" />
+      <entry key="M5" value="3.4282275153906068" />
+      <entry key="M10" value="7.000773958426992" />
+      <entry key="M15" value="12.907415495296537" />
+      <entry key="M30" value="31.13896743323744" />
+      <entry key="H1" value="59.87884855680291" />
+      <entry key="H2" value="111.36218481718201" />
+      <entry key="H4" value="189.78563007365273" />
+      <entry key="D1" value="489.5471303560629" />
+      <entry key="W1" value="1092.7994381792664" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.000000000597689" />
-      <entry key="MS500" value="1.016734548510475" />
-      <entry key="S2" value="1.7332619502495625" />
-      <entry key="S5" value="3.0368895597814056" />
-      <entry key="S10" value="4.612669488363237" />
-      <entry key="S30" value="9.511622927491779" />
-      <entry key="S60" value="13.56686384198835" />
-      <entry key="M2" value="17.121619318505555" />
-      <entry key="M5" value="22.890662757660238" />
-      <entry key="M10" value="29.956943144764388" />
-      <entry key="M15" value="34.58265719961814" />
-      <entry key="M30" value="45.020947214451326" />
-      <entry key="H1" value="65.76479157746799" />
-      <entry key="H2" value="96.6271517635684" />
-      <entry key="H4" value="126.5451607599809" />
-      <entry key="D1" value="275.8167405008982" />
-      <entry key="W1" value="647.4918343080132" />
+      <entry key="MS100" value="1.0000000021544997" />
+      <entry key="MS500" value="1.0184790991944896" />
+      <entry key="S2" value="1.4184182908720753" />
+      <entry key="S5" value="2.296165623392508" />
+      <entry key="S10" value="3.365908226601747" />
+      <entry key="S30" value="4.8341941544033205" />
+      <entry key="S60" value="5.370008680513179" />
+      <entry key="M2" value="5.6843374763740515" />
+      <entry key="M5" value="6.320302239839617" />
+      <entry key="M10" value="10.143261793794306" />
+      <entry key="M15" value="17.055041834966374" />
+      <entry key="M30" value="39.39565991787328" />
+      <entry key="H1" value="70.43272801427926" />
+      <entry key="H2" value="111.88515612236601" />
+      <entry key="H4" value="165.41372424353955" />
+      <entry key="D1" value="364.63593162706303" />
+      <entry key="W1" value="760.4022834536403" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="2.0407485087158453E-9" />
-      <entry key="MS500" value="0.02339945893988567" />
-      <entry key="S2" value="0.8261440992653274" />
-      <entry key="S5" value="2.4103181589928773" />
-      <entry key="S10" value="4.502724964770763" />
-      <entry key="S30" value="10.495950248021584" />
-      <entry key="S60" value="15.576349729035707" />
-      <entry key="M2" value="20.270374910982273" />
-      <entry key="M5" value="28.228173928038267" />
-      <entry key="M10" value="38.00337176507187" />
-      <entry key="M15" value="44.70147904295958" />
-      <entry key="M30" value="63.59540754177737" />
-      <entry key="H1" value="110.83060857497921" />
-      <entry key="H2" value="188.4627744832371" />
-      <entry key="H4" value="268.2246003791484" />
-      <entry key="D1" value="642.2069686949446" />
-      <entry key="W1" value="1580.6835725563485" />
+      <entry key="MS100" value="0.008032139270750516" />
+      <entry key="MS500" value="0.38103809293043034" />
+      <entry key="S2" value="0.8657375459561086" />
+      <entry key="S5" value="1.9508478599062653" />
+      <entry key="S10" value="3.7212019622373447" />
+      <entry key="S30" value="6.5438509028344924" />
+      <entry key="S60" value="7.652720183129926" />
+      <entry key="M2" value="8.323262582771967" />
+      <entry key="M5" value="9.71895740712462" />
+      <entry key="M10" value="17.11726639637862" />
+      <entry key="M15" value="29.92990025052183" />
+      <entry key="M30" value="70.49401543040018" />
+      <entry key="H1" value="130.27400387023832" />
+      <entry key="H2" value="223.216319710038" />
+      <entry key="H4" value="355.175508996252" />
+      <entry key="D1" value="854.1737602668004" />
+      <entry key="W1" value="1853.1989224562885" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -332,7 +271,7 @@
       <updated>1780723256047</updated>
       <workItem from="1780723259798" duration="949000" />
       <workItem from="1795181135564" duration="16543000" />
-      <workItem from="1795348168882" duration="78108000" />
+      <workItem from="1795348168882" duration="85859000" />
     </task>
     <task id="LOCAL-00001" summary="getOfferSSP--init">
       <option name="closed" value="true" />

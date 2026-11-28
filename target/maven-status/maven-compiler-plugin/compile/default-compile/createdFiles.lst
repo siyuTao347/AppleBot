@@ -1,4 +1,5 @@
 com/example/AppleBot/service/impl/UserAccountServiceImpl.class
+com/example/AppleBot/enums/TravelIntentEnum.class
 com/example/AppleBot/enums/TravelOrderStatus.class
 com/example/AppleBot/enums/UserAgentStatus.class
 com/example/AppleBot/entity/pojo/AgentScopeSession.class
@@ -9,6 +10,7 @@ com/example/AppleBot/enums/FeishuCardAction.class
 com/example/AppleBot/service/TravelItineraryPlanService.class
 com/example/AppleBot/entity/pojo/TravelOrder$TravelOrderBuilder.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO$TravelOrderRespVOBuilder.class
+com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class
 com/example/AppleBot/entity/pojo/AgentScopeSession$AgentScopeSessionBuilder.class
 com/example/AppleBot/entity/pojo/UserAccount.class
 com/example/AppleBot/entity/record/SubagentSpec.class
@@ -17,6 +19,7 @@ com/example/AppleBot/entity/pojo/UserAccount$UserAccountBuilder.class
 com/example/AppleBot/entity/pojo/TravelItineraryPlan$TravelItineraryPlanBuilder.class
 com/example/AppleBot/enums/FeishuCardElement.class
 com/example/AppleBot/entity/record/ActiveTurn.class
+com/example/AppleBot/entity/record/IntentRouteResult.class
 com/example/AppleBot/mapper/UserAccountMapper.class
 com/example/AppleBot/config/SubAgentConfig.class
 com/example/AppleBot/enums/FeishuToastType.class
@@ -37,6 +40,7 @@ com/example/AppleBot/entity/pojo/TravelBookingOrder.class
 com/example/AppleBot/service/TravelBookingOrderService.class
 com/example/AppleBot/enums/BotAgentEnum.class
 com/example/AppleBot/enums/BotChannelEnum.class
+com/example/AppleBot/intention/component/IntentRuleMatcher.class
 com/example/AppleBot/enums/FeishuMsgType.class
 com/example/AppleBot/enums/FeishuCommand.class
 com/example/AppleBot/service/AgentScopeSessionService.class
