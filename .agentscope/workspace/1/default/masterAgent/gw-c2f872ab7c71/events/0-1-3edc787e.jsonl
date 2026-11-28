@@ -1,0 +1,2 @@
+{"type":"message","id":"69d87700-f290-439e-812a-6506a625b37e","timestamp":1795827801.448402000,"role":"USER","content":"哈喽"}
+{"type":"message","id":"aaf71770-d916-9f86-b336-416cd0672440","parentId":"69d87700-f290-439e-812a-6506a625b37e","timestamp":1795827801.448539000,"role":"ASSISTANT","content":"The user just said \"哈喽\" (hello). Simple greeting. Respond briefly and friendly in Chinese.\n\n哈喽！👋 我是 AppleBot，有什么可以帮你的吗？\n\n比如：\n- 📁 看看项目代码、改点功能\n- 🧠 回忆之前的工作记录和决策\n- 🔍 查资料、写文档、跑命令\n\n直接说需求就行～"}

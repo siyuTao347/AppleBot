@@ -1,0 +1,2 @@
+{"type":"message","id":"06dd57e7-c6cb-4a8e-b6b1-13b3805971bb","parentId":"m-1","timestamp":1795828798.630772000,"role":"USER","content":"订机票"}
+{"type":"tool_result","id":"f17151d9-faba-4ccf-8904-11a775ffbcd1:result:call_spawn_1","parentId":"06dd57e7-c6cb-4a8e-b6b1-13b3805971bb","timestamp":1795828798.631495000,"toolCallId":"call_spawn_1","name":"agent_spawn","output":"Error: Parameter validation failed for tool 'agent_spawn': : 未找到所需属性“agent_id”\nPlease correct the parameters and try again.","outputBlockTypes":["text"],"truncated":false}

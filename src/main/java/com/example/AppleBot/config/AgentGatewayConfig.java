@@ -28,11 +28,12 @@ public class AgentGatewayConfig {
     }
     @Bean(destroyMethod = "stop")
     public GatewayBootstrap gatewayBootstrap(HarnessAgent masterAgent, FeiShuChannel feiShuChannel) {
-        return GatewayBootstrap.builder()
+        GatewayBootstrap bootstrap = GatewayBootstrap.builder()
                 .agent(BotAgentEnum.MASTER.getAgentId(), masterAgent)
                 .channel(feiShuChannel)
-                .build()
-                .start();
+                .build();
+        bootstrap.gateway().registerAgent(BotAgentEnum.MASTER.getAgentId(),masterAgent);
+        return bootstrap.start();
     }
 
     @Bean

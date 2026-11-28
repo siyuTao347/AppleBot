@@ -75,15 +75,15 @@ DashScopeChatModel.builder()          // io.agentscope.extensions.model.dashscop
 
 ## 7. 本阶段 POC（必须先做）
 
-| 编号 | 验证项 | 不通过时的方案 |
-|---|---|---|
-| POC-1 | 子智能体内触发的 `ToolSuspendException` / Permission ASK，能否在 Master 的事件流中暴露并续跑 | 采用“活跃 Agent 直连”：Gateway 注册子 Agent，续跑消息用 `InboundMessage.Builder.preferredAgentId(..)` 直接路由到该子 Agent（即 1.0 `ActiveAgent` 的思路） |
-| POC-2 | `Gateway.runStream` 下 `SessionTurnGate` 的排队/拒绝行为 | 在 Channel 层自建按 sessionId 的串行队列 |
+| 编号 | 验证项 | 不通过时的方案 | 实测结论（2026-11-28 `Phase1PocTest` 验证） |
+|---|---|---|---|
+| POC-1 | 子智能体内触发的 `ToolSuspendException` / Permission ASK，能否在 Master 的事件流中暴露并续跑 | 采用“活跃 Agent 直连”：Gateway 注册子智能体，续跑消息用 `InboundMessage.Builder.preferredAgentId(..)` 直接路由到该子智能体（即 1.0 `ActiveAgent` 的思路） | **部分通过，续跑采用备选方案**：`RequireExternalExecutionEvent` / `RequireUserConfirmEvent` 能带 `source` 实时冒泡到 Master 的 `Flux<AgentEvent>`；但 `agent_spawn` 会把子智能体挂起结果转成普通文本返回 Master，Master 自身不挂起（`MODEL_STOP`）。已实测 **Gateway 注册子智能体 + `preferredAgentId` 直连** 可完整完成 `TOOL_SUSPENDED` → `PERMISSION_ASKING` 续跑；另需注意子智能体配置非空 `PermissionContextState` 时须显式为 `ask_user` 配 `ALLOW` 规则 |
+| POC-2 | `Gateway.runStream` 下 `SessionTurnGate` 的排队/拒绝行为 | 在 Channel 层自建按 sessionId 的串行队列 | **通过（单节点直接复用框架）**：默认 `LocalSessionTurnGate` 基于公平 `Semaphore(1, true)` 对同会话并发请求呈**严格串行排队**（不抛 `TurnBusyException`），单节点无需在 Channel 层另建队列；P5 多节点时再替换为分布式锁实现 |
 
 ## 交付与验收
 
-- [ ] `gogo-agent-v2` 模块启动即建立飞书长连接
+- [ ] `gogo-agent-v2` 模块启动即建立飞书长连接（当前直接在 `AppleBot` 单模块演进）
 - [ ] 单聊多轮对话，重启进程后上下文仍在（`MysqlAgentStateStore`）
 - [ ] 流式卡片打字机效果，停止按钮 2 秒内生效
 - [ ] 重复事件不产生重复回复
-- [ ] POC-1 / POC-2 结论写回本文件
+- [x] POC-1 / POC-2 结论写回本文件（见 `src/test/java/com/example/AppleBot/poc/Phase1PocTest.java`）

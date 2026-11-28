@@ -1,7 +1,9 @@
 package com.example.AppleBot.channels;
 
 import com.example.AppleBot.config.AppleBotProperties;
+import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.record.ActiveTurn;
+import com.example.AppleBot.entity.record.FeishuContactInfo;
 import com.example.AppleBot.enums.BotAgentEnum;
 import com.example.AppleBot.enums.BotChannelEnum;
 import com.example.AppleBot.enums.FeishuCardAction;
@@ -11,6 +13,7 @@ import com.example.AppleBot.enums.FeishuMsgType;
 import com.example.AppleBot.enums.FeishuRedisKey;
 import com.example.AppleBot.enums.FeishuReplyText;
 import com.example.AppleBot.enums.FeishuToastType;
+import com.example.AppleBot.service.UserAccountService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
 import com.lark.oapi.event.EventDispatcher;
@@ -18,6 +21,8 @@ import com.lark.oapi.event.cardcallback.P2CardActionTriggerHandler;
 import com.lark.oapi.event.cardcallback.model.CallBackToast;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTrigger;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTriggerResponse;
+import com.lark.oapi.service.contact.v3.model.GetUserReq;
+import com.lark.oapi.service.contact.v3.model.GetUserResp;
 import com.lark.oapi.service.im.ImService;
 import com.lark.oapi.service.im.v1.model.EventMessage;
 import com.lark.oapi.service.im.v1.model.P2MessageReceiveV1;
@@ -39,12 +44,14 @@ import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -59,6 +66,9 @@ import static java.util.concurrent.Executors.*;
 public class FeiShuChannel implements Channel {
     @Resource
     private RedissonClient redissonClient;
+    @Resource
+    private UserAccountService userAccountService;
+
     public static final String CHANNEL_ID = BotChannelEnum.FEISHU.getChannelId();
     private static final String GATEWAY_SESSION_PREFIX = "gw-";
     private final AppleBotProperties properties;
@@ -150,7 +160,7 @@ public class FeiShuChannel implements Channel {
                     if(agent != null){
                         agent.interrupt(turn.userId(),turn.sessionId());
                     }else {
-                        log.warn("not found agent for turnId={}", turn.agentId());
+                        log.warn("not found agent for agentId={}", turn.agentId());
                     }
                 }
             }
@@ -218,12 +228,24 @@ public class FeiShuChannel implements Channel {
             log.debug("忽略重复消息事件, messageId={}", messageId);
             return;
         }
-        executor.submit(() -> handleAsync(chatId,
-                openId, messageId, text));
+        executor.submit(() -> {
+            try {
+                handleAsync(chatId,
+                        openId, messageId, text);
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
     }
     //InboundMessage
-    private void handleAsync(String chatId, String openId, String messageId, String text) {
+    private void handleAsync(String chatId, String openId, String messageId, String text) throws Exception {
         try {
+            Optional<UserAccount>  accountOpt = userAccountService.resolveOrBindFeishuUser(openId,()->fetchFeishuContact(openId));
+            if(accountOpt.isEmpty()) {
+                replyTextMessage(messageId,FeishuReplyText.USER_UNBOUND.getText());
+                return;
+            }
+            String emUserId = String.valueOf(accountOpt.get().getUserId());
             String epochKey = FeishuRedisKey.SESSION_EPOCH.key(chatId);
             RAtomicLong epochCounter = redissonClient.getAtomicLong(epochKey);
             if (FeishuCommand.NEW_SESSION.matches(text)) {
@@ -234,14 +256,14 @@ public class FeiShuChannel implements Channel {
             }
             Msg userMsg = Msg.builder()
                     .role(MsgRole.USER)
-                    .name(openId)
+                    .name(emUserId)
                     .textContent(text)
                     .build();
             long epoch = epochCounter.get();
             InboundMessage inbound = InboundMessage.builder(
                             CHANNEL_ID, Peer.direct(chatId+":"+epoch),
                             List.of(userMsg))
-                    .senderId(openId)
+                    .senderId(emUserId)
                     .build();
             RouteResult route = router.resolveRoute(config, inbound);
             String turnId = UUID.randomUUID().toString();
@@ -263,6 +285,30 @@ public class FeiShuChannel implements Channel {
                 replyTextMessage(messageId, FeishuReplyText.PROCESS_ERROR.getText());
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    private FeishuContactInfo fetchFeishuContact(String openId) {
+        try {
+            GetUserReq req = GetUserReq.newBuilder()
+                    .userIdType("open_id")
+                    .userId(openId)
+                    .build();
+            GetUserResp resp = apiClient.contact().v3().user().get(req);
+            if (!resp.success() || resp.getData() == null ||
+                    resp.getData().getUser() == null) {
+                log.warn("获取飞书用户信息失败, openId={}, code={}, msg={}",
+                        openId, resp.getCode(), resp.getMsg());
+                return null;
+            }
+            var user = resp.getData().getUser();
+            String email = StringUtils.hasText(user.getEnterpriseEmail())
+                    ? user.getEnterpriseEmail()
+                    : user.getEmail();
+            return new FeishuContactInfo(user.getMobile(), email);
+        } catch (Exception e) {
+            log.warn("调用飞书通讯录接口异常, openId={}", openId, e);
+            return null;
         }
     }
 

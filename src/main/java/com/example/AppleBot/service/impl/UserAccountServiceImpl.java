@@ -74,7 +74,7 @@ public class UserAccountServiceImpl extends ServiceImpl<UserAccountMapper, UserA
             phone = contact.phone().replaceFirst("^\\+?86", "");
         }
         List<UserAccount> userAccountList =new ArrayList<>();
-        if(!ObjectUtils.isEmpty(contact)&&!ObjectUtils.isEmpty(contact.phone())){
+        if(!ObjectUtils.isEmpty(contact)&&!ObjectUtils.isEmpty(phone)){
              userAccountList  = lambdaQuery()
                     .eq(UserAccount::getStatus, UserAgentStatus.STATUS_ENABLED.getValue())
                     .isNull(UserAccount::getFeishuOpenId)

@@ -5,24 +5,21 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="getOfferSSP--init1">
-      <change afterPath="$PROJECT_DIR$/doc/upToDoc/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-1-骨架与飞书通道.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-2-多智能体编排.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-3-会话状态与人机协同.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-4-工具技能知识与上下文治理.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/doc/upToDoc/phase-5-集群可观测与上线.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/GetOfferSspApplication.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AppleBotProperties.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/RedissonConfig.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/ActiveTurn.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/img.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/getofferssp/GetOfferSspApplication.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/getofferssp/GetOfferSspApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/GetOfferSspApplicationTests.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/dataSources.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$1.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$2.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$2.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuReplyText.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuReplyText.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/UserAccountServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/UserAccountServiceImpl.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuCardRendererTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuCardRendererTest.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -36,6 +33,9 @@
     <option name="RECENT_TEMPLATES">
       <list>
         <option value="Class" />
+        <option value="package-info" />
+        <option value="Record" />
+        <option value="Enum" />
       </list>
     </option>
   </component>
@@ -64,61 +64,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="2.0050345978240462E-33" />
-      <entry key="MS500" value="2.886861799353831E-7" />
-      <entry key="S2" value="0.02488813712662556" />
-      <entry key="S5" value="0.35288312132382815" />
-      <entry key="S10" value="1.1173650134716016" />
-      <entry key="S30" value="3.0066943648881654" />
-      <entry key="S60" value="4.741331704552412" />
-      <entry key="M2" value="7.452558019337388" />
-      <entry key="M5" value="11.290760930095585" />
-      <entry key="M10" value="13.382456455188283" />
-      <entry key="M15" value="14.611607279590272" />
-      <entry key="M30" value="20.982949108270525" />
-      <entry key="H1" value="39.063279671875506" />
-      <entry key="H2" value="69.33877051072139" />
-      <entry key="H4" value="108.27881097648924" />
-      <entry key="D1" value="252.8884568462444" />
-      <entry key="W1" value="612.799843439143" />
+      <entry key="MS100" value="4.6194239299045286E-4" />
+      <entry key="MS500" value="0.22651954317324313" />
+      <entry key="S2" value="1.0423092162844327" />
+      <entry key="S5" value="1.762586871151952" />
+      <entry key="S10" value="2.326192613089161" />
+      <entry key="S30" value="3.4107746591232413" />
+      <entry key="S60" value="4.038767736769797" />
+      <entry key="M2" value="4.641336536950583" />
+      <entry key="M5" value="6.794940632112887" />
+      <entry key="M10" value="9.563765035265769" />
+      <entry key="M15" value="11.133087369976739" />
+      <entry key="M30" value="13.21875857872631" />
+      <entry key="H1" value="14.5090038595513" />
+      <entry key="H2" value="15.290806794704785" />
+      <entry key="H4" value="18.448952375225698" />
+      <entry key="D1" value="196.05014144108978" />
+      <entry key="W1" value="740.5595634766137" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.000001451524171" />
-      <entry key="S2" value="1.0351157595785276" />
-      <entry key="S5" value="1.304705119198448" />
-      <entry key="S10" value="1.7204847315464311" />
-      <entry key="S30" value="2.5616601622505355" />
-      <entry key="S60" value="3.857073826320328" />
-      <entry key="M2" value="6.292985807412325" />
-      <entry key="M5" value="9.781122979538667" />
-      <entry key="M10" value="11.660599475689244" />
-      <entry key="M15" value="12.73064979255294" />
-      <entry key="M30" value="18.14259063437312" />
-      <entry key="H1" value="34.3629691342628" />
-      <entry key="H2" value="64.19025185508247" />
-      <entry key="H4" value="105.60582506800107" />
-      <entry key="D1" value="247.6369006868612" />
-      <entry key="W1" value="436.5802775213862" />
+      <entry key="MS100" value="1.0000009804857528" />
+      <entry key="MS500" value="1.0639976728333222" />
+      <entry key="S2" value="1.7002239477230359" />
+      <entry key="S5" value="2.625559487196832" />
+      <entry key="S10" value="3.8798616913707002" />
+      <entry key="S30" value="6.33545908433451" />
+      <entry key="S60" value="7.483668474092856" />
+      <entry key="M2" value="8.47441582569402" />
+      <entry key="M5" value="12.088568136284138" />
+      <entry key="M10" value="16.840611903077807" />
+      <entry key="M15" value="19.55215522925031" />
+      <entry key="M30" value="23.166930093910015" />
+      <entry key="H1" value="25.407503090521928" />
+      <entry key="H2" value="26.65695926169152" />
+      <entry key="H4" value="27.67631282863662" />
+      <entry key="D1" value="152.14257790359136" />
+      <entry key="W1" value="509.8131235814346" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="6.96266916423598E-5" />
-      <entry key="MS500" value="0.14741987773794143" />
-      <entry key="S2" value="0.6488928011192628" />
-      <entry key="S5" value="1.3206987726590749" />
-      <entry key="S10" value="2.5378551832814225" />
-      <entry key="S30" value="5.387970839328739" />
-      <entry key="S60" value="8.453107906870237" />
-      <entry key="M2" value="13.621476575886062" />
-      <entry key="M5" value="20.99279727758516" />
-      <entry key="M10" value="24.99561083004959" />
-      <entry key="M15" value="27.307800628978278" />
-      <entry key="M30" value="39.101796166625675" />
-      <entry key="H1" value="73.40479640118106" />
-      <entry key="H2" value="133.50966144384535" />
-      <entry key="H4" value="213.86914178341954" />
-      <entry key="D1" value="500.5195534137108" />
-      <entry key="W1" value="1049.3786166324066" />
+      <entry key="MS100" value="0.005683050527627938" />
+      <entry key="MS500" value="0.53162848845471" />
+      <entry key="S2" value="2.204114925062619" />
+      <entry key="S5" value="3.8817216359926734" />
+      <entry key="S10" value="5.680866229853573" />
+      <entry key="S30" value="9.374598383398023" />
+      <entry key="S60" value="11.28917023718503" />
+      <entry key="M2" value="12.979074373260362" />
+      <entry key="M5" value="18.801166212137115" />
+      <entry key="M10" value="26.34538525671181" />
+      <entry key="M15" value="30.639196978307503" />
+      <entry key="M30" value="36.35821246136191" />
+      <entry key="H1" value="39.90139442511928" />
+      <entry key="H2" value="41.93982724294514" />
+      <entry key="H4" value="46.1211279612566" />
+      <entry key="D1" value="348.188684095034" />
+      <entry key="W1" value="1250.3707879232122" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -136,6 +136,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "JUnit.GetOfferSspApplicationTests.contextLoads.executor": "Run",
+    "JUnit.UserAccountServiceImplTest.executor": "Run",
     "JUnit.test.test.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RequestMappingsPanelOrder0": "0",
@@ -147,6 +148,7 @@
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "Spring Boot.GetOfferSspApplication (1).executor": "Run",
     "Spring Boot.GetOfferSspApplication.executor": "Run",
     "codeWithMe.voiceChat.enabledByDefault": "false",
@@ -163,6 +165,11 @@
     "project.structure.side.proportion": "0.0",
     "settings.editor.selected.configurable": "preferences.lookFeel",
     "vue.rearranger.settings.migration": "true"
+  },
+  "keyToStringList": {
+    "DatabaseDriversLRU": [
+      "mysql"
+    ]
   }
 }]]></component>
   <component name="RecentsManager">
@@ -174,7 +181,7 @@
       <recent name="$PROJECT_DIR$/doc" />
     </key>
   </component>
-  <component name="RunManager" selected="Spring Boot.GetOfferSspApplication">
+  <component name="RunManager" selected="JUnit.UserAccountServiceImplTest">
     <configuration name="GetOfferSspApplicationTests.contextLoads" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="AppleBot" />
       <extension name="coverage">
@@ -191,6 +198,21 @@
         <option name="Make" enabled="true" />
       </method>
     </configuration>
+    <configuration name="UserAccountServiceImplTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AppleBot" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.AppleBot.service.impl.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.example.AppleBot.service.impl" />
+      <option name="MAIN_CLASS_NAME" value="com.example.AppleBot.service.impl.UserAccountServiceImplTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="GetOfferSspApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <module name="AppleBot" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.example.AppleBot.GetOfferSspApplication" />
@@ -200,11 +222,13 @@
       </method>
     </configuration>
     <list>
+      <item itemvalue="JUnit.UserAccountServiceImplTest" />
       <item itemvalue="JUnit.GetOfferSspApplicationTests.contextLoads" />
       <item itemvalue="Spring Boot.GetOfferSspApplication" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.UserAccountServiceImplTest" />
         <item itemvalue="JUnit.GetOfferSspApplicationTests.contextLoads" />
       </list>
     </recent_temporary>
@@ -226,7 +250,7 @@
       <updated>1780723256047</updated>
       <workItem from="1780723259798" duration="949000" />
       <workItem from="1795181135564" duration="16543000" />
-      <workItem from="1795348168882" duration="48060000" />
+      <workItem from="1795348168882" duration="65096000" />
     </task>
     <task id="LOCAL-00001" summary="getOfferSSP--init">
       <option name="closed" value="true" />
