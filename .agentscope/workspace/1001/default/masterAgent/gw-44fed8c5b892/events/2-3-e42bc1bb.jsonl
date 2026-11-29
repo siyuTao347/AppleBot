@@ -1,0 +1,2 @@
+{"type":"message","id":"96eefc5d-a159-4ea3-943b-e710c1b1a543","parentId":"c99a1143-4cb4-4e87-b553-914f4fcfa726","timestamp":1795921377.723374000,"role":"USER","content":"T1"}
+{"type":"message","id":"slow","parentId":"96eefc5d-a159-4ea3-943b-e710c1b1a543","timestamp":1795921377.723386000,"role":"ASSISTANT","content":"reply:T1"}

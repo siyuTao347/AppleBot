@@ -4,6 +4,8 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/channels/TravelOrderCardBuilder.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/AppleBotProperties.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/ApplePgVectorProperties.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/PgVectorConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/RedissonConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/SubAgentConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/AgentScopeSession.java
@@ -31,6 +33,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelOrderStatus.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/UserAgentStatus.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/intention/component/IntentRuleMatcher.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/intention/component/IntentVectorMatcher.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/AgentScopeSessionMapper.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/TravelBookingOrderMapper.java

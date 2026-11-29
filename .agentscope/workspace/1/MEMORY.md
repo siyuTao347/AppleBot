@@ -28,8 +28,15 @@
   - Deletion / voiding must be performed by the user in the Web/App interface or through an administrator if required.
 - When correcting a draft, update it in place rather than creating duplicate new orders.
 
-## Travel Order Snapshot — 2026-11-28 (E0001)
-Latest known state after the 2026-11-28 query: **3 visible orders** under E0001.
+## Current Travel Order Snapshot — E0001, 2026-11-29 Query
+As of the latest `query_my_trip_tool` check on **2026-11-29**, only **3 visible orders** were returned for **E0001**:
+
+### TRV-20261129-8D7BC967
+- Route: **苏州 → 上海**
+- Dates: **2026-11-30 to 2026-12-01** (`endDate` explicitly set)
+- Purpose: **门店选址考察**
+- Status: **DRAFT / 未提交**
+- A confirmation card was triggered, but the order must **not** be treated as submitted unless its status changes.
 
 ### TRV-20261128-0001
 - Route: **北京 → 上海**
@@ -38,53 +45,56 @@ Latest known state after the 2026-11-28 query: **3 visible orders** under E0001.
 - Status: **APPROVED / 已审批通过**
 - This approved order cannot be modified through the agent.
 
-### TRV-20261128-A22F5B6E
-- Route: **上海 → 宣城**
-- Dates: **2026-11-30 to 2026-12-03**
-- Duration: 4 days including departure day
-- Purpose: **厂房规划建设**
-- Status: **PENDING_APPROVAL / 审批中**
-- Originally created as a draft via `apply_trip_tool`; user confirmed submission through the confirmation card.
-- Because it is no longer DRAFT, it cannot be modified via `update_trip_tool`.
-
 ### TRV-20261128-0002
 - Route: **上海 → 杭州**
 - Dates: **2026-12-12 to 2026-12-13**
 - Purpose: **产品架构评审**
 - Status: **DRAFT / 未提交**
-- No known time conflict with current visible orders.
-- This is currently the only known unsubmitted draft.
 - Submission must be performed manually by the user in Web/App unless a valid submission mechanism becomes available.
+
+## Orders Previously Active but Absent from the 2026-11-29 Query
+These orders existed earlier but were **not returned** by `query_my_trip_tool` on 2026-11-29. Their absence does **not** prove deletion, voiding, or completion; verify in the actual system if needed.
+
+### TRV-20261128-A22F5B6E
+- Route: **上海 → 宣城**
+- Dates: **2026-11-30 to 2026-12-03**
+- Purpose: **厂房规划建设**
+- Last known status before disappearance: **PENDING_APPROVAL / 审批中**
+- It was created as a draft via `apply_trip_tool`, and the user confirmed submission through the confirmation card.
+- Because it was no longer DRAFT, it could not be modified via `update_trip_tool` if it still existed.
+- If this order is actually still valid, it overlaps with **TRV-20261129-8D7BC967** during **2026-11-30 to 2026-12-01**.
+
+### TRV-20261128-7CF60AD6
+- Route: **苏州 → 杭州**
+- Original dates: **2026-11-29 to 2026-11-29** (same-day round trip)
+- Corrected dates: **depart 2026-11-28, return 2026-11-29**
+- Purpose: **甲方商务宴请**
+- Last known status before disappearance: **DRAFT / 未提交**
+- The date correction was made in place via `update_trip_tool`, and a confirmation card was re-pushed.
+- It was still pending user confirmation / manual submission before disappearing from query results.
 
 ### TRV-20261128-34589061
 - Route: **上海 → 合肥**
 - Departure date: **2026-11-30**
-- Return date: **not set / empty**
+- Return date: **empty / not set**
 - Purpose: **甲方商务会谈**
-- Previous status: DRAFT / 未送审
-- Latest status: **No longer appears in `query_my_trip_tool` results**.
-- The reason for disappearance is unknown: it may have been deleted, voided, or otherwise removed, but this has not been confirmed.
+- Last known status: **DRAFT / 未送审**
+- It disappeared from visible query results by the 2026-11-28 check.
 - `query_my_trip_tool` does not return deleted/voided records or status-change reasons.
 - If the user did not intentionally remove it, suggest checking **History / Reimbursement / voided records** or contacting a travel administrator.
 
 ## Known Itinerary Conflicts / Open Decisions
-- The previous **2026-11-30 departure conflict** between:
+- The earlier **2026-11-30 departure conflict** between:
   - **TRV-20261128-34589061**: 上海 → 合肥, open return date; and
   - **TRV-20261128-A22F5B6E**: 上海 → 宣城, 2026-11-30 to 2026-12-03  
-  has been resolved in the latest query because the Hefei order disappeared from active results.
-- The disappearance of TRV-20261128-34589061 should not be assumed to be intentional or correct; verify if needed.
-- Remaining itinerary-chain issue:
-  - **TRV-20261128-A22F5B6E** ends in **宣城** on **2026-12-03**.
-  - **TRV-20261128-0001** starts from **北京** on **2026-12-05**.
-  - There is no travel order covering **宣城 → 上海 / 北京** between **2026-12-03** and **2026-12-05**.
-  - Because TRV-20261128-0001 is APPROVED and TRV-A22F5B6E is PENDING_APPROVAL, any correction or supplement should likely be handled by creating a new appropriate draft or by user/admin manual adjustment.
-- TRV-20261128-0002 remains pending manual submission and should not be treated as submitted unless its status changes.
-- Travel Order Snapshot — 2026-11-28 (E0001) 新增：TRV-20261128-7CF60AD6
-  - 行程：苏州 → 杭州
-  - 日期：2026-11-29 至 2026-11-29（当天往返）
-  - 事由：甲方商务宴请
-  - 状态：DRAFT / 未提交，已触发确认卡片，等待用户点击「确认提交」后才会流转为 PENDING_APPROVAL。
-  - 与既有行程日期无重叠；但 11-29 结束于杭州、11-30 宣城行程从上海出发，衔接需用户自行留意。
-
-- 更正（2026-11-28）：TRV-20261128-7CF60AD6（苏州 → 杭州，甲方商务宴请）日期已通过 update_trip_tool 原地修正为 **2026-11-28 出发、2026-11-29 返回**（此前误填为 11-29 当天往返）。当前状态仍为 DRAFT，确认卡片已重新推送，等待用户点击「确认提交」。
-- 待办提醒：11-29 结束于杭州，11-30 的 TRV-20261128-A22F5B6E 从上海出发，**杭州 → 上海** 空档段无差旅单覆盖，存在报销缺口风险；且该宣城单已为 PENDING_APPROVAL，agent 无法修改，需人工流程。
+  was considered resolved only because the Hefei order disappeared from visible query results. This disappearance has **not** been confirmed as intentional or final.
+- If **TRV-20261128-A22F5B6E** still exists, it conflicts with **TRV-20261129-8D7BC967** during **2026-11-30 to 2026-12-01**. The “no conflict” conclusion based on the 2026-11-29 query applies **only** to orders returned by `query_my_trip_tool`.
+- Travel chain gap around **杭州 / 上海**:
+  - If **TRV-20261128-7CF60AD6** ended in 杭州 on **2026-11-29**, and **TRV-20261128-A22F5B6E** started from 上海 on **2026-11-30**, there is no visible order covering **杭州 → 上海**.
+  - This creates a reimbursement / itinerary-link risk.
+- Travel chain gap around **宣城 / 北京 / 上海**:
+  - **TRV-20261128-A22F5B6E** ended in 宣城 on **2026-12-03**.
+  - **TRV-20261128-0001** starts from 北京 on **2026-12-05**.
+  - There is no visible order covering **宣城 → 上海 / 北京** between **2026-12-03** and **2026-12-05**.
+  - Because **TRV-20261128-0001** is APPROVED and **TRV-20261128-A22F5B6E** was PENDING_APPROVAL, any correction or supplement likely requires a new appropriate draft or manual / administrator adjustment.
+- **TRV-20261129-8D7BC967** and **TRV-20261128-0002** are both currently visible DRAFT orders and must be treated as unsubmitted unless their statuses actually change.

@@ -1,0 +1,2 @@
+{"type":"tool_result","id":"ed5c9f52-83b9-490b-a444-0a48eba11e98:result:call_ask_1","parentId":"c-0:use:call_ask_1","timestamp":1795921377.974788000,"toolCallId":"call_ask_1","name":"ask_user","output":"2026-12-01","outputBlockTypes":["text"],"truncated":false}
+{"type":"tool_use","id":"c-1:use:call_book_1","parentId":"ed5c9f52-83b9-490b-a444-0a48eba11e98:result:call_ask_1","timestamp":1795921377.974802000,"toolCallId":"call_book_1","name":"book_ticket","input":{"flight":"MU5101"},"truncated":false}

@@ -5,31 +5,24 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="getOfferSSP--init1">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/IntentRouteResult.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/component/IntentRuleMatcher.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.log.jsonl" beforeDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/ApplePgVectorProperties.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/PgVectorConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/MEMORY.md" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1/MEMORY.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1/agents/masterAgent/sessions/sessions.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1/memory/.consolidation_state" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1/memory/.consolidation_state" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/sessions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.log.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.log.jsonl" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/sessions.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/.consolidation_state" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/.consolidation_state" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/agents/masterAgent/sessions/gw-7d6ad4a9187c.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/agents/masterAgent/sessions/gw-7d6ad4a9187c.log.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/agents/masterAgent/sessions/sessions.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/0-3-babb81fb.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/4-5-2dc56762.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/6-7-a0edee2f.jsonl" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/u1/default/masterAgent/gw-7d6ad4a9187c/events/8-15-224118b5.jsonl" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.TravelOrderCardFlowTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.TravelOrderCardFlowTest.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.poc.Phase1PocTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.poc.Phase1PocTest.xml" afterDir="false" />
@@ -47,7 +40,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="13" />
+    <option name="cachedIndexableFilesCount" value="116" />
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -84,61 +77,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="3.1196658684801843E-53" />
-      <entry key="MS500" value="5.4787606355999737E-11" />
-      <entry key="S2" value="0.004973391190190575" />
-      <entry key="S5" value="0.2193792797580835" />
-      <entry key="S10" value="0.8017914569190409" />
-      <entry key="S30" value="1.926932747874172" />
-      <entry key="S60" value="2.403549638273874" />
-      <entry key="M2" value="2.70300848247504" />
-      <entry key="M5" value="3.4282275153906068" />
-      <entry key="M10" value="7.000773958426992" />
-      <entry key="M15" value="12.907415495296537" />
-      <entry key="M30" value="31.13896743323744" />
-      <entry key="H1" value="59.87884855680291" />
-      <entry key="H2" value="111.36218481718201" />
-      <entry key="H4" value="189.78563007365273" />
-      <entry key="D1" value="489.5471303560629" />
-      <entry key="W1" value="1092.7994381792664" />
+      <entry key="MS100" value="1.424229669423784" />
+      <entry key="MS500" value="2.4493649193673668" />
+      <entry key="S2" value="2.844240200370058" />
+      <entry key="S5" value="2.9360876314345274" />
+      <entry key="S10" value="2.9677692638678863" />
+      <entry key="S30" value="2.9891947968761694" />
+      <entry key="S60" value="2.9945898594288387" />
+      <entry key="M2" value="2.999230976239992" />
+      <entry key="M5" value="3.6441493116508705" />
+      <entry key="M10" value="8.347256699074467" />
+      <entry key="M15" value="14.309784248588898" />
+      <entry key="M30" value="27.82864830754505" />
+      <entry key="H1" value="42.68438685164122" />
+      <entry key="H2" value="60.54697388005625" />
+      <entry key="H4" value="85.64705121809163" />
+      <entry key="D1" value="421.6670991930582" />
+      <entry key="W1" value="1204.267314277234" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0000000021544997" />
-      <entry key="MS500" value="1.0184790991944896" />
-      <entry key="S2" value="1.4184182908720753" />
-      <entry key="S5" value="2.296165623392508" />
-      <entry key="S10" value="3.365908226601747" />
-      <entry key="S30" value="4.8341941544033205" />
-      <entry key="S60" value="5.370008680513179" />
-      <entry key="M2" value="5.6843374763740515" />
-      <entry key="M5" value="6.320302239839617" />
-      <entry key="M10" value="10.143261793794306" />
-      <entry key="M15" value="17.055041834966374" />
-      <entry key="M30" value="39.39565991787328" />
-      <entry key="H1" value="70.43272801427926" />
-      <entry key="H2" value="111.88515612236601" />
-      <entry key="H4" value="165.41372424353955" />
-      <entry key="D1" value="364.63593162706303" />
-      <entry key="W1" value="760.4022834536403" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="4.124390330982376E-220" />
+      <entry key="S5" value="1.762942199468998E-88" />
+      <entry key="S10" value="1.3772300819883654E-44" />
+      <entry key="S30" value="7.0125291154116566E-15" />
+      <entry key="S60" value="3.973038106406637E-7" />
+      <entry key="M2" value="0.003906838975677401" />
+      <entry key="M5" value="1.3368005144697679" />
+      <entry key="M10" value="10.821145760140391" />
+      <entry key="M15" value="22.28566979552971" />
+      <entry key="M30" value="46.70144698610965" />
+      <entry key="H1" value="69.95546469353897" />
+      <entry key="H2" value="91.56764491578926" />
+      <entry key="H4" value="114.16900745786428" />
+      <entry key="D1" value="329.9998992019117" />
+      <entry key="W1" value="836.1798159836609" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.008032139270750516" />
-      <entry key="MS500" value="0.38103809293043034" />
-      <entry key="S2" value="0.8657375459561086" />
-      <entry key="S5" value="1.9508478599062653" />
-      <entry key="S10" value="3.7212019622373447" />
-      <entry key="S30" value="6.5438509028344924" />
-      <entry key="S60" value="7.652720183129926" />
-      <entry key="M2" value="8.323262582771967" />
-      <entry key="M5" value="9.71895740712462" />
-      <entry key="M10" value="17.11726639637862" />
-      <entry key="M15" value="29.92990025052183" />
-      <entry key="M30" value="70.49401543040018" />
-      <entry key="H1" value="130.27400387023832" />
-      <entry key="H2" value="223.216319710038" />
-      <entry key="H4" value="355.175508996252" />
-      <entry key="D1" value="854.1737602668004" />
-      <entry key="W1" value="1853.1989224562885" />
+      <entry key="MS100" value="1.3854723920927907" />
+      <entry key="MS500" value="2.4350588537512365" />
+      <entry key="S2" value="2.839999856700716" />
+      <entry key="S5" value="2.9343290429211604" />
+      <entry key="S10" value="2.9668791715921943" />
+      <entry key="S30" value="2.9888956627408976" />
+      <entry key="S60" value="2.9944403709014837" />
+      <entry key="M2" value="3.0030104506463657" />
+      <entry key="M5" value="4.973590423877844" />
+      <entry key="M10" value="19.137321417236347" />
+      <entry key="M15" value="36.55190543473805" />
+      <entry key="M30" value="74.48339769964004" />
+      <entry key="H1" value="112.6044410584408" />
+      <entry key="H2" value="152.0913495534721" />
+      <entry key="H4" value="199.80149523590765" />
+      <entry key="D1" value="751.6591696205082" />
+      <entry key="W1" value="2040.4441445875373" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -156,6 +149,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "JUnit.GetOfferSspApplicationTests.contextLoads.executor": "Run",
+    "JUnit.IntentVectorMatcherTest.executor": "Run",
     "JUnit.UserAccountServiceImplTest.executor": "Run",
     "JUnit.test.test.executor": "Run",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
@@ -198,6 +192,7 @@
       <recent name="$PROJECT_DIR$/src/main/java/com/example/AppleBot" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/main/resources/intent" />
       <recent name="$PROJECT_DIR$/doc/sql/pharse one" />
       <recent name="$PROJECT_DIR$/doc" />
     </key>
@@ -215,6 +210,21 @@
       <option name="MAIN_CLASS_NAME" value="com.example.AppleBot.GetOfferSspApplicationTests" />
       <option name="METHOD_NAME" value="contextLoads" />
       <option name="TEST_OBJECT" value="method" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="IntentVectorMatcherTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="AppleBot" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.AppleBot.intention.component.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.example.AppleBot.intention.component" />
+      <option name="MAIN_CLASS_NAME" value="com.example.AppleBot.intention.component.IntentVectorMatcherTest" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -243,12 +253,14 @@
       </method>
     </configuration>
     <list>
+      <item itemvalue="JUnit.IntentVectorMatcherTest" />
       <item itemvalue="JUnit.UserAccountServiceImplTest" />
       <item itemvalue="JUnit.GetOfferSspApplicationTests.contextLoads" />
       <item itemvalue="Spring Boot.GetOfferSspApplication" />
     </list>
     <recent_temporary>
       <list>
+        <item itemvalue="JUnit.IntentVectorMatcherTest" />
         <item itemvalue="JUnit.UserAccountServiceImplTest" />
         <item itemvalue="JUnit.GetOfferSspApplicationTests.contextLoads" />
       </list>
@@ -271,7 +283,7 @@
       <updated>1780723256047</updated>
       <workItem from="1780723259798" duration="949000" />
       <workItem from="1795181135564" duration="16543000" />
-      <workItem from="1795348168882" duration="85859000" />
+      <workItem from="1795348168882" duration="104275000" />
     </task>
     <task id="LOCAL-00001" summary="getOfferSSP--init">
       <option name="closed" value="true" />

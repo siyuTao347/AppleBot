@@ -5,6 +5,7 @@ com/example/AppleBot/enums/UserAgentStatus.class
 com/example/AppleBot/entity/pojo/AgentScopeSession.class
 com/example/AppleBot/mapper/TravelItineraryPlanMapper.class
 com/example/AppleBot/enums/FeishuRedisKey.class
+com/example/AppleBot/intention/component/IntentVectorMatcher.class
 com/example/AppleBot/entity/record/FeishuContactInfo.class
 com/example/AppleBot/enums/FeishuCardAction.class
 com/example/AppleBot/service/TravelItineraryPlanService.class
@@ -21,13 +22,16 @@ com/example/AppleBot/enums/FeishuCardElement.class
 com/example/AppleBot/entity/record/ActiveTurn.class
 com/example/AppleBot/entity/record/IntentRouteResult.class
 com/example/AppleBot/mapper/UserAccountMapper.class
+com/example/AppleBot/intention/component/IntentVectorMatcher$ScoredIntent.class
 com/example/AppleBot/config/SubAgentConfig.class
+com/example/AppleBot/intention/component/IntentVectorMatcher$SeedItem.class
 com/example/AppleBot/enums/FeishuToastType.class
 com/example/AppleBot/service/impl/TravelBookingOrderServiceImpl.class
 com/example/AppleBot/mapper/TravelOrderMapper.class
 com/example/AppleBot/service/UserAccountService.class
 com/example/AppleBot/service/TravelOrderService.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO.class
+com/example/AppleBot/intention/component/IntentVectorMatcher$SeedGroup.class
 com/example/AppleBot/mapper/TravelBookingOrderMapper.class
 com/example/AppleBot/service/impl/AgentScopeSessionServiceImpl.class
 com/example/AppleBot/entity/pojo/TravelItineraryPlan.class
@@ -39,6 +43,7 @@ com/example/AppleBot/mapper/AgentScopeSessionMapper.class
 com/example/AppleBot/entity/pojo/TravelBookingOrder.class
 com/example/AppleBot/service/TravelBookingOrderService.class
 com/example/AppleBot/enums/BotAgentEnum.class
+com/example/AppleBot/config/ApplePgVectorProperties.class
 com/example/AppleBot/enums/BotChannelEnum.class
 com/example/AppleBot/intention/component/IntentRuleMatcher.class
 com/example/AppleBot/enums/FeishuMsgType.class
@@ -47,5 +52,6 @@ com/example/AppleBot/service/AgentScopeSessionService.class
 com/example/AppleBot/enums/FeishuCardStatus.class
 com/example/AppleBot/service/impl/TravelOrderServiceImpl.class
 com/example/AppleBot/enums/FeishuChatType.class
+com/example/AppleBot/config/PgVectorConfig.class
 com/example/AppleBot/entity/pojo/TravelOrder.class
 com/example/AppleBot/channels/TravelOrderCardBuilder.class

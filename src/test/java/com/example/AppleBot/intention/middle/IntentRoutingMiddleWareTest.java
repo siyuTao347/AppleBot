@@ -1,0 +1,134 @@
+package com.example.AppleBot.intention.middle;
+
+import com.example.AppleBot.entity.record.IntentRouteResult;
+import com.example.AppleBot.enums.TravelIntentEnum;
+import com.example.AppleBot.intention.component.IntentRuleMatcher;
+import com.example.AppleBot.intention.component.IntentVectorMatcher;
+import io.agentscope.core.agent.Agent;
+import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.message.Msg;
+import io.agentscope.core.message.MsgRole;
+import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.model.ChatResponse;
+import io.agentscope.core.model.Model;
+import io.agentscope.core.state.AgentState;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
+import reactor.core.publisher.Flux;
+
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class IntentRoutingMiddleWareTest {
+
+    @Mock
+    private IntentRuleMatcher intentRuleMatcher;
+
+    @Mock
+    private IntentVectorMatcher intentVectorMatcher;
+
+    @Mock
+    private Model model;
+
+    @InjectMocks
+    private IntentRoutingMiddleWare middleWare;
+
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(middleWare, "model", model);
+        ReflectionTestUtils.setField(middleWare, "intentRuleMatcher", intentRuleMatcher);
+        ReflectionTestUtils.setField(middleWare, "intentVectorMatcher", intentVectorMatcher);
+    }
+
+    @Test
+    @DisplayName("测试 parseL3Output：标准 JSON 解析")
+    void testParseL3Output_standardJson() {
+        String json = "{\"intents\":[\"BOOKING\"],\"rewrittenQuery\":\"帮我订明天去北京的机票\"}";
+        Optional<IntentRouteResult> result = middleWare.parseL3Output(json, "订机票");
+
+        assertTrue(result.isPresent());
+        IntentRouteResult r = result.get();
+        assertEquals(IntentRouteResult.SOURCE_L3, r.source());
+        assertEquals(List.of(TravelIntentEnum.BOOKING), r.intents());
+        assertEquals("帮我订明天去北京的机票", r.rewrittenQuery());
+    }
+
+    @Test
+    @DisplayName("测试 parseL3Output：Markdown 围栏与未知意图容错")
+    void testParseL3Output_markdownFenceAndFallback() {
+        String raw = "```json\n{\"intents\":[\"TRAVEL_APPLY\",\"UNKNOWN_CODE\"],\"rewrittenQuery\":\"\"}\n```";
+        Optional<IntentRouteResult> result = middleWare.parseL3Output(raw, "申请差旅单");
+
+        assertTrue(result.isPresent());
+        IntentRouteResult r = result.get();
+        assertEquals(List.of(TravelIntentEnum.TRAVEL_APPLY), r.intents());
+        // 空 rewrittenQuery 回退到原 userText
+        assertEquals("申请差旅单", r.rewrittenQuery());
+    }
+
+    @Test
+    @DisplayName("测试 parseL3Output：畸形输出与异常防崩溃")
+    void testParseL3Output_malformed() {
+        Optional<IntentRouteResult> result1 = middleWare.parseL3Output("", "测试");
+        assertTrue(result1.isEmpty());
+
+        Optional<IntentRouteResult> result2 = middleWare.parseL3Output("不是一个合法JSON", "测试");
+        assertTrue(result2.isEmpty());
+    }
+
+    @Test
+    @DisplayName("测试 buildHistoryText：过滤无效消息、保留最近6条并截断到200字")
+    void testBuildHistoryText() throws Exception {
+        RuntimeContext ctx = mock(RuntimeContext.class);
+        Agent agent = mock(Agent.class);
+
+        List<Msg> msgs = List.of(
+                Msg.builder().role(MsgRole.USER).textContent("第1条用户消息").build(),
+                Msg.builder().role(MsgRole.SYSTEM).textContent("系统提示词-应被过滤").build(),
+                Msg.builder().role(MsgRole.ASSISTANT).textContent("第2条助手消息").build(),
+                Msg.builder().role(MsgRole.USER).textContent("A".repeat(250)).build() // 超长消息
+        );
+
+        AgentState state = AgentState.builder()
+                .context(msgs)
+                .build();
+
+        when(ctx.getAgentState()).thenReturn(state);
+
+        Method method = IntentRoutingMiddleWare.class.getDeclaredMethod("buildHistoryText", RuntimeContext.class, Agent.class);
+        method.setAccessible(true);
+        String history = (String) method.invoke(middleWare, ctx, agent);
+
+        assertNotNull(history);
+        assertTrue(history.contains("USER: 第1条用户消息"));
+        assertFalse(history.contains("系统提示词"));
+        assertTrue(history.contains("ASSISTANT: 第2条助手消息"));
+        assertTrue(history.contains("...")); // 截断标记
+    }
+
+    @Test
+    @DisplayName("测试 onSystemPrompt 动态注入意图识别结果")
+    void testOnSystemPrompt_injectResult() {
+        RuntimeContext ctx = mock(RuntimeContext.class);
+        Agent agent = mock(Agent.class);
+        when(ctx.get("applebot.intent.result")).thenReturn("{\"intents\":[\"BOOKING\"]}");
+
+        String injected = middleWare.onSystemPrompt(agent, ctx, "你是总控助手").block();
+        assertNotNull(injected);
+        assertTrue(injected.startsWith("你是总控助手\n\n意图识别结果："));
+        assertTrue(injected.contains("BOOKING"));
+    }
+}
