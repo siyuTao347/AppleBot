@@ -1,0 +1,28 @@
+{
+  "started_at": "2026-11-29T08:36:29.245291+00:00",
+  "dataset": "/Users/yu/IdeaProjects/AppleBot/evaluation/intention-three/dataset/intent_eval.jsonl",
+  "dataset_sha256": "2094a9bc0e8a29065200ff5798ab4a3624c2bcfcd61e8efdc673363bdd6c0a08",
+  "sample_count": 183,
+  "limit": 0,
+  "l3_model": "qwen3.8-flash",
+  "l3_enabled": true,
+  "temperature": 0.0,
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "workers": 4,
+  "max_retries": 2,
+  "l2_enabled": true,
+  "l2_threshold": 0.8,
+  "pg_table": "apple_bot_intention",
+  "embed_model": "text-embedding-v4",
+  "embed_dim": 1536,
+  "source_sha256": {
+    "rule": "b7dae47713fbd0419284508aa665c44a1cac7f838c40b7da3d4076769cdf8ca1",
+    "vector": "ba2c352ee6df7d8c0448d9520985285a340df582e06092cc030879d3abaf8f58",
+    "middleware": "4952e4a12e0f89f8cc5e31271363f47e51cf9c31bc2246ad3005131db776be82",
+    "enum": "0c2139c0d242348c8defab29265ba7c6e0726a643f9c9c37d245a89e640d42a1",
+    "evaluator": "919560cd6943ae709c9eae4878e8a272256488a275ab6586571bc5f058aebbb9"
+  },
+  "system_prompt_sha256": "fdf8158a5f4c9fb1bd431dbaa39e6331184567d0fc34baff9086b9fbe7a62b74",
+  "vector_snapshot": "未采集，仅记录配置",
+  "finished_at": "2026-11-29T08:39:04.079376+00:00"
+}

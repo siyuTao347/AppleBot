@@ -25,6 +25,17 @@ public class IntentRuleMatcher {
             "再见", "拜拜", "bye"
     );
 
+    // 有历史时，这些短回复可能在确认或拒绝上一轮请求，不能直接当作闲聊。
+    private static final Set<String> CONTEXT_REPLIES = Set.of(
+            "好", "好的", "ok", "收到", "嗯", "嗯好", "行", "可以", "确认", "是的",
+            "要", "要的", "不用", "不用了", "不需要", "不需要了", "不要", "不要了",
+            "算了", "取消", "算了取消", "不用了谢谢", "不需要了谢谢"
+    );
+
+    public boolean requiresContext(String userText) {
+        return StringUtils.hasText(userText) && CONTEXT_REPLIES.contains(normalize(userText.trim()));
+    }
+
     public Optional<IntentRouteResult> match(String userText) {
         if (!StringUtils.hasText(userText)) {
             return Optional.empty();

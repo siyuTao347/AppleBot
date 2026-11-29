@@ -38,7 +38,7 @@ public class IntentVectorMatcher implements ApplicationRunner {
 
     private static final Pattern TABLE_NAME_PATTERN = Pattern.compile("^[a-zA-Z0-9_]+$");
     private static final Pattern CONTEXT_OR_MULTI_INTENT_PATTERN =
-            Pattern.compile("这个|那个|刚才|它|改成|上一单|并且|同时|顺便|以及|还有");
+            Pattern.compile("这个|那个|刚才|它|改成|上一单|并且|同时|顺便|以及|还有|先[\\s\\S]*再|然后|另外|能的话|批了就|先别|不是要|不要|不订|不用");
 
     private final DashScopeProperties dashScopeProperties;
     private final ApplePgVectorProperties props;

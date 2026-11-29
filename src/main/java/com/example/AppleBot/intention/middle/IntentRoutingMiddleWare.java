@@ -113,6 +113,10 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
     }
     private Mono<Optional<IntentRouteResult>> resolveRoute(Agent agent, RuntimeContext
             ctx, String userText) {
+        String historyText = buildHistoryText(ctx, agent);
+        if (StringUtils.hasText(historyText) && intentRuleMatcher.requiresContext(userText)) {
+            return recognizeL3(userText, historyText);
+        }
         // 1. L1 规则匹配
         Optional<IntentRouteResult> l1 = intentRuleMatcher.match(userText);
         if (l1.isPresent()) {
@@ -129,7 +133,6 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
             if (l2Opt.isPresent()) {
                 return Mono.just(l2Opt);
             }
-            String historyText = buildHistoryText(ctx, agent);
             log.debug("L3 意图识别获取到的对话历史上下文:\n{}", historyText);
 
             return recognizeL3(userText, historyText);
@@ -141,17 +144,28 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
                 请结合历史对话上下文，对用户输入进行【Query改写】与【意图分类】。
 
                 【候选意图】
-                - TRAVEL_APPLY: 差旅单申请、查询、修改、取消、审批进度
-                - ITINERARY_PLAN: 差旅规划、路线推荐、比价、行程安排
-                - BOOKING: 机票/火车票/酒店/用车预订或退改
-                - POLICY_CONSULT: 差旅标准、报销规则、补贴政策咨询
+                - TRAVEL_APPLY: 差旅单申请、修改、取消，以及具体申请单的查询和审批进度
+                - ITINERARY_PLAN: 差旅规划、路线或住宿区域推荐、方案比较、比价、行程安排
+                - BOOKING: 机票/火车票/酒店/用车的具体票源、房源、价格查询，以及预订或退改
+                - POLICY_CONSULT: 差旅标准、报销规则、补贴政策、通用审批流程和时长咨询
                 - GENERAL_CHAT: 问候、闲聊、身份询问、无关对话
+
+                【分类边界】
+                1. 只识别本轮有效诉求。历史用于补全省略信息，不自动继承历史任务或已完成任务的意图。
+                2. 明确否定或暂缓的动作不计入意图；拒绝推荐且没有新诉求时归 GENERAL_CHAT。
+                3. 确认语应结合上一轮待确认内容分类，不要仅因“好”“OK”就判断为闲聊。
+                4. 仅提到机票、酒店、申请、审批等对象，不代表请求执行相应动作。
+                5. 咨询能否报销、是否符合标准、超标处理流程，归 POLICY_CONSULT，不附加 BOOKING 或 TRAVEL_APPLY。
+                6. 推荐住宿区域、比较出行方案归 ITINERARY_PLAN；查询具体票价或余票归 BOOKING。
+                7. 只有明确提出两个不同类别的有效诉求才输出两个意图；同类多个对象仍只输出一个意图。
+                   一个诉求在两个类别间有歧义时选择最符合的一类，不要用双标签表示不确定。
+                   “能报销的话就预订”包含咨询和条件式预订两个诉求，条件应在改写中保留。
 
                 【输出规则】
                 1. 严格输出标准 JSON 对象，禁止输出任何 Markdown 格式标记（如 ```json）、解释说明或思考过程。
                 2. 字段规范：
                    - "intents": 字符串数组，从上述候选意图中选取最符合的 1~2 个（无法识别则填 ["GENERAL_CHAT"]）
-                   - "rewrittenQuery": 结合上下文补全代词与省略信息后的自包含语句；若无需改写则保留原句。
+                   - "rewrittenQuery": 结合上下文补全代词与省略信息后的自包含语句；保留否定与条件，不补造信息；若无需改写则保留原句。
                 示例：{"intents":["BOOKING"],"rewrittenQuery":"帮我查询下周一去上海的机票"}
                 """;
 
