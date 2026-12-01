@@ -5,15 +5,41 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="getOfferSSP--init1">
-      <change afterPath="$PROJECT_DIR$/evaluation/decision/final-result.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/evaluation/intention-decision/py/result_decision_model.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/2e6b6313-8106-4495-a1c2-09b605834e3e.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/2e6b6313-8106-4495-a1c2-09b605834e3e.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/evaluation/intention-three/py/eval_intent.py" beforeDir="false" afterPath="$PROJECT_DIR$/evaluation/intention-three/py/eval_intent.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/IntentRouteResult.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/IntentRouteResult.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/component/IntentVectorMatcher.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/component/IntentVectorMatcher.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/pojo/AgentScopeSession.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuRedisKey.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuRedisKey.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/mapper/AgentScopeSessionMapper.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/AgentScopeSessionService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/AgentScopeSessionServiceImpl.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/mapper/AgentScopeSessionMapper.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/TravelOrderCardFlowTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/TravelOrderCardFlowTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$1.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$1.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$2.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel$2.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeishuCardRenderer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeishuCardRenderer.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/entity/pojo/AgentScopeSession$AgentScopeSessionBuilder.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/entity/pojo/AgentScopeSession.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/entity/record/IntentRouteResult.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/entity/record/IntentRouteResult.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCommand.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCommand.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuRedisKey.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuRedisKey.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuReplyText.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuReplyText.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/TravelIntentEnum.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/TravelIntentEnum.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/mapper/AgentScopeSessionMapper.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/AgentScopeSessionService.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/AgentScopeSessionServiceImpl.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/target/classes/mapper/AgentScopeSessionMapper.xml" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,61 +84,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="3.489330823309668E-5" />
-      <entry key="MS500" value="0.26011431739280216" />
-      <entry key="S2" value="2.714157725054488" />
-      <entry key="S5" value="5.066417422482243" />
-      <entry key="S10" value="6.339672449157407" />
-      <entry key="S30" value="7.396151318764646" />
-      <entry key="S60" value="7.691242520267281" />
-      <entry key="M2" value="7.844527849118583" />
-      <entry key="M5" value="8.664779377421443" />
-      <entry key="M10" value="15.501114890811525" />
-      <entry key="M15" value="24.407195798408576" />
-      <entry key="M30" value="44.17208068277476" />
-      <entry key="H1" value="65.01878469166529" />
-      <entry key="H2" value="89.84035231135687" />
-      <entry key="H4" value="129.22484300285487" />
-      <entry key="D1" value="544.4306847689963" />
-      <entry key="W1" value="1516.49175316796" />
+      <entry key="MS100" value="1.4743090608836078" />
+      <entry key="MS500" value="3.1460455825269666" />
+      <entry key="S2" value="4.922630394252746" />
+      <entry key="S5" value="5.52584455643257" />
+      <entry key="S10" value="5.754989810676138" />
+      <entry key="S30" value="5.916493096298741" />
+      <entry key="S60" value="5.958012144865199" />
+      <entry key="M2" value="5.978947105215562" />
+      <entry key="M5" value="5.991602370841625" />
+      <entry key="M10" value="6.03263277504067" />
+      <entry key="M15" value="6.362847073895115" />
+      <entry key="M30" value="9.629127895246507" />
+      <entry key="H1" value="17.90248639624154" />
+      <entry key="H2" value="33.9584969121415" />
+      <entry key="H4" value="70.79272026613526" />
+      <entry key="D1" value="483.83626307065146" />
+      <entry key="W1" value="1514.4781836487914" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0000109526638146" />
-      <entry key="S2" value="1.0774080258788952" />
-      <entry key="S5" value="1.5281659849309501" />
-      <entry key="S10" value="2.0222221155646056" />
-      <entry key="S30" value="2.597128257755662" />
-      <entry key="S60" value="2.786975775216293" />
-      <entry key="M2" value="2.890417672309764" />
-      <entry key="M5" value="2.9554068562583247" />
-      <entry key="M10" value="2.9777659960456417" />
-      <entry key="M15" value="2.990149894766576" />
-      <entry key="M30" value="3.3544011920531296" />
-      <entry key="H1" value="8.48893041376961" />
-      <entry key="H2" value="28.458518263199068" />
-      <entry key="H4" value="68.62464300712178" />
-      <entry key="D1" value="372.82143250126484" />
-      <entry key="W1" value="1013.1308008022573" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="1.0025282474786959E-256" />
+      <entry key="S60" value="1.7315490727560709E-128" />
+      <entry key="M2" value="2.2783026172464568E-64" />
+      <entry key="M5" value="6.749593200256298E-26" />
+      <entry key="M10" value="4.5000851064596227E-13" />
+      <entry key="M15" value="8.483591218087276E-9" />
+      <entry key="M30" value="1.7867277836339755E-4" />
+      <entry key="H1" value="0.06195475830446418" />
+      <entry key="H2" value="2.4312136805603872" />
+      <entry key="H4" value="20.057902762591667" />
+      <entry key="D1" value="303.71653840552557" />
+      <entry key="W1" value="983.8901218297826" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.002683847208261061" />
-      <entry key="MS500" value="0.564335353152198" />
-      <entry key="S2" value="3.5055458074143195" />
-      <entry key="S5" value="6.400781662651809" />
-      <entry key="S10" value="8.22294628060238" />
-      <entry key="S30" value="9.930481954436306" />
-      <entry key="S60" value="10.444075794117335" />
-      <entry key="M2" value="10.717124483044246" />
-      <entry key="M5" value="11.612828311341596" />
-      <entry key="M10" value="18.474981769764213" />
-      <entry key="M15" value="27.39454982542065" />
-      <entry key="M30" value="47.524343112410826" />
-      <entry key="H1" value="73.50352269238171" />
-      <entry key="H2" value="118.29103184733458" />
-      <entry key="H4" value="197.8397078163736" />
-      <entry key="D1" value="917.2429682431479" />
-      <entry key="W1" value="2529.6189137273745" />
+      <entry key="MS100" value="1.4245863252828734" />
+      <entry key="MS500" value="3.1088954713075703" />
+      <entry key="S2" value="4.907705875621355" />
+      <entry key="S5" value="5.51917332139904" />
+      <entry key="S10" value="5.751523638125657" />
+      <entry key="S30" value="5.9153072897620165" />
+      <entry key="S60" value="5.9574153481706595" />
+      <entry key="M2" value="5.9786477265060505" />
+      <entry key="M5" value="5.991482379474462" />
+      <entry key="M10" value="6.032570954110686" />
+      <entry key="M15" value="6.362795262055609" />
+      <entry key="M30" value="9.629228121806362" />
+      <entry key="H1" value="17.96430884322228" />
+      <entry key="H2" value="36.38895460727766" />
+      <entry key="H4" value="90.84770836830157" />
+      <entry key="D1" value="787.5453364065344" />
+      <entry key="W1" value="2498.3647685345854" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -265,7 +291,7 @@
       <workItem from="1780723259798" duration="949000" />
       <workItem from="1795181135564" duration="16543000" />
       <workItem from="1795348168882" duration="114465000" />
-      <workItem from="1796043960945" duration="38862000" />
+      <workItem from="1796043960945" duration="44396000" />
     </task>
     <task id="LOCAL-00001" summary="getOfferSSP--init">
       <option name="closed" value="true" />
@@ -301,12 +327,12 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java</url>
-          <line>58</line>
+          <line>60</line>
           <option name="timeStamp" value="1" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java</url>
-          <line>116</line>
+          <line>126</line>
           <option name="timeStamp" value="2" />
         </line-breakpoint>
       </breakpoints>

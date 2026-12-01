@@ -2,6 +2,8 @@ package com.example.AppleBot.channels;
 
 import com.example.AppleBot.enums.BotAgentEnum;
 import com.example.AppleBot.enums.FeishuCardStatus;
+import com.example.AppleBot.enums.ChatTurnStatus;
+import com.example.AppleBot.entity.record.RenderedReply;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
 import com.lark.oapi.service.cardkit.CardkitService;
@@ -143,9 +145,11 @@ class FeishuCardRendererTest {
         TextBlockDeltaEvent masterText = new TextBlockDeltaEvent("r2", "b2", "已为您创建差旅草稿，请在卡片中确认。");
 
         FeishuCardRenderer renderer = new FeishuCardRenderer(client, new ObjectMapper());
-        List<String> orderNos = renderer.renderStream("msg_2", Flux.just(toolResult, subagentText, masterText));
+        RenderedReply reply = renderer.renderStream("msg_2", Flux.just(toolResult, subagentText, masterText));
 
-        assertEquals(List.of("TRV-20261128-ABCD1234"), orderNos);
+        assertEquals(List.of("TRV-20261128-ABCD1234"), reply.draftOrderNos());
+        assertEquals("已为您创建差旅草稿，请在卡片中确认。", reply.text());
+        assertEquals(ChatTurnStatus.COMPLETED, reply.status());
         ArgumentCaptor<ContentCardElementReq> captor = ArgumentCaptor.forClass(ContentCardElementReq.class);
         verify(cardElementResource, times(2)).content(captor.capture());
         assertEquals("已为您创建差旅草稿，请在卡片中确认。",

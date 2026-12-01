@@ -11,7 +11,7 @@ public enum FeishuRedisKey {
 
     DEDUP_EVENT("feishu:dedup:evt:", Duration.ofMinutes(10)),
     DEDUP_MESSAGE("feishu:dedup:msg:", Duration.ofMinutes(10)),
-    SESSION_EPOCH("feishu:session:epoch:", null),
+    CONVERSATION_LOCK("applebot:lock:conversation:", null),
     USER_BIND_LOCK("applebot:lock:bind:", null);
 
     private final String prefix;

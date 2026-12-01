@@ -14,6 +14,8 @@ public enum FeishuReplyText {
     STREAM_ERROR("生成回复时出现异常，请稍后重试。"),
     USER_UNBOUND("飞书账号尚未绑定系统员工信息，请联系管理员"),
     EMPTY_REPLY("（无回复内容）"),
+    CONVERSATION_BUSY("当前聊天仍在处理中，请等待回复完成或先停止生成后再试。"),
+    NO_SESSIONS("暂无历史会话，直接提问即可创建会话。"),
     TRAVEL_ORDER_CONFIRMED("差旅申请单已提交审批"),
     TRAVEL_ORDER_FEEDBACK_RECEIVED("已收到修改反馈，正在为您重新处理…"),
     TRAVEL_ORDER_FEEDBACK_EMPTY("请填写需要修改的具体内容后再提交"),

@@ -1,6 +1,7 @@
 package com.example.AppleBot.channels;
 
 import com.example.AppleBot.enums.*;
+import com.example.AppleBot.entity.record.RenderedReply;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
 import com.example.AppleBot.tools.TravelOrderTools;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,6 +18,7 @@ import io.agentscope.core.message.GenerateReason;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
+import reactor.core.Exceptions;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -41,11 +43,11 @@ public class FeishuCardRenderer {
         this.objectMapper = objectMapper;
     }
 
-    public List<String> renderStream(String replyToMessageId, Flux<AgentEvent> events) throws Exception {
+    public RenderedReply renderStream(String replyToMessageId, Flux<AgentEvent> events) throws Exception {
         return renderStream(replyToMessageId, UUID.randomUUID().toString(), events);
     }
 
-    public List<String> renderStream(String replyToMessageId, String turnId, Flux<AgentEvent> events) throws Exception {
+    public RenderedReply renderStream(String replyToMessageId, String turnId, Flux<AgentEvent> events) throws Exception {
         String cardId = createStreamingCard(turnId);
         boolean interrupted = false;
         replyWithCard(replyToMessageId, cardId);
@@ -56,7 +58,15 @@ public class FeishuCardRenderer {
         boolean failed = false;
         Map<String, StringBuilder> draftToolResults = new LinkedHashMap<>();
         try {
-            for (AgentEvent event : events.toIterable()) {
+            // 将错误作为有序信号消费，保留错误之前已经生成的回复片段。
+            for (var signal : events.materialize().toIterable()) {
+                if (signal.isOnError()) {
+                    throw Exceptions.propagate(signal.getThrowable());
+                }
+                if (!signal.isOnNext()) {
+                    continue;
+                }
+                AgentEvent event = signal.get();
                 if (event instanceof AgentStartEvent start) {
                     String agentLabel = StringUtils.hasText(start.getSource())
                             ? BotAgentEnum.resolveDisplayName(start.getSource())
@@ -134,14 +144,16 @@ public class FeishuCardRenderer {
             closeStreamingMode(cardId, seq);
         }
 
-        if (failed || interrupted || draftToolResults.isEmpty()) {
-            return List.of();
-        }
         Set<String> orderNos = new LinkedHashSet<>();
-        for (StringBuilder resultText : draftToolResults.values()) {
-            TravelOrderServiceImpl.extractOrderNo(resultText.toString()).ifPresent(orderNos::add);
+        if (!failed && !interrupted) {
+            for (StringBuilder resultText : draftToolResults.values()) {
+                TravelOrderServiceImpl.extractOrderNo(resultText.toString()).ifPresent(orderNos::add);
+            }
         }
-        return List.copyOf(orderNos);
+        ChatTurnStatus status = interrupted ? ChatTurnStatus.INTERRUPTED
+                : (failed ? ChatTurnStatus.FAILED : ChatTurnStatus.COMPLETED);
+        return new RenderedReply(fullText.isEmpty() ? FeishuReplyText.EMPTY_REPLY.getText() : fullText.toString(),
+                status, List.copyOf(orderNos));
     }
 
     private void safeDeleteStopButtonMode(String cardId, AtomicInteger seq) {

@@ -7,7 +7,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum FeishuCommand {
 
-    NEW_SESSION("/new", "已开启新会话，请开始提问。");
+    NEW_SESSION("/new", "已开启新会话，请开始提问。"),
+    LIST_SESSIONS("/sessions", "使用 /resume 会话ID 切换会话。"),
+    RESUME_SESSION("/resume", "用法：/resume 会话ID");
 
     private final String command;
     private final String replyText;

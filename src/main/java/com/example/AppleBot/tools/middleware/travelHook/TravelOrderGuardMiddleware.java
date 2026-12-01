@@ -1,6 +1,5 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
-import com.example.AppleBot.entity.pojo.AgentScopeSession;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.enums.UserAgentStatus;
 import com.example.AppleBot.service.UserAccountService;

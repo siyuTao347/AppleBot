@@ -1,0 +1,18 @@
+package com.example.AppleBot.service;
+
+import com.example.AppleBot.entity.pojo.ChatSession;
+import com.example.AppleBot.entity.pojo.ChatTurn;
+import com.example.AppleBot.enums.ChatTurnStatus;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ConversationService {
+    ChatSession currentOrCreate(Long userId, String channelId, String chatId);
+    ChatSession createSession(Long userId, String channelId, String chatId);
+    ChatSession resumeSession(Long userId, String channelId, String chatId, String sessionId);
+    List<ChatSession> listSessions(Long userId, String channelId, String chatId);
+    Optional<ChatTurn> beginTurn(Long userId, String sessionId, String sourceMessageId, String question);
+    void finishTurn(Long userId, String sessionId, String turnId, String answer, ChatTurnStatus status);
+    List<ChatTurn> loadHistory(Long userId, String sessionId);
+}

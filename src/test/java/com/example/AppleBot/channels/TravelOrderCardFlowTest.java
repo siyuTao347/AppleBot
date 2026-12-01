@@ -2,6 +2,7 @@ package com.example.AppleBot.channels;
 
 import com.example.AppleBot.config.AppleBotProperties;
 import com.example.AppleBot.entity.pojo.UserAccount;
+import com.example.AppleBot.entity.record.ActiveTurn;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.FeishuCardAction;
 import com.example.AppleBot.enums.FeishuReplyText;
@@ -15,6 +16,8 @@ import com.lark.oapi.event.cardcallback.model.CallBackOperator;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTrigger;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTriggerData;
 import com.lark.oapi.event.cardcallback.model.P2CardActionTriggerResponse;
+import io.agentscope.harness.agent.HarnessAgent;
+import io.agentscope.harness.agent.gateway.HarnessGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,6 +40,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 class TravelOrderCardFlowTest {
@@ -121,6 +125,40 @@ class TravelOrderCardFlowTest {
         assertEquals(FeishuReplyText.TRAVEL_ORDER_FEEDBACK_RECEIVED.getText(), resp.getToast().getContent());
         assertNotNull(resp.getCard());
         assertEquals(TravelOrderCardBuilder.CALLBACK_CARD_TYPE_RAW, resp.getCard().getType());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void stopCannotInterruptAnotherUsersTurn() {
+        HarnessGateway gateway = mock(HarnessGateway.class);
+        channel.init(gateway);
+        Map<String, ActiveTurn> active = (Map<String, ActiveTurn>) ReflectionTestUtils.getField(channel, "activeTurnMap");
+        active.put("t1", new ActiveTurn("masterAgent", "2", "gw-s2"));
+        when(userAccountService.resolveOrBindFeishuUser(eq(OPEN_ID), any()))
+                .thenReturn(Optional.of(UserAccount.builder().userId(1L).build()));
+        P2CardActionTrigger trigger = buildTrigger(FeishuCardAction.STOP.getCode(), ORDER_NO, null, null, null);
+        trigger.getEvent().getAction().setValue(Map.of(FeishuCardAction.ACTION_KEY,
+                FeishuCardAction.STOP.getCode(), FeishuCardAction.TURN_ID_KEY, "t1"));
+        assertEquals(FeishuToastType.WARNING.getValue(), channel.onCardAction(trigger).getToast().getType());
+        verifyNoInteractions(gateway);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void stopUsesTheOwnersRuntimeSession() {
+        HarnessGateway gateway = mock(HarnessGateway.class);
+        HarnessAgent master = mock(HarnessAgent.class);
+        channel.init(gateway);
+        when(gateway.findAgent("masterAgent")).thenReturn(master);
+        Map<String, ActiveTurn> active = (Map<String, ActiveTurn>) ReflectionTestUtils.getField(channel, "activeTurnMap");
+        active.put("t1", new ActiveTurn("masterAgent", "1", "gw-s1"));
+        when(userAccountService.resolveOrBindFeishuUser(eq(OPEN_ID), any()))
+                .thenReturn(Optional.of(UserAccount.builder().userId(1L).build()));
+        P2CardActionTrigger trigger = buildTrigger(FeishuCardAction.STOP.getCode(), ORDER_NO, null, null, null);
+        trigger.getEvent().getAction().setValue(Map.of(FeishuCardAction.ACTION_KEY,
+                FeishuCardAction.STOP.getCode(), FeishuCardAction.TURN_ID_KEY, "t1"));
+        channel.onCardAction(trigger);
+        verify(master).interrupt("1", "gw-s1");
     }
 
     private P2CardActionTrigger buildTrigger(String actionCode,
