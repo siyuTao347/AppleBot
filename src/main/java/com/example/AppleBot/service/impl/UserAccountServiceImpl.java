@@ -27,8 +27,7 @@ import java.util.function.Supplier;
 public class UserAccountServiceImpl extends ServiceImpl<UserAccountMapper, UserAccount>
         implements UserAccountService {
 
-    @Resource
-    private UserAccountMapper userAccountMapper;
+
     @Resource
     private RedissonClient redissonClient;
     @Override

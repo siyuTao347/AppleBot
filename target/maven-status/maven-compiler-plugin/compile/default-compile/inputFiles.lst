@@ -51,3 +51,4 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/TravelOrderServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/UserAccountServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelOrderTools.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java

@@ -3,6 +3,7 @@ package com.example.AppleBot.config;
 import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.BotAgentEnum;
 import com.example.AppleBot.tools.TravelOrderTools;
+import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import io.agentscope.core.model.Model;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.tool.Toolkit;
@@ -16,7 +17,7 @@ import org.springframework.context.annotation.Configuration;
 public class SubAgentConfig {
     private final Model model;
     private final AgentStateStore agentStateStore;
-
+    private final TravelOrderGuardMiddleware travelOrderGuardMiddleware;
     @Bean
     public SubagentSpec travelOrderSubAgent(TravelOrderTools travelOrderTools) {
         return new SubagentSpec(
@@ -28,7 +29,7 @@ public class SubAgentConfig {
                                 + "调用 apply_trip_tool 创建草稿单后系统会自动发送确认卡片给用户；"
                                 + "若用户反馈草稿信息有误需要修改，请调用 update_trip_tool 原地修改该草稿单，不要重复新建。",
                         travelOrderTools
-                ).build());
+                ).middleware(travelOrderGuardMiddleware).build());
     }
     private HarnessAgent.Builder baseSubagentBuilder(BotAgentEnum agentEnum,
                                                      String sysPrompt, Object... tools) {

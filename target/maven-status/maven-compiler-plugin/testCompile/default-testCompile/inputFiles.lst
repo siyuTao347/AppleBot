@@ -6,3 +6,4 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/poc/Phase1PocTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/service/impl/UserAccountServiceImplTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/TravelOrderToolsTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.java

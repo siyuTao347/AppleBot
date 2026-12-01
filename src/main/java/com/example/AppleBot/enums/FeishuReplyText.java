@@ -12,7 +12,7 @@ public enum FeishuReplyText {
     STOPPING("正在停止…"),
     PROCESS_ERROR("处理消息出错，请稍后重试"),
     STREAM_ERROR("生成回复时出现异常，请稍后重试。"),
-    USER_UNBOUND("飞书账号尚未绑定系统员工信息"),
+    USER_UNBOUND("飞书账号尚未绑定系统员工信息，请联系管理员"),
     EMPTY_REPLY("（无回复内容）"),
     TRAVEL_ORDER_CONFIRMED("差旅申请单已提交审批"),
     TRAVEL_ORDER_FEEDBACK_RECEIVED("已收到修改反馈，正在为您重新处理…"),

@@ -4,6 +4,8 @@ import com.example.AppleBot.channels.FeiShuChannel;
 import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.BotAgentEnum;
 import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
+import com.example.AppleBot.tools.middleware.travelHook.TravelAccessMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.TravelAccessService;
 import io.agentscope.core.model.Model;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.extensions.mysql.state.MysqlAgentStateStore;
@@ -21,13 +23,15 @@ public class AgentGatewayConfig {
     @Bean
     public HarnessAgent masterAgent(Model model, AgentStateStore agentStateStore,
                                     IntentRoutingMiddleWare intentRoutingMiddleWare,
-                                    List<SubagentSpec> subagentSpecs) {
+                                    List<SubagentSpec> subagentSpecs,
+                                    TravelAccessMiddleware travelAccessMiddleware) {
         HarnessAgent.Builder masterAgent = HarnessAgent.builder()
                 .agentId(BotAgentEnum.MASTER.getAgentId())
                 .name(BotAgentEnum.MASTER.getAgentId())
                 .sysPrompt("你的名字叫AppleBot，你是总控助手，负责理解需求并分派给合适子智能体，" +
                         "汇总结果回答用户。涉及差旅单申请或查询时，优先委派给 travelOrderAgent。")
                 .model(model)
+                .middleware(travelAccessMiddleware)
                 .middleware(intentRoutingMiddleWare)
                 .stateStore(agentStateStore)
                 .maxRetries(2);

@@ -15,6 +15,7 @@ com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class
 com/example/AppleBot/entity/pojo/AgentScopeSession$AgentScopeSessionBuilder.class
 com/example/AppleBot/entity/pojo/UserAccount.class
 com/example/AppleBot/entity/record/SubagentSpec.class
+com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class
 com/example/AppleBot/entity/pojo/UserAccount$UserAccountBuilder.class
 com/example/AppleBot/entity/pojo/TravelItineraryPlan$TravelItineraryPlanBuilder.class

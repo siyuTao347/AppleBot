@@ -13,3 +13,4 @@ com/example/AppleBot/channels/TravelOrderCardFlowTest.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$2.class
 com/example/AppleBot/poc/Phase1PocTest$SuspendTools.class
 com/example/AppleBot/poc/Phase1PocTest$3.class
+com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class
