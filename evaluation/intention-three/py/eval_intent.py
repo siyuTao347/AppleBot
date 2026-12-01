@@ -69,7 +69,18 @@ CONTEXT_REPLIES = set(re.findall(r'"((?:[^"\\]|\\.)*)"',
 NOISE = _java_pattern(_rule, "NOISE_PATTERN")
 TAIL = _java_pattern(_rule, "TRAILING_PARTICLE")
 BYPASS = _java_pattern(_vec, "CONTEXT_OR_MULTI_INTENT_PATTERN")
-SYSTEM_PROMPT = textwrap.dedent(_must(re.search(r'String systemPrompt = """\n(.*?)""";', _mw, re.S), "systemPrompt").group(1))
+_prompts = (JAVA / "intention/component/IntentPrompts.java").read_text(encoding="utf-8")
+
+
+def prompt_constant(name):
+    return textwrap.dedent(_must(re.search(name + r'\s*=\s*"""\n(.*?)""";', _prompts, re.S), name).group(1))
+
+
+INTENT_DESCRIPTIONS = dict(re.findall(r'^\s*([A-Z_]+)\("([^"\n]+)"', _enum, re.M))
+INTENT_DEFINITIONS = "\n".join(f"- {intent}: {INTENT_DESCRIPTIONS[intent]}" for intent in INTENTS)
+CLASSIFICATION_RULES = prompt_constant("CLASSIFICATION_RULES")
+SYSTEM_PROMPT = prompt_constant("L3_TEMPLATE") % (INTENT_DEFINITIONS, CLASSIFICATION_RULES)
+DECISION_PROMPT = prompt_constant("DECISION_TEMPLATE") % (INTENT_DEFINITIONS, CLASSIFICATION_RULES)
 
 
 # ---------------------------------------------------------------- 三层识别（复现 Java）
@@ -118,11 +129,12 @@ _local = threading.local()
 
 
 def _pg(a):
-    if not hasattr(_local, "conn"):
+    if not hasattr(_local, "conn") or _local.conn.closed:
         import psycopg2
         # shortcut: 丢弃 jdbc url 的 ?参数（如 currentSchema），依赖 search_path 时需改成 options
         dsn = a.pg_url[5:] if a.pg_url.startswith("jdbc:") else a.pg_url
-        _local.conn = psycopg2.connect(dsn.split("?")[0], user=a.pg_user, password=a.pg_password)
+        _local.conn = psycopg2.connect(dsn.split("?")[0], user=a.pg_user, password=a.pg_password,
+                                      connect_timeout=5, options="-c statement_timeout=5000")
         _local.conn.set_session(readonly=True, autocommit=True)  # 评测只读，绝不写库
     return _local.conn
 
@@ -137,22 +149,25 @@ def run_l2(a, client, text):
     if not a.l2_ready:
         return {"pred": None, "status": "disabled"}
     t0 = time.perf_counter()
+    input_tokens = None
     try:
-        emb = client.embeddings.create(model=a.embed_model, input=[text], dimensions=a.embed_dim,
-                                       encoding_format="float").data[0].embedding
+        response = client.embeddings.create(model=a.embed_model, input=[text], dimensions=a.embed_dim,
+                                            encoding_format="float", timeout=8)
+        input_tokens = response.usage.prompt_tokens if response.usage else None
+        emb = response.data[0].embedding
         vec = "[" + ",".join(map(str, emb)) + "]"
         with _pg(a).cursor() as cur:
             cur.execute(f"SELECT intent_code, 1 - (embedding <=> %s::vector) AS score FROM {a.pg_table} "
                         "WHERE enabled = TRUE ORDER BY embedding <=> %s::vector LIMIT 1", (vec, vec))
             row = cur.fetchone()
     except Exception as e:  # 与 Java 一致：异常降级放行
-        return {"pred": None, "status": "error", "error": str(e)[:200], "ms": _ms(t0)}
+        return {"pred": None, "status": "error", "error_type": type(e).__name__, "input_tokens": input_tokens, "ms": _ms(t0)}
     if not row:
-        return {"pred": None, "status": "empty", "ms": _ms(t0)}
+        return {"pred": None, "status": "empty", "input_tokens": input_tokens, "ms": _ms(t0)}
     top, score = row[0], float(row[1])
     hit = score >= a.l2_threshold and top in INTENTS
     return {"pred": [top] if hit else None, "top": top, "score": score,
-            "status": "hit" if hit else "below", "ms": _ms(t0)}
+            "status": "hit" if hit else "below", "input_tokens": input_tokens, "ms": _ms(t0)}
 
 
 def run_l3(a, client, text, history):
@@ -332,7 +347,7 @@ def report(rows, a):
 # ---------------------------------------------------------------- 入口
 def selftest():
     assert "GENERAL_CHAT" in INTENTS and len(INTENTS) == 5, INTENTS
-    assert SYSTEM_PROMPT.startswith("你是一个企业差旅助手"), SYSTEM_PROMPT[:30]
+    assert "【分类边界】" in SYSTEM_PROMPT and "rewrittenQuery" in SYSTEM_PROMPT
     assert l1_match("早上好呀") == ["GENERAL_CHAT"] and l1_match("在吗？？") == ["GENERAL_CHAT"]
     assert l1_match("拜拜啦") is None and l1_match("你好，帮我订张明天去北京的机票") is None
     assert BYPASS.search("查下我这个月提了几个出差单") and not BYPASS.search("帮我订张机票")

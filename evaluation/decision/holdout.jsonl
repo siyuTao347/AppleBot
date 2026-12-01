@@ -1,0 +1,80 @@
+{"id": "HV-001", "query": "请发起一张下周去兰州拜访客户的出差申请", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-002", "query": "把差旅申请 TRV-7788 的返程日期改为十六号", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-003", "query": "项目取消了，请撤掉还没送审的出差单 TRV-8877", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-004", "query": "查一下我上周提交的差旅申请现在卡在哪个审批人", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-005", "query": "我想看今年所有已审批通过的出差申请", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-006", "query": "给刚保存的出差申请 TRV-6655 补上客户现场验收这个事由", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-007", "query": "出差目的地由西宁变成银川，帮我调整申请单", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-008", "query": "帮我登记月底去大连做售后培训的公务行程申请", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-009", "query": "差旅申请 TRV-4433 的人员填错了，需要修正", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-010", "query": "这次到客户工厂的拜访得走出差登记，请帮我发起流程", "history": [], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-011", "query": "去嘉兴出差，坐动车还是飞机接驳更省心，帮我比较一下", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-012", "query": "我在太原有两天客户拜访，帮我安排各站的访问顺序", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-013", "query": "去厦门开会，住会展中心附近还是火车站附近更方便", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-014", "query": "我要从合肥去芜湖客户现场，有哪些交通组合可以选", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-015", "query": "为三天的无锡供应商考察安排每天路线，不需要订票", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-016", "query": "出差预算有限，帮我比较自驾和高铁两种方案的总成本", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-017", "query": "济南两家工厂相距较远，怎么安排拜访路线少折返", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-018", "query": "会议早上八点开始，帮我规划从酒店到会场的通勤时间", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-019", "query": "第一次去贵阳出差，建议住哪个区域便于见客户", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-020", "query": "青岛出差顺便去烟台验厂，帮我设计两城之间的行程", "history": [], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-021", "query": "查一下明天下午南京到郑州的高铁余票", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-022", "query": "请预订后天出发的 CA1234 经济舱，用于客户拜访", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-023", "query": "帮我查询南昌机场附近某酒店周三的标准间价格", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-024", "query": "已订的出差酒店少住一晚，请修改订单", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-025", "query": "返程航班取消了，帮我申请退票", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-026", "query": "为周五的客户现场拜访预约一辆接送车", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-027", "query": "看看沈阳到长春晚上六点以后有哪些具体车次和票价", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-028", "query": "我要预订培训会场旁的酒店，入住两晚", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-029", "query": "出差火车票订错日期了，请改签到下周二", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-030", "query": "看看已经预订的杭州公务住宿订单是否确认成功", "history": [], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-031", "query": "以我目前的职级，出差住宿最高允许选择什么档次", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-032", "query": "去境外客户现场，餐费和住宿费分别按什么标准报销", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-033", "query": "公司允许员工在出差时购买商务舱吗", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-034", "query": "临时延长出差导致酒店超预算，要走什么审批手续", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-035", "query": "公务出行自己开车，油费和过路费能报哪些", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-036", "query": "请解释驻场补助的起算日和截止日怎么算", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-037", "query": "客户安排免费食宿后，还能申领差旅补贴吗", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-038", "query": "外地培训没有住宿发票，是否还能报销", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-039", "query": "查询公司对同行员工合住房间的规定", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-040", "query": "普通员工公务出行是否有资格选择一等座", "history": [], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["boundary"], "target_layer": "L3"}
+{"id": "HV-041", "query": "请帮我查一下这个月的工资条", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-042", "query": "我想预定公司的视频会议设备，下午要做内部分享", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-043", "query": "申请周三居家办公，需要走哪个人事流程", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-044", "query": "帮我预约公司年度体检", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-045", "query": "家人暑假去海边度假，帮我安排私人旅游路线", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-046", "query": "为同事生日预订一间餐厅包间，不是出差", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-047", "query": "请帮我买两张音乐节入场券", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-048", "query": "我要申请公司的软件开发账号权限", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["out_of_domain"], "target_layer": "L3"}
+{"id": "HV-049", "query": "你都能帮我做些什么", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-050", "query": "辛苦了，今天先聊到这里", "history": [], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": [], "target_layer": "L3"}
+{"id": "HV-051", "query": "发起周三去福州的出差申请，同时查一下当天早班机余票", "history": [], "expected_intents": ["TRAVEL_APPLY", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-052", "query": "请取消差旅单 TRV-3399，并退掉关联的酒店订单", "history": [], "expected_intents": ["TRAVEL_APPLY", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-053", "query": "把客户拜访申请延长一天，返程机票也顺延一天", "history": [], "expected_intents": ["TRAVEL_APPLY", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-054", "query": "登记下个月到哈尔滨出差，再帮我规划到各个客户现场的路线", "history": [], "expected_intents": ["TRAVEL_APPLY", "ITINERARY_PLAN"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-055", "query": "查我的出差单审批进度，另外比较一下到会场的交通方案", "history": [], "expected_intents": ["TRAVEL_APPLY", "ITINERARY_PLAN"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-056", "query": "撤回这张公务申请 TRV-2288，同时推荐一个更节省预算的拜访行程", "history": [], "expected_intents": ["TRAVEL_APPLY", "ITINERARY_PLAN"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-057", "query": "比较去宁波的两种交通方案，并查明天 D3101 的余票", "history": [], "expected_intents": ["ITINERARY_PLAN", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-058", "query": "推荐一个离客户近的住宿区域，同时预订已经选定的返程航班", "history": [], "expected_intents": ["ITINERARY_PLAN", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-059", "query": "帮我发起赴呼和浩特的差旅申请，再解释一下当地住宿报销标准", "history": [], "expected_intents": ["TRAVEL_APPLY", "POLICY_CONSULT"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-060", "query": "查询出差申请 TRV-1177 的进度，并告诉我一般审批需要多久", "history": [], "expected_intents": ["TRAVEL_APPLY", "POLICY_CONSULT"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-061", "query": "查公务酒店最高报销额度，另外查一家指定酒店今晚的房价", "history": [], "expected_intents": ["POLICY_CONSULT", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-062", "query": "先看公司是否允许买商务舱，允许的话订明天去武汉的航班", "history": [], "expected_intents": ["POLICY_CONSULT", "BOOKING"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-063", "query": "比较公务出行自驾和高铁的路线，再说明自驾补助规则", "history": [], "expected_intents": ["ITINERARY_PLAN", "POLICY_CONSULT"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-064", "query": "规划去宜昌出差的两天安排，并查当地差旅伙食补助标准", "history": [], "expected_intents": ["ITINERARY_PLAN", "POLICY_CONSULT"], "difficulty": "hard", "tags": ["multi_intent"], "target_layer": "L3"}
+{"id": "HV-065", "query": "下午的，靠窗就行", "history": [{"role": "ASSISTANT", "content": "已找到上午八点和下午两点两趟高铁，您想订哪趟？"}], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-066", "query": "改到十九号晚上", "history": [{"role": "ASSISTANT", "content": "您上次说需要改签出差返程航班，请提供新日期。"}], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-067", "query": "确认，两晚都要", "history": [{"role": "ASSISTANT", "content": "酒店订单每晚四百元，入住两晚，是否确认预订？"}], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-068", "query": "少住一晚就好", "history": [{"role": "ASSISTANT", "content": "您要把公务住宿退掉，还是只减少入住天数？"}], "expected_intents": ["BOOKING"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-069", "query": "暂时不订了，请只告诉我公司的舱位规定", "history": [{"role": "ASSISTANT", "content": "已经查到三班到长沙的飞机，您要继续订票吗？"}], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-070", "query": "提交吧", "history": [{"role": "ASSISTANT", "content": "出差申请的地点和事由已经填写，是否提交审批？"}], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-071", "query": "客户的新产线需要现场联调", "history": [{"role": "ASSISTANT", "content": "您的差旅申请退回补充出差事由，实际原因是什么？"}], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-072", "query": "编号尾号五六七八那张", "history": [{"role": "ASSISTANT", "content": "您希望撤销哪一张出差申请？"}], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-073", "query": "月底最后一天", "history": [{"role": "ASSISTANT", "content": "这张出差申请的结束日期还没有填写。"}], "expected_intents": ["TRAVEL_APPLY"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-074", "query": "再比较一下两种方案从门到门各要多久", "history": [{"role": "ASSISTANT", "content": "我给了您高铁直达和飞机转城际两套公务交通方案。"}], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-075", "query": "先比较两边的通勤便利性", "history": [{"role": "ASSISTANT", "content": "您想住客户工厂附近，还是市中心便于见多个客户？"}], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-076", "query": "把最远的那家安排到第一天，重新规划路线", "history": [{"role": "ASSISTANT", "content": "我已经给您排好了三天的客户访问顺序。"}], "expected_intents": ["ITINERARY_PLAN"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-077", "query": "如果领导同意了，超出的部分能全额报吗", "history": [{"role": "ASSISTANT", "content": "刚才您咨询公务住宿超标的处理流程。"}], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-078", "query": "驻场超过一个月的那种怎么算", "history": [{"role": "ASSISTANT", "content": "您想了解哪些出差补助？"}], "expected_intents": ["POLICY_CONSULT"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-079", "query": "不用了，今天就先这样", "history": [{"role": "ASSISTANT", "content": "您是否需要预订刚推荐的公务出行方案？"}], "expected_intents": ["GENERAL_CHAT"], "difficulty": "hard", "tags": ["context_dependent"], "target_layer": "L3"}
+{"id": "HV-080", "query": "那就按第二套方案把申请和车票都办了", "history": [{"role": "ASSISTANT", "content": "已经整理好去绍兴出差的交通方案，差旅单还没发起，车票也没订。"}], "expected_intents": ["TRAVEL_APPLY", "BOOKING"], "difficulty": "hard", "tags": ["context_dependent", "multi_intent"], "target_layer": "L3"}

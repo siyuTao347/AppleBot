@@ -1,0 +1,94 @@
+AppleBot 决策层接入与实测报告（2026-12-01）
+
+结论：本次接入主要降低平均延迟和 L3 调用成本；没有证明准确率显著提高，也没有稳定改善所有尾延迟。
+这里的 jev 指当前百炼 decision-model 接口；没有引入其他同名 SDK。
+实验为 Python 对齐 Java 路由逻辑，真实调用 embedding、只读 pgvector、decision-model 和 Qwen；不是 Spring 进程压测。
+原始 183 条与额外 80 条各跑两轮，每方案 526 次路由，共 1052 次；原数据集保持不变。
+A=L1→L2→L3；B=L1→L2→DECISION→L3。A/B 共用本次更新后的提示词，衡量决策层增量，而非全部代码改动相对旧版本的收益。
+每轮分别实际调用两个方案，命中即短路；顺序 A/B、B/A；并发4。两份数据均为固定评测样本，不代表随机生产流量。
+
+代码修改
+1. IntentDecisionMatcher：一次 Choice 请求，候选从 TravelIntentEnum 动态生成，包含单意图和双业务意图。
+2. IntentPrompts：统一决策与 L3 的定义、否定、条件、多意图和业务范围规则；Python 直接读取 Java 源码。
+3. AppleDecisionProperties：阈值默认0.9，fallback-intents默认BOOKING；命中该类别的单/双候选均交给 L3。
+4. IntentRoutingMiddleWare：L1/L2命中后停止；有历史且L2未命中时走L3改写；其余尝试决策，未接受或异常时走L3。
+5. 决策响应检查类型、合法候选、完整概率分布、概率总和与阈值；HTTP错误/超时均降级，不记录凭证。
+
+参数：text-embedding-v4 / 1536维；L2阈值0.8；29条启用向量种子；decision-model阈值0.9/超时5秒；qwen3.8-flash温度0/L3总超时15秒。
+L3未主动设置enable_thinking，沿用服务端默认；客户端不自动重试。Python embedding超时8秒，PG连接/语句超时5秒。
+价格估算（元/百万Token）：embedding输入0.5、Qwen输入0.8/输出2.7、decision输入0.3；不等同于实际账单。
+
+原始数据183条×2轮
+指标 | 不加决策 A | 加入决策 B
+严格准确率 | 364/366 (99.45%) | 365/366 (99.73%)
+Micro-F1 / Macro-F1 | 0.9949 / 0.9950 | 0.9987 / 0.9990
+平均延迟 | 4.700秒 | 3.184秒
+P50 | 4.859秒 | 2.258秒
+P95 | 7.560秒 | 7.777秒
+P99 | 9.310秒 | 8.733秒
+观测QPS（并发4，非容量上限） | 0.834 | 1.218
+L3调用次数 | 328 | 151
+已报告输入Token | 233926 | 324738
+已报告输出Token | 58303 | 32813
+缺usage的调用数 | 0 | 2
+配对费用估算/千请求 | 0.9386元 | 0.6563元
+费用仅统计两组usage齐全的同一批 364/366 个配对请求，变化 -30.07%；不将未知费用算成0。
+平均延迟变化 -32.26%；L3调用减少 53.96%。
+完整指标/逐条输出/运行元数据：pipeline_original.txt / pipeline_original.jsonl / pipeline_original.jsonl.meta.json
+
+额外数据80条×2轮
+指标 | 不加决策 A | 加入决策 B
+严格准确率 | 160/160 (100.00%) | 160/160 (100.00%)
+Micro-F1 / Macro-F1 | 1.0000 / 1.0000 | 1.0000 / 1.0000
+平均延迟 | 5.324秒 | 3.594秒
+P50 | 5.278秒 | 3.209秒
+P95 | 7.822秒 | 7.101秒
+P99 | 8.866秒 | 8.641秒
+观测QPS（并发4，非容量上限） | 0.730 | 1.078
+L3调用次数 | 152 | 67
+已报告输入Token | 108538 | 152185
+已报告输出Token | 26421 | 12438
+缺usage的调用数 | 0 | 1
+配对费用估算/千请求 | 0.9847元 | 0.6433元
+费用仅统计两组usage齐全的同一批 159/160 个配对请求，变化 -34.67%；不将未知费用算成0。
+平均延迟变化 -32.49%；L3调用减少 55.92%。
+完整指标/逐条输出/运行元数据：pipeline_holdout.txt / pipeline_holdout.jsonl / pipeline_holdout.jsonl.meta.json
+
+不能隐藏的问题
+原始集首轮：A 183/183，B 182/183；次轮：A 181/183，B 183/183。不能仅凭合计准确率略高就声称模型更准。
+IR-129“机票改到周五，申请单上的日期也一起改了”：B首轮只识别TRAVEL_APPLY，漏掉BOOKING；所选概率仍达0.9648。
+这说明概率不是正确率，BOOKING复核只能拦住已经被预测出来的BOOKING，拦不住漏标签。原始集多意图准确率 A 30/30，B 29/30。
+原始集P95由7.560秒升至7.777秒；额外集P95下降，但不能宣称尾延迟已稳定优化。
+原始集B两次HTTP500，额外集B一次5秒超时，均成功回退L3。两组最终无路由均为0，但不能据此承诺生产可用性。
+B增加了决策输入Token，总Token没有下降；费用节省主要来自L3输出减少和决策模型单价更低。
+有历史且L2未命中的请求继续走L3；线上多轮对话占比高时，承接率和节省比例会降低。
+每类P/R/F1、业务切片、Wilson区间、配对错误和McNemar检验见完整报告；重复轮次没有当作新增独立样本计算区间。
+
+项目配置
+保留Nacos中已有 apple.decision 的 api-key、model-name、endpoint、timeout；以下字段与本次实测一致：
+apple:
+  decision:
+    enabled: true
+    probability-threshold: 0.9
+    fallback-intents:
+      - BOOKING
+配置类已提供上述阈值和复核类别的默认值。部署新代码后重启应用；需要关闭决策层时设置enabled:false并确保应用加载新配置。
+本次没有修改或发布Nacos，也没有启动业务Agent、创建差旅单或改写向量数据。
+
+验证
+Java相关单元测试42项，失败0、错误0、跳过0；Python三个脚本离线自检和Python3.9语法校验通过。
+Java测试导出的真实请求与Python请求进行了相等校验，包含Choice候选和L3提示词。
+未做Spring/飞书整链路压力测试、业务工具测试、改写质量评估或生产流量A/B。指标不包含Agent执行耗时，也不是服务容量/SLA。
+
+复跑（项目根目录执行，API Key会隐藏输入，不需要写环境变量）
+python3 -u evaluation/decision/eval_intent.py --decision-endpoint 'https://llm-v84aat1pxlif0qhd.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone' --pg-url 'jdbc:postgresql://100.121.74.115:5432/apple_bot' --pg-user root --pg-password root --pg-table apple_bot_intention --embedding-input-price 0.5 --qwen-input-price 0.8 --qwen-output-price 2.7 --decision-input-price 0.3 --workers 4 --repeats 2 --out evaluation/decision/recheck_original.jsonl > evaluation/decision/recheck_original.txt
+额外集：同一命令增加 --dataset evaluation/decision/holdout.jsonl，并将输出文件名改为recheck_holdout。
+不联网自检：python3 evaluation/decision/eval_intent.py --selftest
+本轮模型请求已全部结束；临时测试Key可以撤销。报告、源码和运行元数据没有保存Key。
+
+目录清理说明
+最终测试入口已统一为 evaluation/decision/eval_intent.py，只运行引入决策层前后的 A/B 对照。
+所需协议校验和请求逻辑已合并；旧 A/B/C 实验、回放脚本逻辑与中间结果已删除。
+保留 holdout.jsonl 作为额外测试数据；原始数据和公共规则仍复用 intention-three。
+本次清理仅做离线自检与清理前后请求、报告一致性核对，未重新调用付费接口。
+历史实测结果与运行元数据保持原样，其中源码哈希对应当时测试版本。

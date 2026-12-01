@@ -83,7 +83,7 @@ public class IntentVectorMatcher implements ApplicationRunner {
             return Optional.empty();
         }
         String trimmed = userText.trim();
-        // 前置跳过：包含明显上下文指代或并列多意图，交给 L3 或改写层处理
+        // 前置跳过：多意图交给决策层尝试，需上下文改写的请求继续回退 L3。
         if (CONTEXT_OR_MULTI_INTENT_PATTERN.matcher(trimmed).find()) {
             return Optional.empty();
         }

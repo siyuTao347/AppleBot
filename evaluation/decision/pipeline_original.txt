@@ -1,0 +1,56 @@
+评测配置（无凭证）：{"started_at": "2026-12-01T10:36:50.051081+00:00", "dataset": "/Users/yu/IdeaProjects/AppleBot/evaluation/intention-three/dataset/intent_eval.jsonl", "dataset_sha256": "2094a9bc0e8a29065200ff5798ab4a3624c2bcfcd61e8efdc673363bdd6c0a08", "samples_per_round": 183, "repeats": 2, "workers": 4, "l2_enabled": true, "vector_counts_before": {"BOOKING": 7, "ITINERARY_PLAN": 7, "POLICY_CONSULT": 7, "TRAVEL_APPLY": 8}, "l2_threshold": 0.8, "embed_model": "text-embedding-v4", "embed_dim": 1536, "decision_enabled": true, "decision_model": "decision-model", "decision_threshold": 0.9, "fallback_intents": ["BOOKING"], "decision_timeout": 5.0, "l3_model": "qwen3.8-flash", "l3_timeout": 15.0, "history_policy": "L2未命中且有历史时直接L3改写", "temperature": 0, "thinking": "沿用服务端默认", "max_retries": 0, "prices_cny_per_million": {"embedding_input_price": 0.5, "qwen_input_price": 0.8, "qwen_output_price": 2.7, "decision_input_price": 0.3}, "source_sha256": {"java_prompts": "7485f822cc9c6976eca17314de8f1c2d97f5ec0c3d8a3150b557893e2197bac9", "middleware": "9faeba3d4767a5aff0c21af26fc2c6f41847d0dfcafab5eccfcd009c32188818", "decision": "21fe30787dacb47b68bfa9a2f73a85cf973e62495729d13d2cab921e3f25f9b7", "properties": "846a4a3e16e798e50c802815584146ed03c2dda3cad79de29600c417c8f2aeb4", "enum": "27bf8ea72da74ed81c5a78b62f49401699126044f0ccea4ed5be57f3b1fab800", "vector": "c276aa2e959046e11c7fea13cfc675a86dfd846a8b4f6e01f97b402903d959ba", "rule": "b7dae47713fbd0419284508aa665c44a1cac7f838c40b7da3d4076769cdf8ca1", "evaluator": "d6fe7fd1a38250c59e87085fa28e93c93e6348a32d052fe7be02059f9bf28a6f", "decision_evaluator": "36fd3a7df2fc65717913069404d1cfab9905b3206233b00278307796a4e2b62b", "base_evaluator": "1194da9ec09cdb32a9d4a5a8ed4ef3d3b30d4a7be367bd79d3eade22cfa0d119"}, "phases": [{"round": 1, "scheme": "A", "seconds": 219.066049042, "requests": 183}, {"round": 1, "scheme": "B", "seconds": 152.512209459, "requests": 183}, {"round": 2, "scheme": "B", "seconds": 147.96991516600002, "requests": 183}, {"round": 2, "scheme": "A", "seconds": 219.52883154200003, "requests": 183}]}
+
+== 1. 真实路由对照：不是模型结果回放，也不是 Spring 压测 ==
+A 不加决策层 L1→L2→L3: 严格EM= 99.5% (364/366) 宽松EM= 99.7% (365/366) micro-F1=0.9949 macro-F1=0.9950
+  首轮准确率Wilson95%区间=[97.94%, 100.00%]（重复轮次不当成独立样本）
+  平均=4700.2 ms p50/p95/p99=4858.7/7559.8/9309.7 ms
+  并发=4 观测吞吐=0.834 请求/秒（非最大QPS） 无路由=  0.0% (0/366) 发生API/数据库失败的请求=  0.0% (0/366)
+  路由分布：{'L1': 24, 'L3': 328, 'L2': 14}
+  异常：{}
+  模型调用={'L2': 266, 'L3': 328} 输入Token=233926 输出Token=58303 缺usage请求=0 估算费用=0.343832元；每千请求=0.9394元
+    TRAVEL_APPLY: P=1.000 R=1.000 F1=1.000 support=86
+    ITINERARY_PLAN: P=1.000 R=0.984 F1=0.992 support=62
+    BOOKING: P=0.990 R=0.990 F1=0.990 support=102
+    GENERAL_CHAT: P=0.986 R=1.000 F1=0.993 support=70
+    POLICY_CONSULT: P=1.000 R=1.000 F1=1.000 support=76
+B 加入决策层 L1→L2→DECISION→L3: 严格EM= 99.7% (365/366) 宽松EM= 99.7% (365/366) micro-F1=0.9987 macro-F1=0.9990
+  首轮准确率Wilson95%区间=[96.97%, 99.90%]（重复轮次不当成独立样本）
+  平均=3184.2 ms p50/p95/p99=2258.3/7777.2/8732.8 ms
+  并发=4 观测吞吐=1.218 请求/秒（非最大QPS） 无路由=  0.0% (0/366) 发生API/数据库失败的请求=  0.5% (2/366)
+  路由分布：{'L1': 24, 'DECISION': 177, 'L2': 14, 'L3': 151}
+  异常：{'DECISION:http_error:500': 2}
+  模型调用={'L2': 266, 'DECISION': 250, 'L3': 151} 输入Token=324738 输出Token=32813 缺usage请求=2 估算费用=未知（价格或usage缺失）
+    TRAVEL_APPLY: P=1.000 R=1.000 F1=1.000 support=86
+    ITINERARY_PLAN: P=1.000 R=1.000 F1=1.000 support=62
+    BOOKING: P=1.000 R=0.990 F1=0.995 support=102
+    GENERAL_CHAT: P=1.000 R=1.000 F1=1.000 support=70
+    POLICY_CONSULT: P=1.000 R=1.000 F1=1.000 support=76
+
+== 2. 决策层增量与配对错误 ==
+决策承接/全量= 48.4% (177/366) 承接/实际尝试决策= 70.8% (177/250) 承接精确率= 99.4% (176/177)
+决策状态：{'not_reached': 54, 'hit': 177, 'context_bypass': 62, 'http_error': 2, 'needs_review': 62, 'below': 9}
+新增错误 1 ['r1:IR-129']
+纠正错误 2 ['r2:IR-056', 'r2:IR-183']
+首轮 McNemar 精确双侧 p=1.0000；样本少时不显著不等于已经证明不劣。
+L3调用 328→151，减少  54.0% (177/328)
+双方案usage齐全的配对请求 364/366：A=0.341635元 B=0.238897元，变化=-30.07%
+此费用比较排除了usage不全的配对请求，不代表全部请求的总账单。
+
+== 3. 业务切片 ==
+单意图: A= 99.4% (334/336) B=100.0% (336/336)
+多意图: A=100.0% (30/30) B= 96.7% (29/30)
+有历史: A=100.0% (78/78) B=100.0% (78/78)
+无历史: A= 99.3% (286/288) B= 99.7% (287/288)
+out_of_domain: A=100.0% (16/16) B=100.0% (16/16)
+boundary: A= 96.9% (31/32) B=100.0% (32/32)
+negation: A=100.0% (14/14) B=100.0% (14/14)
+context_dependent: A=100.0% (76/76) B=100.0% (76/76)
+
+== 4. 每轮与错例 ==
+第1轮 A=100.0% (183/183) B= 99.5% (182/183)
+第2轮 A= 98.9% (181/183) B=100.0% (183/183)
+r1 IR-129 gold=['BOOKING', 'TRAVEL_APPLY'] A=['BOOKING', 'TRAVEL_APPLY'](L3) B=['TRAVEL_APPLY'](DECISION) | 机票改到周五，申请单上的日期也一起改了
+r2 IR-056 gold=['ITINERARY_PLAN'] A=['BOOKING'](L3) B=['ITINERARY_PLAN'](DECISION) | 帮我比比去广州那几个航班哪个性价比高
+r2 IR-183 gold=['BOOKING'] A=['GENERAL_CHAT'](L3) B=['BOOKING'](L3) | 订个票老失败，你们这系统咋回事
+费用按传入单价估算，未计缓存折扣/免费额度；超时缺usage不按零费用计算。
+各方案独立请求，分类差异可能包含服务抖动；仅测试意图识别，不评估业务Agent及改写质量。

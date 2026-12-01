@@ -2,8 +2,11 @@ package com.example.AppleBot.intention.middle;
 
 import com.example.AppleBot.entity.record.IntentRouteResult;
 import com.example.AppleBot.enums.TravelIntentEnum;
+import com.example.AppleBot.intention.component.IntentDecisionMatcher;
 import com.example.AppleBot.intention.component.IntentRuleMatcher;
 import com.example.AppleBot.intention.component.IntentVectorMatcher;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.message.Msg;
@@ -11,25 +14,28 @@ import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.model.ChatResponse;
 import io.agentscope.core.model.Model;
+import io.agentscope.core.middleware.AgentInput;
 import io.agentscope.core.state.AgentState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.lang.reflect.Method;
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class IntentRoutingMiddleWareTest {
@@ -39,6 +45,9 @@ class IntentRoutingMiddleWareTest {
 
     @Mock
     private IntentVectorMatcher intentVectorMatcher;
+
+    @Mock
+    private IntentDecisionMatcher intentDecisionMatcher;
 
     @Mock
     private Model model;
@@ -51,6 +60,7 @@ class IntentRoutingMiddleWareTest {
         ReflectionTestUtils.setField(middleWare, "model", model);
         ReflectionTestUtils.setField(middleWare, "intentRuleMatcher", intentRuleMatcher);
         ReflectionTestUtils.setField(middleWare, "intentVectorMatcher", intentVectorMatcher);
+        ReflectionTestUtils.setField(middleWare, "intentDecisionMatcher", intentDecisionMatcher);
     }
 
     @Test
@@ -130,5 +140,120 @@ class IntentRoutingMiddleWareTest {
         assertNotNull(injected);
         assertTrue(injected.startsWith("你是总控助手\n\n意图识别结果："));
         assertTrue(injected.contains("BOOKING"));
+    }
+
+    @Test
+    void l1HitSkipsVectorDecisionAndL3() throws Exception {
+        String text = "你好";
+        when(intentRuleMatcher.match(text)).thenReturn(Optional.of(new IntentRouteResult(
+                List.of(TravelIntentEnum.GENERAL_CHAT), IntentRouteResult.SOURCE_L1, text)));
+
+        assertEquals(IntentRouteResult.SOURCE_L1, route(text, List.of()).path("source").asText());
+        verifyNoInteractions(intentVectorMatcher, intentDecisionMatcher, model);
+    }
+
+    @Test
+    void l2HitSkipsDecisionAndL3() throws Exception {
+        String text = "查询我的差旅单";
+        when(intentRuleMatcher.match(text)).thenReturn(Optional.empty());
+        when(intentVectorMatcher.match(text)).thenReturn(Optional.of(new IntentRouteResult(
+                List.of(TravelIntentEnum.TRAVEL_APPLY), IntentRouteResult.SOURCE_L2, text)));
+
+        assertEquals(IntentRouteResult.SOURCE_L2, route(text, List.of()).path("source").asText());
+        verifyNoInteractions(intentDecisionMatcher, model);
+    }
+
+    @Test
+    void decisionHitInjectsBothIntentsAndSkipsL3() throws Exception {
+        String text = "帮我申请明天去上海出差，顺便查一下去上海的高铁票";
+        missEarlyLayers(text);
+        when(intentDecisionMatcher.match(text)).thenReturn(Mono.just(Optional.of(new IntentRouteResult(
+                List.of(TravelIntentEnum.TRAVEL_APPLY, TravelIntentEnum.BOOKING),
+                IntentRouteResult.SOURCE_DECISION, text))));
+
+        JsonNode result = route(text, List.of());
+        assertEquals(IntentRouteResult.SOURCE_DECISION, result.path("source").asText());
+        assertEquals("[\"TRAVEL_APPLY\",\"BOOKING\"]", result.path("intents").toString());
+        assertEquals(text, result.path("rewrittenQuery").asText());
+        var order = inOrder(intentVectorMatcher, intentDecisionMatcher);
+        order.verify(intentVectorMatcher).match(text);
+        order.verify(intentDecisionMatcher).match(text);
+        verifyNoInteractions(model);
+    }
+
+    @Test
+    void decisionMissFallsBackToL3() throws Exception {
+        String text = "帮我查一下周五去上海的高铁";
+        missEarlyLayers(text);
+        when(intentDecisionMatcher.match(text)).thenReturn(Mono.just(Optional.empty()));
+        stubL3();
+
+        JsonNode result = route(text, List.of());
+        assertEquals(IntentRouteResult.SOURCE_L3, result.path("source").asText());
+        assertEquals("[\"BOOKING\"]", result.path("intents").toString());
+        var order = inOrder(intentVectorMatcher, intentDecisionMatcher, model);
+        order.verify(intentVectorMatcher).match(text);
+        order.verify(intentDecisionMatcher).match(text);
+        order.verify(model).stream(anyList(), anyList(), any());
+    }
+
+    @Test
+    void historyBypassesDecisionAndPreservesRewrite() throws Exception {
+        String text = "那就第二个，改到周五吧";
+        missEarlyLayers(text);
+        stubL3();
+
+        JsonNode result = route(text, List.of(Msg.builder().role(MsgRole.ASSISTANT)
+                .textContent("第二个方案是周四去上海的高铁").build()));
+        assertEquals(IntentRouteResult.SOURCE_L3, result.path("source").asText());
+        assertEquals("查询周五去上海的高铁", result.path("rewrittenQuery").asText());
+        verifyNoInteractions(intentDecisionMatcher);
+        verify(model).stream(argThat(messages -> messages.getLast().getTextContent()
+                .contains("第二个方案是周四去上海的高铁")), anyList(), any());
+    }
+
+    @Test
+    void contextConfirmationGoesDirectlyToL3() throws Exception {
+        String text = "好的";
+        when(intentRuleMatcher.requiresContext(text)).thenReturn(true);
+        stubL3();
+
+        JsonNode result = route(text, List.of(Msg.builder().role(MsgRole.ASSISTANT)
+                .textContent("是否查询周五去上海的高铁？").build()));
+        assertEquals(IntentRouteResult.SOURCE_L3, result.path("source").asText());
+        verify(intentRuleMatcher, never()).match(anyString());
+        verifyNoInteractions(intentVectorMatcher, intentDecisionMatcher);
+    }
+
+    private void missEarlyLayers(String text) {
+        when(intentRuleMatcher.match(text)).thenReturn(Optional.empty());
+        when(intentVectorMatcher.match(text)).thenReturn(Optional.empty());
+    }
+
+    private void stubL3() {
+        when(model.stream(anyList(), anyList(), any())).thenReturn(Flux.just(ChatResponse.builder()
+                .content(List.of(TextBlock.builder().text("""
+                        {"intents":["BOOKING"],"rewrittenQuery":"查询周五去上海的高铁"}
+                        """).build()))
+                .build()));
+    }
+
+    private JsonNode route(String text, List<Msg> history) throws Exception {
+        RuntimeContext ctx = mock(RuntimeContext.class);
+        when(ctx.getAgentState()).thenReturn(AgentState.builder().context(history).build());
+        AgentInput input = mock(AgentInput.class);
+        when(input.msgs()).thenReturn(List.of(Msg.builder().role(MsgRole.USER).textContent(text).build()));
+        java.util.concurrent.atomic.AtomicInteger forwarded = new java.util.concurrent.atomic.AtomicInteger();
+
+        middleWare.onAgent(mock(Agent.class), ctx, input, actual -> {
+            assertSame(input, actual);
+            forwarded.incrementAndGet();
+            return Flux.empty();
+        }).blockLast(Duration.ofSeconds(3));
+
+        assertEquals(1, forwarded.get());
+        ArgumentCaptor<String> serialized = ArgumentCaptor.forClass(String.class);
+        verify(ctx, times(2)).put(eq("applebot.intent.result"), serialized.capture());
+        return new ObjectMapper().readTree(serialized.getValue());
     }
 }

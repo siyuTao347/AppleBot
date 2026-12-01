@@ -1,0 +1,53 @@
+评测配置（无凭证）：{"started_at": "2026-12-01T10:50:05.802354+00:00", "dataset": "/Users/yu/IdeaProjects/AppleBot/evaluation/decision/holdout.jsonl", "dataset_sha256": "09a4d37121b34795b73d09a4019c7e46ccebf74b5244f510c8a3c814eb5eef07", "samples_per_round": 80, "repeats": 2, "workers": 4, "l2_enabled": true, "vector_counts_before": {"BOOKING": 7, "ITINERARY_PLAN": 7, "POLICY_CONSULT": 7, "TRAVEL_APPLY": 8}, "l2_threshold": 0.8, "embed_model": "text-embedding-v4", "embed_dim": 1536, "decision_enabled": true, "decision_model": "decision-model", "decision_threshold": 0.9, "fallback_intents": ["BOOKING"], "decision_timeout": 5.0, "l3_model": "qwen3.8-flash", "l3_timeout": 15.0, "history_policy": "L2未命中且有历史时直接L3改写", "temperature": 0, "thinking": "沿用服务端默认", "max_retries": 0, "prices_cny_per_million": {"embedding_input_price": 0.5, "qwen_input_price": 0.8, "qwen_output_price": 2.7, "decision_input_price": 0.3}, "source_sha256": {"java_prompts": "7485f822cc9c6976eca17314de8f1c2d97f5ec0c3d8a3150b557893e2197bac9", "middleware": "9faeba3d4767a5aff0c21af26fc2c6f41847d0dfcafab5eccfcd009c32188818", "decision": "21fe30787dacb47b68bfa9a2f73a85cf973e62495729d13d2cab921e3f25f9b7", "properties": "846a4a3e16e798e50c802815584146ed03c2dda3cad79de29600c417c8f2aeb4", "enum": "27bf8ea72da74ed81c5a78b62f49401699126044f0ccea4ed5be57f3b1fab800", "vector": "c276aa2e959046e11c7fea13cfc675a86dfd846a8b4f6e01f97b402903d959ba", "rule": "b7dae47713fbd0419284508aa665c44a1cac7f838c40b7da3d4076769cdf8ca1", "evaluator": "7252bf7052813ed5a37464087afe939bdfc0f271cfa550535f3119a5db257508", "decision_evaluator": "36fd3a7df2fc65717913069404d1cfab9905b3206233b00278307796a4e2b62b", "base_evaluator": "b43c8047e8f94141c1fd435f34d8e39f1515354b2afa33a44607ebff269a6fe3"}, "phases": [{"round": 1, "scheme": "A", "seconds": 111.116964792, "requests": 80}, {"round": 1, "scheme": "B", "seconds": 75.80265474999999, "requests": 80}, {"round": 2, "scheme": "B", "seconds": 72.67133595800001, "requests": 80}, {"round": 2, "scheme": "A", "seconds": 107.957537, "requests": 80}]}
+
+== 1. 真实路由对照：不是模型结果回放，也不是 Spring 压测 ==
+A 不加决策层 L1→L2→L3: 严格EM=100.0% (160/160) 宽松EM=100.0% (160/160) micro-F1=1.0000 macro-F1=1.0000
+  首轮准确率Wilson95%区间=[95.42%, 100.00%]（重复轮次不当成独立样本）
+  平均=5324.3 ms p50/p95/p99=5278.2/7821.7/8866.2 ms
+  并发=4 观测吞吐=0.730 请求/秒（非最大QPS） 无路由=  0.0% (0/160) 发生API/数据库失败的请求=  0.0% (0/160)
+  路由分布：{'L2': 8, 'L3': 152}
+  异常：{}
+  模型调用={'L2': 140, 'L3': 152} 输入Token=108538 输出Token=26421 缺usage请求=0 估算费用=0.157628元；每千请求=0.9852元
+    TRAVEL_APPLY: P=1.000 R=1.000 F1=1.000 support=46
+    ITINERARY_PLAN: P=1.000 R=1.000 F1=1.000 support=40
+    BOOKING: P=1.000 R=1.000 F1=1.000 support=44
+    GENERAL_CHAT: P=1.000 R=1.000 F1=1.000 support=22
+    POLICY_CONSULT: P=1.000 R=1.000 F1=1.000 support=38
+B 加入决策层 L1→L2→DECISION→L3: 严格EM=100.0% (160/160) 宽松EM=100.0% (160/160) micro-F1=1.0000 macro-F1=1.0000
+  首轮准确率Wilson95%区间=[95.42%, 100.00%]（重复轮次不当成独立样本）
+  平均=3594.5 ms p50/p95/p99=3209.3/7100.6/8641.1 ms
+  并发=4 观测吞吐=1.078 请求/秒（非最大QPS） 无路由=  0.0% (0/160) 发生API/数据库失败的请求=  0.6% (1/160)
+  路由分布：{'L2': 8, 'DECISION': 85, 'L3': 67}
+  异常：{'DECISION:timeout:TimeoutError': 1}
+  模型调用={'L2': 140, 'DECISION': 120, 'L3': 67} 输入Token=152185 输出Token=12438 缺usage请求=1 估算费用=未知（价格或usage缺失）
+    TRAVEL_APPLY: P=1.000 R=1.000 F1=1.000 support=46
+    ITINERARY_PLAN: P=1.000 R=1.000 F1=1.000 support=40
+    BOOKING: P=1.000 R=1.000 F1=1.000 support=44
+    GENERAL_CHAT: P=1.000 R=1.000 F1=1.000 support=22
+    POLICY_CONSULT: P=1.000 R=1.000 F1=1.000 support=38
+
+== 2. 决策层增量与配对错误 ==
+决策承接/全量= 53.1% (85/160) 承接/实际尝试决策= 70.8% (85/120) 承接精确率=100.0% (85/85)
+决策状态：{'not_reached': 8, 'hit': 85, 'timeout': 1, 'needs_review': 32, 'below': 2, 'context_bypass': 32}
+新增错误 0 []
+纠正错误 0 []
+首轮 McNemar 精确双侧 p=1.0000；样本少时不显著不等于已经证明不劣。
+L3调用 152→67，减少  55.9% (85/152)
+双方案usage齐全的配对请求 159/160：A=0.156565元 B=0.102283元，变化=-34.67%
+此费用比较排除了usage不全的配对请求，不代表全部请求的总账单。
+
+== 3. 业务切片 ==
+单意图: A=100.0% (130/130) B=100.0% (130/130)
+多意图: A=100.0% (30/30) B=100.0% (30/30)
+有历史: A=100.0% (32/32) B=100.0% (32/32)
+无历史: A=100.0% (128/128) B=100.0% (128/128)
+out_of_domain: A=100.0% (16/16) B=100.0% (16/16)
+boundary: A=100.0% (20/20) B=100.0% (20/20)
+negation: A=   - B=   -
+context_dependent: A=100.0% (32/32) B=100.0% (32/32)
+
+== 4. 每轮与错例 ==
+第1轮 A=100.0% (80/80) B=100.0% (80/80)
+第2轮 A=100.0% (80/80) B=100.0% (80/80)
+费用按传入单价估算，未计缓存折扣/免费额度；超时缺usage不按零费用计算。
+各方案独立请求，分类差异可能包含服务抖动；仅测试意图识别，不评估业务Agent及改写质量。

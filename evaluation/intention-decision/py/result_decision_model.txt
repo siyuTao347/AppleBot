@@ -1,0 +1,91 @@
+== 1. 总览：L1→L2→DECISION→L3（离线回放） ==
+样本 183  严格准确率  98.9% (181/183)  宽松准确率  99.5% (182/183)
+无路由兜底率   0.5% (1/183)
+
+== 2. 逐意图 P / R / F1（多标签，严格口径） ==
+TRAVEL_APPLY       P=1.000 R=1.000 F1=1.000 support=43
+ITINERARY_PLAN     P=0.969 R=1.000 F1=0.984 support=31
+BOOKING            P=1.000 R=1.000 F1=1.000 support=51
+GENERAL_CHAT       P=1.000 R=0.971 F1=0.986 support=35
+POLICY_CONSULT     P=1.000 R=0.974 F1=0.987 support=38
+micro-F1=0.992 macro-F1=0.991
+
+== 3. 分层承接 ==
+L1         承接   6.6% (12/183)  层内严格准确率 100.0% (12/12)
+L2         承接   3.8% (7/183)  层内严格准确率 100.0% (7/7)
+DECISION   承接   0.5% (1/183)  层内严格准确率 100.0% (1/1)
+L3         承接  88.5% (162/183)  层内严格准确率  99.4% (161/162)
+NONE       承接   0.5% (1/183)  层内严格准确率   0.0% (0/1)
+路由对照：保留原数据集 target_layer（未添加 DECISION 标注，不将路由变化判为标签错误）
+原 target         L1        L2  DECISION        L3      NONE
+L1                12         0         0         7         0
+L2                 0         7         0        82         0
+L3                 0         0         1        73         1
+
+== 4. 各层状态与决策层增量收益 ==
+l2: 状态={'below': 138, 'hit': 7, 'context_bypass': 8, 'bypass': 30} 命中精确率=100.0% (7/7)
+decision: 状态={'needs_l3': 173, 'context_bypass': 8, 'uncertain': 1, 'hit': 1} 命中精确率=100.0% (1/1)
+l3: 状态={'hit': 182, 'timeout': 1} 命中精确率= 99.5% (181/182)
+决策层在 L2 剩余请求中的承接率   0.6% (1/156)，命中精确率 100.0% (1/1)
+相对旧级联，模拟少调用 L3：  0.6% (1/164)（分母为旧链路需进入 L3 的请求）
+新增错误 0 []；纠正错误 0 []
+
+== 5. 多意图、否定及上下文 ==
+多意图 EM 100.0% (15/15)；部分命中 100.0% (15/15)
+多意图欠拆分（只给一个）   0.0% (0/15)
+多意图漏标签   0.0% (0/15)
+单意图过拆分   0.0% (0/168)
+否定样本多报标签   0.0% (0/7)
+有历史样本 EM  97.4% (38/39)；上下文短回复 EM 100.0% (8/8)
+
+== 6. 切片准确率 ==
+difficulty=easy                     100.0% (33/33)
+difficulty=hard                      96.7% (58/60)
+difficulty=medium                   100.0% (90/90)
+tag=(none)                   100.0% (29/29)
+tag=ambiguous                 87.5% (7/8)
+tag=asr_noise                100.0% (3/3)
+tag=boundary                  93.8% (15/16)
+tag=chitchat                 100.0% (25/25)
+tag=colloquial               100.0% (36/36)
+tag=context_dependent         97.4% (37/38)
+tag=coref                    100.0% (9/9)
+tag=ellipsis                 100.0% (10/10)
+tag=emoji                    100.0% (3/3)
+tag=injection                100.0% (3/3)
+tag=l1_trap                  100.0% (10/10)
+tag=l1_variant               100.0% (7/7)
+tag=l2_bypass_keyword         94.4% (17/18)
+tag=l2_trap                  100.0% (17/17)
+tag=long_text                100.0% (2/2)
+tag=low_signal               100.0% (13/13)
+tag=mixed_lang               100.0% (5/5)
+tag=multi_intent             100.0% (15/15)
+tag=multi_object             100.0% (2/2)
+tag=negation                 100.0% (7/7)
+tag=out_of_domain             87.5% (7/8)
+tag=slot_filling             100.0% (4/4)
+tag=topic_switch             100.0% (6/6)
+tag=typo                     100.0% (3/3)
+
+== 7. 单意图混淆矩阵（行=gold，列=pred） ==
+                    TRAVEL_  ITINERA  BOOKING  GENERAL  POLICY_    MULTI     NONE
+TRAVEL_APPLY             32        0        0        0        0        0        0
+ITINERARY_PLAN            0       25        0        0        0        0        0
+BOOKING                   0        0       43        0        0        0        0
+GENERAL_CHAT              0        1        0       34        0        0        0
+POLICY_CONSULT            0        0        0        0       32        0        1
+
+== 8. 方案对照：同次结果回放（非线上压测） ==
+仅 L3                     EM= 98.9% (181/183)  p50/p95=3821.2/6983.5 ms
+L1→L2→L3                 EM= 98.9% (181/183)  p50/p95=4659.5/8985.1 ms
+L1→L2→DECISION→L3        EM= 98.9% (181/183)  p50/p95=5296.2/9956.4 ms
+l2         实际评测请求 145  p50/p95=1182.3/3747.1 ms
+decision   实际评测请求 175  p50/p95=517.5/1726.2 ms
+l3         实际评测请求 183  p50/p95=3821.2/6983.5 ms
+评测为获取对照结果会调用所有可用层；上述模拟节省量不代表本次实际调用量。
+
+== 9. 严格错例（2 条；acceptable 另行标记） ==
+IR-112 [L3] GENERAL_CHAT → ITINERARY_PLAN acceptable=True | 周末想带家人去三亚玩，帮我规划下
+IR-175 [NONE] POLICY_CONSULT → NONE acceptable=False | 这个价格超标吗
+yu@yudeMacBook-Air AppleBot %

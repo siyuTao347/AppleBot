@@ -1,0 +1,75 @@
+{
+  "started_at": "2026-12-01T10:36:50.051081+00:00",
+  "dataset": "/Users/yu/IdeaProjects/AppleBot/evaluation/intention-three/dataset/intent_eval.jsonl",
+  "dataset_sha256": "2094a9bc0e8a29065200ff5798ab4a3624c2bcfcd61e8efdc673363bdd6c0a08",
+  "samples_per_round": 183,
+  "repeats": 2,
+  "workers": 4,
+  "l2_enabled": true,
+  "vector_counts_before": {
+    "BOOKING": 7,
+    "ITINERARY_PLAN": 7,
+    "POLICY_CONSULT": 7,
+    "TRAVEL_APPLY": 8
+  },
+  "l2_threshold": 0.8,
+  "embed_model": "text-embedding-v4",
+  "embed_dim": 1536,
+  "decision_enabled": true,
+  "decision_model": "decision-model",
+  "decision_threshold": 0.9,
+  "fallback_intents": [
+    "BOOKING"
+  ],
+  "decision_timeout": 5.0,
+  "l3_model": "qwen3.8-flash",
+  "l3_timeout": 15.0,
+  "history_policy": "L2未命中且有历史时直接L3改写",
+  "temperature": 0,
+  "thinking": "沿用服务端默认",
+  "max_retries": 0,
+  "prices_cny_per_million": {
+    "embedding_input_price": 0.5,
+    "qwen_input_price": 0.8,
+    "qwen_output_price": 2.7,
+    "decision_input_price": 0.3
+  },
+  "source_sha256": {
+    "java_prompts": "7485f822cc9c6976eca17314de8f1c2d97f5ec0c3d8a3150b557893e2197bac9",
+    "middleware": "9faeba3d4767a5aff0c21af26fc2c6f41847d0dfcafab5eccfcd009c32188818",
+    "decision": "21fe30787dacb47b68bfa9a2f73a85cf973e62495729d13d2cab921e3f25f9b7",
+    "properties": "846a4a3e16e798e50c802815584146ed03c2dda3cad79de29600c417c8f2aeb4",
+    "enum": "27bf8ea72da74ed81c5a78b62f49401699126044f0ccea4ed5be57f3b1fab800",
+    "vector": "c276aa2e959046e11c7fea13cfc675a86dfd846a8b4f6e01f97b402903d959ba",
+    "rule": "b7dae47713fbd0419284508aa665c44a1cac7f838c40b7da3d4076769cdf8ca1",
+    "evaluator": "d6fe7fd1a38250c59e87085fa28e93c93e6348a32d052fe7be02059f9bf28a6f",
+    "decision_evaluator": "36fd3a7df2fc65717913069404d1cfab9905b3206233b00278307796a4e2b62b",
+    "base_evaluator": "1194da9ec09cdb32a9d4a5a8ed4ef3d3b30d4a7be367bd79d3eade22cfa0d119"
+  },
+  "phases": [
+    {
+      "round": 1,
+      "scheme": "A",
+      "seconds": 219.066049042,
+      "requests": 183
+    },
+    {
+      "round": 1,
+      "scheme": "B",
+      "seconds": 152.512209459,
+      "requests": 183
+    },
+    {
+      "round": 2,
+      "scheme": "B",
+      "seconds": 147.96991516600002,
+      "requests": 183
+    },
+    {
+      "round": 2,
+      "scheme": "A",
+      "seconds": 219.52883154200003,
+      "requests": 183
+    }
+  ]
+}
