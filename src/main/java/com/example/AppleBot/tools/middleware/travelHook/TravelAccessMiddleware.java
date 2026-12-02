@@ -11,10 +11,10 @@ import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.middleware.AgentInput;
 import io.agentscope.core.middleware.MiddlewareBase;
 import lombok.RequiredArgsConstructor;
-import org.reactivestreams.Publisher;
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.function.Function;
 
@@ -36,9 +36,10 @@ public class TravelAccessMiddleware implements MiddlewareBase {
         String userId = ctx == null ? null : ctx.getUserId();
         return Mono.fromCallable(
                 ()->travelAccessService.findAccessDeniedReason(userId))
-                .flatMapMany(resaon -> {
-                    if(resaon.isPresent()){
-                        return replyAccessDenied(agent,ctx,resaon.get());
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(reason -> {
+                    if(reason.isPresent()){
+                        return replyAccessDenied(agent,ctx,reason.get());
                     }
                     return next.apply(input);
                 });

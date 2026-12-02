@@ -97,6 +97,9 @@ class IntentRoutingMiddleWareTest {
 
         Optional<IntentRouteResult> result2 = middleWare.parseL3Output("不是一个合法JSON", "测试");
         assertTrue(result2.isEmpty());
+
+        Optional<IntentRouteResult> result3 = middleWare.parseL3Output("{\"intents\":[]}", "测试");
+        assertTrue(result3.isEmpty());
     }
 
     @Test

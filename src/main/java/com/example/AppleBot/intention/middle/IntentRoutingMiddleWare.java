@@ -186,7 +186,7 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
                 }
             }
             if (intents.isEmpty()) {
-                intents.add(TravelIntentEnum.GENERAL_CHAT);
+                return Optional.empty();
             }
             String rewrittenQuery = root.has("rewrittenQuery") && StringUtils.hasText(root.get("rewrittenQuery").asText())
                     ? root.get("rewrittenQuery").asText().trim()

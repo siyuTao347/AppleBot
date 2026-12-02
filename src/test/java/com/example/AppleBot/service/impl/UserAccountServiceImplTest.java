@@ -69,7 +69,7 @@ class UserAccountServiceImplTest {
     @BeforeEach
     void setUp() {
         userAccountService = new UserAccountServiceImpl();
-        ReflectionTestUtils.setField(userAccountService, "userAccountMapper", userAccountMapper);
+        ReflectionTestUtils.setField(userAccountService, "baseMapper", userAccountMapper);
         ReflectionTestUtils.setField(userAccountService, "entityClass", UserAccount.class);
         ReflectionTestUtils.setField(userAccountService, "mapperClass", UserAccountMapper.class);
         ReflectionTestUtils.setField(userAccountService, "redissonClient", redissonClient);
