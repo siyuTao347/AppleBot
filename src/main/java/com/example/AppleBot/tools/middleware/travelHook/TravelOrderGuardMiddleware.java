@@ -4,7 +4,9 @@ import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.service.UserAccountService;
 import com.example.AppleBot.tools.ItineraryPlanTools;
+import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelOrderTools;
+import com.example.AppleBot.tools.TravelPolicyTools;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
@@ -40,7 +42,9 @@ public class TravelOrderGuardMiddleware implements MiddlewareBase {
     private UserAccountService userAccountService;
     private static final List<Class<?>> GUARDED_TOOL_CLASSES = List.of(
             TravelOrderTools.class,
-            ItineraryPlanTools.class);
+            ItineraryPlanTools.class,
+            TravelBookingTools.class,
+            TravelPolicyTools.class);
     private static final Map<String, List<ToolParam>> REQUIRED_PARAMETERS =
             loadRequiredParameters();
     private static final String MISSING_PARAMETERS_MESSAGE = """ 

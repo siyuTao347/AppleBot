@@ -13,7 +13,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T14-26-47_991-jvmRun1 surefire-20261203142648024_1tmp surefire_0-20261203142648024_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203150201735_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T15-02-01_707-jvmRun1 surefire-20261203150201735_1tmp surefire_0-20261203150201735_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="!GetOfferSspApplicationTests"/>
@@ -31,7 +31,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203150201735_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -62,5 +62,5 @@
     <property name="socksNonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="bindsNacosStylePropertiesAndKeepsDefaultsForOptionalSettings" classname="com.example.AppleBot.config.AppleDecisionPropertiesTest" time="0.004"/>
+  <testcase name="bindsNacosStylePropertiesAndKeepsDefaultsForOptionalSettings" classname="com.example.AppleBot.config.AppleDecisionPropertiesTest" time="0.003"/>
 </testsuite>

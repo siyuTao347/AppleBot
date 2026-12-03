@@ -38,9 +38,20 @@ public class ItineraryPlanTools {
 
     private static final Duration REVIEW_TIMEOUT = Duration.ofSeconds(15);
     private static final String ASSESSOR_SYSTEM_PROMPT = """
-            你是差旅行程主观质量评估助手。请从换乘效率、作息合理性、性价比与出行体验四个维度评估给定方案。
-            第一行必须严格输出「结论：推荐」或「结论：建议修改」，第二行起给出 2～3 句简明评估意见，不要调用任何工具。
-            """;
+            # 角色
+            你是企业差旅行程主观质量评估专家，负责在客观硬规则之外评估差旅方案的实际可行性与出行体验。
+
+            # 评估维度
+            请结合差旅起止城市、出差天数、事由与方案详情，重点评估以下四个维度：
+            1. 换乘效率：出发/返程时间衔接是否紧凑，是否明显绕路或耗费无效中转时间。
+            2. 作息合理性：是否包含不合理的红眼航班、深夜抵达或严重影响次日公务精力的安排。
+            3. 性价比：在预算范围内交通与住宿档次配置是否均衡合理。
+            4. 出行体验：住宿区位与交通枢纽/市区便利性是否匹配商务出行需求。
+
+            # 严格输出格式
+            - 第一行必须且只能严格输出「结论：推荐」或「结论：建议修改」（不要加序号、Markdown 标点或额外前缀）。
+            - 第二行起用 2～3 句简明说明核心依据与改进点（若建议修改，须指出具体问题）。
+            - 禁止调用任何工具，禁止输出思考过程。""";
 
     private final TravelItineraryPlanService travelItineraryPlanService;
     private final TravelOrderService travelOrderService;
@@ -58,12 +69,12 @@ public class ItineraryPlanTools {
         this.model = model;
     }
 
-    @Tool(name = SAVE_ITINERARY_PLAN, description = "保存候选差旅行程规划方案到数据库并返回方案编号，创建后需调用 review_itinerary_tool 完成审核")
+    @Tool(name = SAVE_ITINERARY_PLAN, description = "保存一套候选差旅行程规划方案到数据库并返回方案编号（plan_no，初始审核状态为 PENDING）。要求关联的差旅单存在且未取消；保存后须立即调用 review_itinerary_tool 完成审核，未审核方案不可选定。")
     public String saveItineraryPlanTool(
             RuntimeContext ctx,
             @ToolParam(name = "order_no", description = "关联差旅单号，如：TRV-20261128-0001") String orderNo,
-            @ToolParam(name = "plan_summary", description = "方案详情，需包含往返交通班次、住宿酒店及时间安排") String planSummary,
-            @ToolParam(name = "estimated_amount", description = "预估总费用（元），如：2180.00") String estimatedAmount) {
+            @ToolParam(name = "plan_summary", description = "完整行程方案摘要，须包含目的城市名称、明确往返交通班次（或交通方式），多日出差须包含住宿酒店及时间安排") String planSummary,
+            @ToolParam(name = "estimated_amount", description = "预估总费用（单位：元，须为大于 0 的纯数字字符串，如：2180.00；不含货币符号，需控制在 1200 元/天预算上限内）") String estimatedAmount) {
         if (hasNoUserIdentity(ctx)) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -90,10 +101,10 @@ public class ItineraryPlanTools {
         }
     }
 
-    @Tool(name = REVIEW_ITINERARY, description = "对指定行程方案并行执行客观硬规则校验与主观体验评估，并把审核结果写回数据库")
+    @Tool(name = REVIEW_ITINERARY, description = "对已保存的行程方案并行执行客观硬规则校验（预算上限、交通/住宿要素、目的城市核验）与主观体验评估，并将最终结果（PASSED 或 REJECTED）及审核意见写回数据库。")
     public Mono<String> reviewItineraryTool(
             RuntimeContext ctx,
-            @ToolParam(name = "plan_no", description = "待审核的方案编号，如：PLN-20261203-XXXXXXXX") String planNo) {
+            @ToolParam(name = "plan_no", description = "待审核的行程方案编号，如：PLN-20261203-XXXXXXXX") String planNo) {
         if (hasNoUserIdentity(ctx)) {
             return Mono.just("无法识别当前用户身份，请重新发起会话后再试");
         }
@@ -119,10 +130,10 @@ public class ItineraryPlanTools {
                         e -> Mono.just("审核行程方案失败：" + e.getMessage()));
     }
 
-    @Tool(name = SELECT_ITINERARY_PLAN, description = "确认并选定已审核通过的行程规划方案，供后续预订使用")
+    @Tool(name = SELECT_ITINERARY_PLAN, description = "确认并锁定用户最终选定的行程规划方案（同一差旅单仅保留一个选定方案），供后续机酒预订参考。前置条件：该方案审核状态必须为 PASSED 且已获用户确认。")
     public String selectItineraryPlanTool(
             RuntimeContext ctx,
-            @ToolParam(name = "plan_no", description = "用户确认选定的方案编号，如：PLN-20261203-XXXXXXXX") String planNo) {
+            @ToolParam(name = "plan_no", description = "用户确认选定的已审核通过方案编号，如：PLN-20261203-XXXXXXXX") String planNo) {
         if (hasNoUserIdentity(ctx)) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -137,10 +148,10 @@ public class ItineraryPlanTools {
         }
     }
 
-    @Tool(name = QUERY_ITINERARY_PLANS, description = "查询指定差旅单下已保存的行程规划方案及审核状态")
+    @Tool(name = QUERY_ITINERARY_PLANS, description = "查询指定差旅单下本人已保存的全部候选行程方案，返回方案编号、审核状态（PENDING/PASSED/REJECTED）、是否已选定、预估费用及审核意见。")
     public String queryItineraryPlansTool(
             RuntimeContext ctx,
-            @ToolParam(name = "order_no", description = "差旅单号，如：TRV-20261128-0001") String orderNo) {
+            @ToolParam(name = "order_no", description = "待查询的关联差旅单号，如：TRV-20261128-0001") String orderNo) {
         if (hasNoUserIdentity(ctx)) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }

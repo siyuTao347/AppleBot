@@ -1,5 +1,6 @@
 com/example/AppleBot/poc/Phase1PocTest$2.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$4.class
+com/example/AppleBot/config/SubAgentConfigTest$2.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImplTest.class
 com/example/AppleBot/poc/Phase1PocTest.class
@@ -7,6 +8,7 @@ com/example/AppleBot/intention/component/IntentVectorMatcherTest$2.class
 com/example/AppleBot/poc/Phase1PocTest$SuspendTools.class
 com/example/AppleBot/poc/Phase1PocTest$3.class
 com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.class
+com/example/AppleBot/config/SubAgentConfigTest$CustomWeatherMcpTool.class
 com/example/AppleBot/channels/FeishuConversationTest.class
 com/example/AppleBot/tools/ItineraryPlanToolsTest.class
 com/example/AppleBot/poc/Phase1PocTest$1.class
@@ -15,12 +17,17 @@ com/example/AppleBot/intention/component/MultiIntentPlanFactoryTest.class
 com/example/AppleBot/config/AppleDecisionPropertiesTest.class
 com/example/AppleBot/tools/TravelOrderToolsTest.class
 com/example/AppleBot/service/impl/UserAccountServiceImplTest.class
+com/example/AppleBot/config/SubAgentConfigTest$1.class
 com/example/AppleBot/intention/component/IntentDecisionMatcherTest$1.class
 com/example/AppleBot/channels/FeishuCardRendererTest.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$3.class
+com/example/AppleBot/tools/TravelBookingAndPolicyToolsTest.class
 com/example/AppleBot/tools/review/ObjectiveReviewEngineTest.class
+com/example/AppleBot/service/impl/TravelBookingOrderServiceImplTest.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$1.class
 com/example/AppleBot/service/impl/ConversationServiceImplTest.class
 com/example/AppleBot/channels/TravelOrderCardFlowTest.class
 com/example/AppleBot/intention/component/IntentDecisionMatcherTest.class
 com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class
+com/example/AppleBot/config/SubAgentConfigTest$CustomBookingPluginTool.class
+com/example/AppleBot/config/SubAgentConfigTest.class

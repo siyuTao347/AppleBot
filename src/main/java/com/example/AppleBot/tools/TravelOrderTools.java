@@ -28,14 +28,14 @@ public class TravelOrderTools {
         return APPLY_TRIP.equals(toolName) || UPDATE_TRIP.equals(toolName);
     }
 
-    @Tool(name = APPLY_TRIP, description = "创建差旅申请单草稿（创建后系统会自动发送确认卡片给用户核对并提交审批）")
+    @Tool(name = APPLY_TRIP, description = "创建一条新的个人差旅申请单草稿（状态为 DRAFT）并返回单号。创建后系统会自动向用户发送确认卡片用于核对与提交审批。仅用于新建申请；若需修改已有草稿请改用 update_trip_tool。")
     public String applyTripTool(
             RuntimeContext ctx,
-            @ToolParam(name = "start_city", description = "出发城市，如：北京") String startCity,
-            @ToolParam(name = "end_city", description = "到达城市，如：上海") String endCity,
-            @ToolParam(name = "start_date", description = "出发日期，格式 yyyy-MM-dd") String startDate,
-            @ToolParam(name = "end_date", required = false, description = "返程日期，格式 yyyy-MM-dd，可选") String endDate,
-            @ToolParam(name = "reason", required = false, description = "出差事由，可选") String reason) {
+            @ToolParam(name = "start_city", description = "出发城市名称（中文标准城市名，如：北京）") String startCity,
+            @ToolParam(name = "end_city", description = "到达城市名称（中文标准城市名，如：上海）") String endCity,
+            @ToolParam(name = "start_date", description = "出发日期，必须为 yyyy-MM-dd 格式，如：2026-12-05") String startDate,
+            @ToolParam(name = "end_date", required = false, description = "返程日期，可选；若填写须为 yyyy-MM-dd 格式且不早于出发日期，如：2026-12-07") String endDate,
+            @ToolParam(name = "reason", required = false, description = "出差事由，可选；简明描述公务目的，不超过 255 个字符") String reason) {
         if (ctx == null || !StringUtils.hasText(ctx.getUserId())) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -61,15 +61,15 @@ public class TravelOrderTools {
         }
     }
 
-    @Tool(name = UPDATE_TRIP, description = "修改处于草稿(DRAFT)状态的差旅申请单信息，仅传入需要修改的字段即可")
+    @Tool(name = UPDATE_TRIP, description = "原地修改本人名下处于草稿（DRAFT）状态的差旅申请单。仅传入需要变更的字段，未传入字段保持不变；更新后系统会重新发送确认卡片。非草稿状态（如审批中/已审批/已取消）的单据不可修改。")
     public String updateTripTool(
             RuntimeContext ctx,
-            @ToolParam(name = "order_no", description = "待修改的差旅单号，如：TRV-20261128-XXXXXXXX") String orderNo,
-            @ToolParam(name = "start_city", required = false, description = "新的出发城市，可选") String startCity,
-            @ToolParam(name = "end_city", required = false, description = "新的到达城市，可选") String endCity,
-            @ToolParam(name = "start_date", required = false, description = "新的出发日期，格式 yyyy-MM-dd，可选") String startDate,
-            @ToolParam(name = "end_date", required = false, description = "新的返程日期，格式 yyyy-MM-dd，可选") String endDate,
-            @ToolParam(name = "reason", required = false, description = "新的出差事由，可选") String reason) {
+            @ToolParam(name = "order_no", description = "待修改的差旅单号，格式如：TRV-20261128-XXXXXXXX") String orderNo,
+            @ToolParam(name = "start_city", required = false, description = "新的出发城市名称，可选；不修改请勿传") String startCity,
+            @ToolParam(name = "end_city", required = false, description = "新的到达城市名称，可选；不修改请勿传") String endCity,
+            @ToolParam(name = "start_date", required = false, description = "新的出发日期，可选；格式须为 yyyy-MM-dd") String startDate,
+            @ToolParam(name = "end_date", required = false, description = "新的返程日期，可选；格式须为 yyyy-MM-dd 且不得早于出发日期") String endDate,
+            @ToolParam(name = "reason", required = false, description = "新的出差事由，可选；不超过 255 个字符") String reason) {
         if (ctx == null || !StringUtils.hasText(ctx.getUserId())) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -95,7 +95,7 @@ public class TravelOrderTools {
         }
     }
 
-    @Tool(name = QUERY_MY_TRIP, description = "查询我的差旅单")
+    @Tool(name = QUERY_MY_TRIP, description = "查询当前用户本人名下的差旅申请单列表（按创建时间倒序，最多返回 50 条），返回单号（order_no）、起止城市、日期、事由与单据状态（如 DRAFT/PENDING_APPROVAL/APPROVED/CANCELLED）。用于确认已有单号或核查审批进度。")
     public List<TravelOrderRespVO> queryMyTripTool(RuntimeContext cxt) {
         if (cxt == null || !StringUtils.hasText(cxt.getUserId())) {
             return new ArrayList<>();

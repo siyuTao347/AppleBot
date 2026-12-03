@@ -4,7 +4,9 @@ import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.service.UserAccountService;
 import com.example.AppleBot.tools.ItineraryPlanTools;
+import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelOrderTools;
+import com.example.AppleBot.tools.TravelPolicyTools;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
@@ -227,6 +229,45 @@ class TravelOrderGuardMiddlewareTest {
         assertDenied(toolCall("disabled-plan-account", toolName, Map.of()), "账号已停用");
 
         verifyNoInteractions(next);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            TravelBookingTools.BOOK_TRAVEL,
+            TravelBookingTools.CANCEL_BOOKING,
+            TravelBookingTools.QUERY_MY_BOOKINGS,
+            TravelPolicyTools.QUERY_TRAVEL_POLICY
+    })
+    @DisplayName("账号停用时预订与政策工具均拒绝执行")
+    void disabledAccount_isDeniedForBookingAndPolicyTools(String toolName) {
+        stubAccount(UserAgentStatus.STATUS_DISABLED);
+
+        assertDenied(toolCall("disabled-ext-account", toolName, Map.of()), "账号已停用");
+
+        verifyNoInteractions(next);
+    }
+
+    @Test
+    @DisplayName("预订下单缺少金额或政策查询缺少主题时在 onActing 拦截，可选项缺省放行")
+    void bookingAndPolicyTools_requiredParamsCheckedAndOptionalAllowed() {
+        stubAccount(UserAgentStatus.STATUS_ENABLED);
+        ToolUseBlock incompleteBook = toolCall("book-missing-amount", TravelBookingTools.BOOK_TRAVEL,
+                Map.of("order_no", "TRV-1", "booking_type", "FLIGHT", "item_title", "MU5101"));
+        assertDenied(incompleteBook, "订单金额");
+        state.contextMutable().clear();
+
+        ToolUseBlock incompletePolicy = toolCall("policy-missing-topic", TravelPolicyTools.QUERY_TRAVEL_POLICY,
+                Map.of("city", "北京"));
+        assertDenied(incompletePolicy, "咨询主题");
+        verifyNoInteractions(next);
+
+        ToolUseBlock queryBookingsWithoutOrder = toolCall("query-all-bookings", TravelBookingTools.QUERY_MY_BOOKINGS,
+                Map.of());
+        ActingInput input = new ActingInput(List.of(queryBookingsWithoutOrder));
+        when(next.apply(input)).thenReturn(Flux.empty());
+
+        assertTrue(run(input).isEmpty());
+        verify(next).apply(input);
     }
 
     @Test

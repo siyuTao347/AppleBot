@@ -36,6 +36,8 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/FeishuToastType.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/ItineraryPlanReviewStatus.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelBookingStatus.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelBookingType.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelOrderStatus.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/agentEnums/BotAgentEnum.java
@@ -64,8 +66,13 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/TravelOrderServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/UserAccountServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/ItineraryPlanTools.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelBookingTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelOrderTools.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelPolicyTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/review/ObjectiveReviewEngine.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/spi/BookingProviderGateway.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/spi/SubagentToolkitPlugin.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/spi/TravelPolicyProvider.java

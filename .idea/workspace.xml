@@ -5,92 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b0288a98-ed27-4a66-88df-07a29d419df4" name="Changes" comment="getOfferSSP--init1">
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/agentEnums/ItineraryPlanReviewStatus.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/component/MultiIntentPlanFactory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/gw-2a1bb892768b.log.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/booking/sessions/sessions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-44fed8c5b892.log.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.log.jsonl" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/gw-7e24ba89a749.log.jsonl" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/sessions.json" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/agents/masterAgent/sessions/sessions.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/.consolidation_state" beforeDir="false" afterPath="$PROJECT_DIR$/.agentscope/workspace/1001/memory/.consolidation_state" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeiShuChannel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/channels/FeishuCardRenderer.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/SubAgentConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/config/SubAgentConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/SubagentSpec.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/entity/record/SubagentSpec.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/BotAgentEnum.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/agentEnums/BotAgentEnum.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardElement.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardElement.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/FeishuCardStatus.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/UserAgentStatus.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/enums/agentEnums/UserAgentStatus.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/TravelItineraryPlanService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/TravelItineraryPlanService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/TravelOrderServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/TravelOrderServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/UserAccountServiceImpl.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/service/impl/UserAccountServiceImpl.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/service/impl/UserAccountServiceImplTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/service/impl/UserAccountServiceImplTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/tools/TravelOrderToolsTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/tools/TravelOrderToolsTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeiShuChannel.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeishuCardRenderer.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/channels/FeishuCardRenderer.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/AgentGatewayConfig.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/SubAgentConfig.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/config/SubAgentConfig.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/entity/record/SubagentSpec.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/entity/record/SubagentSpec.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/BotAgentEnum.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardElement.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardElement.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardStatus.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/FeishuCardStatus.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/TravelIntentEnum.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/TravelIntentEnum.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/enums/UserAgentStatus.class" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/TravelItineraryPlanService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/TravelItineraryPlanService.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/TravelOrderServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/TravelOrderServiceImpl.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/UserAccountServiceImpl.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/service/impl/UserAccountServiceImpl.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/classes/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/classes/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/intent-eval-contract.json" beforeDir="false" afterPath="$PROJECT_DIR$/target/intent-eval-contract.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/createdFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" beforeDir="false" afterPath="$PROJECT_DIR$/target/maven-status/maven-compiler-plugin/testCompile/default-testCompile/inputFiles.lst" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuCardRendererTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuConversationTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.FeishuConversationTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.TravelOrderCardFlowTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.channels.TravelOrderCardFlowTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.config.AppleDecisionPropertiesTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.config.AppleDecisionPropertiesTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.conversation.ConversationHistoryMiddlewareTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.conversation.ConversationHistoryMiddlewareTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.intention.component.IntentDecisionMatcherTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.intention.component.IntentDecisionMatcherTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.intention.component.IntentVectorMatcherTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.intention.component.IntentVectorMatcherTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.poc.Phase1PocTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.poc.Phase1PocTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.service.impl.ConversationServiceImplTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.service.impl.ConversationServiceImplTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.service.impl.UserAccountServiceImplTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.service.impl.UserAccountServiceImplTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.tools.TravelOrderToolsTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.tools.TravelOrderToolsTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddlewareTest.xml" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/TEST-com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddlewareTest.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuCardRendererTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuCardRendererTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuConversationTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.FeishuConversationTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.TravelOrderCardFlowTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.channels.TravelOrderCardFlowTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.config.AppleDecisionPropertiesTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.config.AppleDecisionPropertiesTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.intention.component.IntentDecisionMatcherTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.intention.component.IntentDecisionMatcherTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.intention.component.IntentVectorMatcherTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.intention.component.IntentVectorMatcherTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.poc.Phase1PocTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.poc.Phase1PocTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.service.impl.ConversationServiceImplTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.service.impl.ConversationServiceImplTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.service.impl.UserAccountServiceImplTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.service.impl.UserAccountServiceImplTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.tools.TravelOrderToolsTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.tools.TravelOrderToolsTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddlewareTest.txt" beforeDir="false" afterPath="$PROJECT_DIR$/target/surefire-reports/com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddlewareTest.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/channels/FeishuCardRendererTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/channels/FeishuCardRendererTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/service/impl/UserAccountServiceImplTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/service/impl/UserAccountServiceImplTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/tools/TravelOrderToolsTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/tools/TravelOrderToolsTest.class" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class" beforeDir="false" afterPath="$PROJECT_DIR$/target/test-classes/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -135,61 +50,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.000000000002763" />
-      <entry key="S5" value="1.0000237980023239" />
-      <entry key="S10" value="1.004878319683139" />
-      <entry key="S30" value="1.1702793191271912" />
-      <entry key="S60" value="1.4809641386717596" />
-      <entry key="M2" value="2.557505690028151" />
-      <entry key="M5" value="6.710426096459661" />
-      <entry key="M10" value="10.779826275733734" />
-      <entry key="M15" value="12.895263593457372" />
-      <entry key="M30" value="16.554433803209424" />
-      <entry key="H1" value="23.658112851160855" />
-      <entry key="H2" value="35.301826804542095" />
-      <entry key="H4" value="57.72359792026356" />
-      <entry key="D1" value="438.28528578138946" />
-      <entry key="W1" value="1581.4819822076129" />
+      <entry key="MS100" value="1.0000000123589903" />
+      <entry key="MS500" value="1.083517738206053" />
+      <entry key="S2" value="3.37701966121709" />
+      <entry key="S5" value="7.569251868304822" />
+      <entry key="S10" value="13.643806066539984" />
+      <entry key="S30" value="27.73692183549936" />
+      <entry key="S60" value="36.2180439234893" />
+      <entry key="M2" value="42.39224667107043" />
+      <entry key="M5" value="49.5974111763376" />
+      <entry key="M10" value="57.277981237489556" />
+      <entry key="M15" value="62.673182592697295" />
+      <entry key="M30" value="72.22687109343323" />
+      <entry key="H1" value="83.36374420327763" />
+      <entry key="H2" value="97.72959984478923" />
+      <entry key="H4" value="121.69561143227551" />
+      <entry key="D1" value="501.65581793589297" />
+      <entry key="W1" value="1647.6166701213008" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.6001446991550227E-25" />
-      <entry key="MS500" value="1.0985804126851547E-5" />
-      <entry key="S2" value="0.05757155539881355" />
-      <entry key="S5" value="0.3192149223589215" />
-      <entry key="S10" value="0.5649910816638088" />
-      <entry key="S30" value="0.8268395215992311" />
-      <entry key="S60" value="0.9286577229082742" />
-      <entry key="M2" value="1.2108887748076964" />
-      <entry key="M5" value="2.3082882941883103" />
-      <entry key="M10" value="3.4174048160796344" />
-      <entry key="M15" value="4.052903411069259" />
-      <entry key="M30" value="6.217232721725396" />
-      <entry key="H1" value="14.43714804694524" />
-      <entry key="H2" value="29.0207330522991" />
-      <entry key="H4" value="45.00424372403941" />
-      <entry key="D1" value="260.5944163192888" />
-      <entry key="W1" value="993.6849881405851" />
+      <entry key="MS100" value="2.341953416321445E-4" />
+      <entry key="MS500" value="0.18789518475819533" />
+      <entry key="S2" value="0.6583834610296216" />
+      <entry key="S5" value="0.846041302241595" />
+      <entry key="S10" value="0.9198050349077216" />
+      <entry key="S30" value="0.9725202562506421" />
+      <entry key="S60" value="0.986885137246057" />
+      <entry key="M2" value="1.0574373371410655" />
+      <entry key="M5" value="2.104286877882875" />
+      <entry key="M10" value="4.249965867567631" />
+      <entry key="M15" value="5.908801365967367" />
+      <entry key="M30" value="9.482292547234328" />
+      <entry key="H1" value="17.635232168744306" />
+      <entry key="H2" value="32.409484962272224" />
+      <entry key="H4" value="49.45191942803145" />
+      <entry key="D1" value="265.2836571426184" />
+      <entry key="W1" value="999.8905251696559" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.0012022894661571448" />
-      <entry key="MS500" value="0.2606195430056833" />
-      <entry key="S2" value="0.7564670037355488" />
-      <entry key="S5" value="1.1555059482212493" />
-      <entry key="S10" value="1.4702253663165488" />
-      <entry key="S30" value="1.9575799443647284" />
-      <entry key="S60" value="2.3871390512501627" />
-      <entry key="M2" value="3.74862436401365" />
-      <entry key="M5" value="8.997984910042712" />
-      <entry key="M10" value="14.180910801773404" />
-      <entry key="M15" value="16.935160358403603" />
-      <entry key="M30" value="22.76193314154446" />
-      <entry key="H1" value="38.08466633309126" />
-      <entry key="H2" value="64.31228098720227" />
-      <entry key="H4" value="102.72002736596956" />
-      <entry key="D1" value="698.8730240935804" />
-      <entry key="W1" value="2575.16336219909" />
+      <entry key="MS100" value="0.057911951477735375" />
+      <entry key="MS500" value="0.6931916288794933" />
+      <entry key="S2" value="3.6978191186393814" />
+      <entry key="S5" value="8.240414568069866" />
+      <entry key="S10" value="14.466220236424952" />
+      <entry key="S30" value="28.673155560756932" />
+      <entry key="S60" value="37.18584034751481" />
+      <entry key="M2" value="43.43721064773635" />
+      <entry key="M5" value="51.67889587258706" />
+      <entry key="M10" value="61.499404652631775" />
+      <entry key="M15" value="68.55480065679629" />
+      <entry key="M30" value="81.68801320262583" />
+      <entry key="H1" value="100.98189979882783" />
+      <entry key="H2" value="130.1252496876661" />
+      <entry key="H4" value="171.1376864830955" />
+      <entry key="D1" value="766.9324331274" />
+      <entry key="W1" value="2647.5035293322044" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -343,7 +258,7 @@
       <workItem from="1795181135564" duration="16543000" />
       <workItem from="1795348168882" duration="114465000" />
       <workItem from="1796043960945" duration="56713000" />
-      <workItem from="1796223076533" duration="9061000" />
+      <workItem from="1796223076533" duration="11898000" />
     </task>
     <task id="LOCAL-00001" summary="getOfferSSP--init">
       <option name="closed" value="true" />

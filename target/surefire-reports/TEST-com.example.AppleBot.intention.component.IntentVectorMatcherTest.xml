@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="5.418" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="6.656" tests="6" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -13,7 +13,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T14-26-47_991-jvmRun1 surefire-20261203142648024_1tmp surefire_0-20261203142648024_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203150201735_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T15-02-01_707-jvmRun1 surefire-20261203150201735_1tmp surefire_0-20261203150201735_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="!GetOfferSspApplicationTests"/>
@@ -31,7 +31,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203150201735_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -62,36 +62,36 @@
     <property name="socksNonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="test3_match_contextOrMultiIntentKeywords_shouldSkipWithoutDbQuery" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.056"/>
-  <testcase name="test1_match_scoreAboveThreshold_shouldReturnSourceL2" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.053">
-    <system-out><![CDATA[14:26:49.825 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 意图路由命中 L2 向量检索: text=帮我申请下周去北京出差, intent=TRAVEL_APPLY, score=0.85
+  <testcase name="test3_match_contextOrMultiIntentKeywords_shouldSkipWithoutDbQuery" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.057"/>
+  <testcase name="test1_match_scoreAboveThreshold_shouldReturnSourceL2" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.059">
+    <system-out><![CDATA[15:02:03.493 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 意图路由命中 L2 向量检索: text=帮我申请下周去北京出差, intent=TRAVEL_APPLY, score=0.85
 ]]></system-out>
   </testcase>
-  <testcase name="test4_match_queryException_shouldSafelyFallbackToEmpty" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.002">
-    <system-out><![CDATA[14:26:49.827 [main] WARN com.example.AppleBot.intention.component.IntentVectorMatcher -- L2 向量检索异常降级放行: text=帮我预订去上海的机票, error=PostgreSQL 连接断开或超时
+  <testcase name="test4_match_queryException_shouldSafelyFallbackToEmpty" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.001">
+    <system-out><![CDATA[15:02:03.495 [main] WARN com.example.AppleBot.intention.component.IntentVectorMatcher -- L2 向量检索异常降级放行: text=帮我预订去上海的机票, error=PostgreSQL 连接断开或超时
 ]]></system-out>
   </testcase>
-  <testcase name="test2_match_scoreBelowThreshold_shouldReturnEmpty" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.001"/>
-  <testcase name="test_realDatabase_integration" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="5.268">
-    <system-out><![CDATA[14:26:49.832 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
-14:26:51.855 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@3ccfac29
-14:26:51.856 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+  <testcase name="test2_match_scoreBelowThreshold_shouldReturnEmpty" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.0"/>
+  <testcase name="test_realDatabase_integration" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="6.488">
+    <system-out><![CDATA[15:02:03.503 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+15:02:05.494 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@20184ade
+15:02:05.495 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
 >>> [DB INFO] 当前连接数据库: apple_bot, 用户: root, 模式(schema): public
 >>> [DB INFO] apple_bot_intention 表当前真实记录数: 29
 >>> [SAMPLE ROW] id=1, intent=TRAVEL_APPLY, text=帮我提交一个去北京出差的申请, created_at=2026-11-29 00:17:20.939549
 >>> [SAMPLE ROW] id=2, intent=TRAVEL_APPLY, text=我要申请下周去上海拜访客户的差旅单, created_at=2026-11-29 00:17:20.992993
 >>> [SAMPLE ROW] id=3, intent=TRAVEL_APPLY, text=查一下我最近提交的出差申请审批进度, created_at=2026-11-29 00:17:21.025663
-14:26:52.771 [main] WARN com.example.AppleBot.intention.component.IntentVectorMatcher -- 未读取到任何意图种子语料，跳过初始化
-14:26:54.955 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 意图路由命中 L2 向量检索: text=帮我申请下周去北京出差, intent=TRAVEL_APPLY, score=0.8937843175594747
+15:02:06.274 [main] WARN com.example.AppleBot.intention.component.IntentVectorMatcher -- 未读取到任何意图种子语料，跳过初始化
+15:02:09.646 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 意图路由命中 L2 向量检索: text=帮我申请下周去北京出差, intent=TRAVEL_APPLY, score=0.8937843175594747
 >>> 真实库检索结果: Optional[IntentRouteResult[intents=[TRAVEL_APPLY], source=L2, rewrittenQuery=帮我申请下周去北京出差]]
-14:26:54.956 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown initiated...
-14:26:55.095 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown completed.
+15:02:09.647 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown initiated...
+15:02:09.984 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown completed.
 ]]></system-out>
   </testcase>
-  <testcase name="test5_loadSeedsFromEnvironment" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.038">
-    <system-out><![CDATA[14:26:55.133 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 从 Nacos / Spring 配置中成功读取到 1 组意图种子语料
-14:26:55.133 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 发现 2 条新种子语料需向量化写入 pgvector (model=text-embedding-v4)...
-14:26:55.133 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- pgvector 种子语料同步完成，本次新增写入 2 条
+  <testcase name="test5_loadSeedsFromEnvironment" classname="com.example.AppleBot.intention.component.IntentVectorMatcherTest" time="0.046">
+    <system-out><![CDATA[15:02:10.031 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 从 Nacos / Spring 配置中成功读取到 1 组意图种子语料
+15:02:10.031 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- 发现 2 条新种子语料需向量化写入 pgvector (model=text-embedding-v4)...
+15:02:10.032 [main] INFO com.example.AppleBot.intention.component.IntentVectorMatcher -- pgvector 种子语料同步完成，本次新增写入 2 条
 ]]></system-out>
   </testcase>
 </testsuite>

@@ -224,7 +224,7 @@ public class TravelOrderServiceImpl extends ServiceImpl<TravelOrderMapper, Trave
     }
 
     // shortcut: 8 位随机十六进制后缀避免引入发号器，高并发需严格递增序号时改为 Redis/DB 序列
-    static String generateBizNo(String prefix) {
+    public static String generateBizNo(String prefix) {
         String datePart = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
         return prefix + datePart + "-" + suffix;
