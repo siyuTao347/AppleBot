@@ -5,7 +5,7 @@ import com.example.AppleBot.entity.pojo.TravelOrder;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.TravelOrderStatus;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.mapper.TravelOrderMapper;
 import com.example.AppleBot.service.TravelOrderService;
 import com.example.AppleBot.service.UserAccountService;
@@ -186,7 +186,7 @@ public class TravelOrderServiceImpl extends ServiceImpl<TravelOrderMapper, Trave
                 .oneOpt();
     }
 
-    private Long parseUserId(String userId) {
+    static Long parseUserId(String userId) {
         if (!StringUtils.hasText(userId)) {
             throw new IllegalArgumentException("无法识别当前用户身份");
         }
@@ -201,7 +201,7 @@ public class TravelOrderServiceImpl extends ServiceImpl<TravelOrderMapper, Trave
         }
     }
 
-    private String requireText(String value, String fieldName, int maxLen) {
+    static String requireText(String value, String fieldName, int maxLen) {
         if (!StringUtils.hasText(value)) {
             throw new IllegalArgumentException(fieldName + "不能为空");
         }
@@ -224,10 +224,14 @@ public class TravelOrderServiceImpl extends ServiceImpl<TravelOrderMapper, Trave
     }
 
     // shortcut: 8 位随机十六进制后缀避免引入发号器，高并发需严格递增序号时改为 Redis/DB 序列
-    private String generateOrderNo() {
+    static String generateBizNo(String prefix) {
         String datePart = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
-        return ORDER_NO_PREFIX + datePart + "-" + suffix;
+        return prefix + datePart + "-" + suffix;
+    }
+
+    private String generateOrderNo() {
+        return generateBizNo(ORDER_NO_PREFIX);
     }
 
     private TravelOrderRespVO toRespVO(TravelOrder travelOrder) {

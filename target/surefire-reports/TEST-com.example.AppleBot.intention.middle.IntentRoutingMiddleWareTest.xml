@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.547" tests="11" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.588" tests="12" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -13,7 +13,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261202230121655_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-02T23-01-21_625-jvmRun1 surefire-20261202230121655_1tmp surefire_0-20261202230121655_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T14-26-47_991-jvmRun1 surefire-20261203142648024_1tmp surefire_0-20261203142648024_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="!GetOfferSspApplicationTests"/>
@@ -31,7 +31,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261202230121655_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -61,9 +61,19 @@
     <property name="socksNonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="historyBypassesDecisionAndPreservesRewrite" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.507">
-    <system-out><![CDATA[23:01:23.277 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=查询周五去上海的高铁
-23:01:23.277 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L3: text=那就第二个，改到周五吧, intents=[BOOKING]
+  <testcase name="multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.495">
+    <system-out><![CDATA[14:26:49.571 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+14:26:49.573 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+14:26:49.574 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+14:26:49.575 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+14:26:49.575 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+14:26:49.575 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+14:26:49.584 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'todo_write' in group 'ungrouped'
+14:26:49.587 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 DECISION: text=帮我申请下周去北京出差并规划行程, intents=[ITINERARY_PLAN, TRAVEL_APPLY]
+14:26:49.590 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+14:26:49.608 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=mock-master, messages=16
+14:26:49.610 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 好的，我先为你申请差旅单再规划行程。
+14:26:49.620 [boundedElastic-6] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 好的，我先为你申请差旅单再规划行程。
 ]]></system-out>
     <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 WARNING: A Java agent has been loaded dynamically (/Users/yu/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
@@ -72,41 +82,46 @@ WARNING: If a serviceability tool is not in use, please run with -Djdk.instrumen
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
 ]]></system-err>
   </testcase>
-  <testcase name="decisionHitInjectsBothIntentsAndSkipsL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.013">
-    <system-out><![CDATA[23:01:23.292 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 DECISION: text=帮我申请明天去上海出差，顺便查一下去上海的高铁票, intents=[TRAVEL_APPLY, BOOKING]
+  <testcase name="historyBypassesDecisionAndPreservesRewrite" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.064">
+    <system-out><![CDATA[14:26:49.683 [boundedElastic-6] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=查询周五去上海的高铁
+14:26:49.683 [boundedElastic-6] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L3: text=那就第二个，改到周五吧, intents=[BOOKING]
 ]]></system-out>
   </testcase>
-  <testcase name="testBuildHistoryText" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.003"/>
-  <testcase name="decisionMissFallsBackToL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.004">
-    <system-out><![CDATA[23:01:23.303 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=查询周五去上海的高铁
-23:01:23.303 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L3: text=帮我查一下周五去上海的高铁, intents=[BOOKING]
+  <testcase name="decisionHitInjectsBothIntentsAndSkipsL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.006">
+    <system-out><![CDATA[14:26:49.688 [boundedElastic-6] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 DECISION: text=帮我申请明天去上海出差，顺便查一下去上海的高铁票, intents=[TRAVEL_APPLY, BOOKING]
 ]]></system-out>
   </testcase>
-  <testcase name="testParseL3Output_standardJson" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.002">
-    <system-out><![CDATA[23:01:23.307 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=帮我订明天去北京的机票
+  <testcase name="testBuildHistoryText" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.002"/>
+  <testcase name="decisionMissFallsBackToL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.003">
+    <system-out><![CDATA[14:26:49.697 [boundedElastic-6] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=查询周五去上海的高铁
+14:26:49.697 [boundedElastic-6] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L3: text=帮我查一下周五去上海的高铁, intents=[BOOKING]
+]]></system-out>
+  </testcase>
+  <testcase name="testParseL3Output_standardJson" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.001">
+    <system-out><![CDATA[14:26:49.700 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=帮我订明天去北京的机票
 ]]></system-out>
   </testcase>
   <testcase name="testParseL3Output_markdownFenceAndFallback" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.001">
-    <system-out><![CDATA[23:01:23.308 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[TRAVEL_APPLY], rewrittenQuery=申请差旅单
+    <system-out><![CDATA[14:26:49.702 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[TRAVEL_APPLY], rewrittenQuery=申请差旅单
 ]]></system-out>
   </testcase>
-  <testcase name="l2HitSkipsDecisionAndL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.003">
-    <system-out><![CDATA[23:01:23.310 [boundedElastic-1] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L2: text=查询我的差旅单, intents=[TRAVEL_APPLY]
+  <testcase name="l2HitSkipsDecisionAndL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.002">
+    <system-out><![CDATA[14:26:49.704 [boundedElastic-6] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L2: text=查询我的差旅单, intents=[TRAVEL_APPLY]
 ]]></system-out>
   </testcase>
   <testcase name="testParseL3Output_malformed" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.002">
-    <system-out><![CDATA[23:01:23.314 [main] WARN com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 输出 JSON 解析失败 (raw=不是一个合法JSON): Unrecognized token '不是一个合法JSON': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+    <system-out><![CDATA[14:26:49.708 [main] WARN com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 输出 JSON 解析失败 (raw=不是一个合法JSON): Unrecognized token '不是一个合法JSON': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
  at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]
 ]]></system-out>
   </testcase>
-  <testcase name="testOnSystemPrompt_injectResult" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.002"/>
+  <testcase name="testOnSystemPrompt_injectResult" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.001"/>
   <testcase name="contextConfirmationGoesDirectlyToL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.003">
-    <system-out><![CDATA[23:01:23.319 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=查询周五去上海的高铁
-23:01:23.319 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L3: text=好的, intents=[BOOKING]
+    <system-out><![CDATA[14:26:49.712 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- L3 识别成功: intents=[BOOKING], rewrittenQuery=查询周五去上海的高铁
+14:26:49.712 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L3: text=好的, intents=[BOOKING]
 ]]></system-out>
   </testcase>
-  <testcase name="l1HitSkipsVectorDecisionAndL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.003">
-    <system-out><![CDATA[23:01:23.322 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L1: text=你好, intents=[GENERAL_CHAT]
+  <testcase name="l1HitSkipsVectorDecisionAndL3" classname="com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest" time="0.002">
+    <system-out><![CDATA[14:26:49.714 [main] INFO com.example.AppleBot.intention.middle.IntentRoutingMiddleWare -- 意图路由命中 L1: text=你好, intents=[GENERAL_CHAT]
 ]]></system-out>
   </testcase>
 </testsuite>

@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.CustomEvent;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.message.TextBlock;
@@ -16,6 +18,8 @@ import io.agentscope.core.model.ChatResponse;
 import io.agentscope.core.model.Model;
 import io.agentscope.core.middleware.AgentInput;
 import io.agentscope.core.state.AgentState;
+import io.agentscope.core.state.Task;
+import io.agentscope.harness.agent.HarnessAgent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -226,6 +230,77 @@ class IntentRoutingMiddleWareTest {
         assertEquals(IntentRouteResult.SOURCE_L3, result.path("source").asText());
         verify(intentRuleMatcher, never()).match(anyString());
         verifyNoInteractions(intentVectorMatcher, intentDecisionMatcher);
+    }
+
+    @Test
+    @DisplayName("多意图命中时清除旧残留，并在 HarnessAgent 首次推理即注入 <system-reminder> 任务清单")
+    void multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall() {
+        String text = "帮我申请下周去北京出差并规划行程";
+        missEarlyLayers(text);
+        when(intentDecisionMatcher.match(text)).thenReturn(Mono.just(Optional.of(new IntentRouteResult(
+                List.of(TravelIntentEnum.ITINERARY_PLAN, TravelIntentEnum.TRAVEL_APPLY),
+                IntentRouteResult.SOURCE_DECISION, text))));
+
+        ArgumentCaptor<List<Msg>> firstMessagesCaptor = ArgumentCaptor.forClass(List.class);
+        when(model.getModelName()).thenReturn("mock-master");
+        when(model.stream(firstMessagesCaptor.capture(), anyList(), any()))
+                .thenReturn(Flux.just(ChatResponse.builder()
+                        .content(List.of(TextBlock.builder().text("好的，我先为你申请差旅单再规划行程。").build()))
+                        .build()));
+
+        HarnessAgent agent = HarnessAgent.builder()
+                .agentId("masterAgent")
+                .name("masterAgent")
+                .sysPrompt("你是总控助手")
+                .model(model)
+                .middleware(middleWare)
+                .enableTaskList()
+                .disableMemoryTools()
+                .disableMemoryHooks()
+                .disableTranscript()
+                .disableWorkspaceContext()
+                .disableShellTool()
+                .disableFilesystemTools()
+                .disableSubagents()
+                .build();
+
+        RuntimeContext ctx = RuntimeContext.builder()
+                .userId("1")
+                .sessionId("multi-intent-poc-s1")
+                .build();
+        ctx.put("applebot.pending.tasks", List.of(Task.builder().id("stale").subject("旧任务").description("旧描述").build()));
+
+        List<AgentEvent> emittedEvents = agent.streamEvents(
+                List.of(Msg.builder().role(MsgRole.USER).textContent(text).build()),
+                ctx)
+                .collectList()
+                .block(Duration.ofSeconds(5));
+
+        assertNotNull(emittedEvents);
+        CustomEvent taskListEvent = emittedEvents.stream()
+                .filter(CustomEvent.class::isInstance)
+                .map(CustomEvent.class::cast)
+                .filter(e -> IntentRoutingMiddleWare.TASK_LIST_UPDATE_EVENT.equals(e.getName()))
+                .findFirst()
+                .orElse(null);
+        assertNotNull(taskListEvent, "预置多意图任务清单时应同步发出 task_list_update 事件");
+        String taskContent = String.valueOf(taskListEvent.getValue().get("content"));
+        assertTrue(taskContent.contains("- [~] 委派 " + TravelIntentEnum.TRAVEL_APPLY.getBotAgent().getAgentId()));
+        assertTrue(taskContent.contains("- [ ] 委派 " + TravelIntentEnum.ITINERARY_PLAN.getBotAgent().getAgentId()));
+
+        List<Msg> sentMessages = firstMessagesCaptor.getValue();
+        String systemPrompt = sentMessages.stream()
+                .filter(m -> m.getRole() == MsgRole.SYSTEM)
+                .map(Msg::getTextContent)
+                .findFirst()
+                .orElse("");
+        assertTrue(systemPrompt.contains("当前任务包含多个阶段"), "多意图系统提示应包含协作引导");
+
+        String reminderText = sentMessages.getLast().getTextContent();
+        assertTrue(reminderText.contains("<system-reminder>"), "首轮推理应自动携带 TaskReminderMiddleware 注入的清单");
+        assertTrue(reminderText.contains(TravelIntentEnum.TRAVEL_APPLY.getBotAgent().getAgentId()));
+        assertTrue(reminderText.contains(TravelIntentEnum.ITINERARY_PLAN.getBotAgent().getAgentId()));
+        assertFalse(reminderText.contains("旧任务"), "上一轮残留任务应在 onAgent 开头被清理");
     }
 
     private void missEarlyLayers(String text) {

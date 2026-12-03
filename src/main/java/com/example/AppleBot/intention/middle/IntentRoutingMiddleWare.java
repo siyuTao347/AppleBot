@@ -6,21 +6,25 @@ import com.example.AppleBot.intention.component.IntentDecisionMatcher;
 import com.example.AppleBot.intention.component.IntentPrompts;
 import com.example.AppleBot.intention.component.IntentRuleMatcher;
 import com.example.AppleBot.intention.component.IntentVectorMatcher;
+import com.example.AppleBot.intention.component.MultiIntentPlanFactory;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.CustomEvent;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.middleware.AgentInput;
 import io.agentscope.core.middleware.MiddlewareBase;
+import io.agentscope.core.middleware.ReasoningInput;
 import io.agentscope.core.model.ChatResponse;
 import io.agentscope.core.model.GenerateOptions;
 import io.agentscope.core.model.Model;
 import io.agentscope.core.state.AgentState;
+import io.agentscope.core.state.Task;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +37,7 @@ import reactor.core.scheduler.Schedulers;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -46,16 +51,64 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
     private IntentVectorMatcher intentVectorMatcher;
     @Resource
     private IntentDecisionMatcher intentDecisionMatcher;
+    @Autowired(required = false)
+    private MultiIntentPlanFactory multiIntentPlanFactory = new MultiIntentPlanFactory();
     private final ObjectMapper objectMapper = new ObjectMapper();
     private static final String INTENT_RESULT_KEY = "applebot.intent.result";
+    private static final String PENDING_TASKS_KEY = "applebot.pending.tasks";
+    private static final String MULTI_INTENT_KEY = "applebot.intent.multi";
+    public static final String TASK_LIST_UPDATE_EVENT = "task_list_update";
     @Autowired(required = false)
     private Model model;
 
     @Override
+    public int order() {
+        return 50;
+    }
+
+    @Override
+    public Flux<AgentEvent> onReasoning(Agent agent, RuntimeContext ctx,
+                                        ReasoningInput input,
+                                        Function<ReasoningInput,
+                                                Flux<AgentEvent>> next) {
+        List<Task> pending = (ctx != null) ? ctx.get(PENDING_TASKS_KEY) : null;
+        if (pending != null && !pending.isEmpty()) {
+            ctx.put(PENDING_TASKS_KEY, null);
+            AgentState state = RuntimeContext.resolveAgentState(ctx, agent);
+            if (state != null) {
+                List<Task> lives = state.getTasksContext().tasksMutable();
+                lives.clear();
+                lives.addAll(pending);
+                String checklist = formatChecklist(pending);
+                return Flux.<AgentEvent>just(new CustomEvent(
+                                TASK_LIST_UPDATE_EVENT,
+                                Map.of("content", checklist)))
+                        .concatWith(next.apply(input));
+            }
+        }
+        return next.apply(input);
+    }
+
+    private String formatChecklist(List<Task> tasks) {
+        StringBuilder sb = new StringBuilder();
+        for (Task task : tasks) {
+            String marker = switch (task.getState()) {
+                case COMPLETED -> "- [x]";
+                case IN_PROGRESS -> "- [~]";
+                case PENDING -> "- [ ]";
+            };
+            sb.append(marker).append(' ').append(task.getSubject()).append('\n');
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    @Override
     public Flux<AgentEvent> onAgent(Agent agent, RuntimeContext ctx, AgentInput input,
                                     Function<AgentInput, Flux<AgentEvent>> next) {
-        if(ctx!=null){
-            ctx.put(INTENT_RESULT_KEY,null);
+        if (ctx != null) {
+            ctx.put(INTENT_RESULT_KEY, null);
+            ctx.put(PENDING_TASKS_KEY, null);
+            ctx.put(MULTI_INTENT_KEY, null);
         }
         if(input==null || input.msgs()==null||input.msgs().isEmpty()
                 || isResumeMessage(input)){
@@ -77,6 +130,13 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
                                     objectMapper.writeValueAsString(route));
                         } catch (Exception e) {
                             log.warn("序列化意图路由结果失败: {}", e.getMessage());
+                        }
+                        List<Task> tasks = multiIntentPlanFactory != null
+                                ? multiIntentPlanFactory.buildPlan(route)
+                                : List.of();
+                        if (!tasks.isEmpty()) {
+                            ctx.put(PENDING_TASKS_KEY, tasks);
+                            ctx.put(MULTI_INTENT_KEY, Boolean.TRUE);
                         }
                     }
                     return next.apply(input);
@@ -242,14 +302,25 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
         return null;
     }
     @Override
-    public Mono<String> onSystemPrompt(Agent agent, RuntimeContext ctx, String
-            currentPrompt) {
-        String intentJson = ctx != null ? ctx.get(INTENT_RESULT_KEY) : null;
+    public Mono<String> onSystemPrompt(Agent agent, RuntimeContext ctx,
+                                       String currentPrompt) {
+        String intentJson = ctx != null ? ctx.get(INTENT_RESULT_KEY)
+                : null;
         if (!StringUtils.hasText(intentJson)) {
             return Mono.just(currentPrompt);
         }
-        String prefix = StringUtils.hasText(currentPrompt) ? currentPrompt +
-                                                             "\n\n" : "";
-        return Mono.just(prefix + "意图识别结果：" + intentJson);
+        String prefix = StringUtils.hasText(currentPrompt) ?
+                currentPrompt +
+                "\n\n" : "";
+        StringBuilder prompt = new StringBuilder(prefix)
+                .append("意图识别结果：")
+                .append(intentJson);
+        if (ctx != null && Boolean.TRUE.equals(
+                ctx.get(MULTI_INTENT_KEY))) {
+            prompt.append("\n\n当前任务包含多个阶段，系统已为你预置任务清单，" +
+                    "请按清单顺序委派子智能体并在每步完成时调用 todo_write " +
+                    "更新状态");
+        }
+        return Mono.just(prompt.toString());
     }
 }

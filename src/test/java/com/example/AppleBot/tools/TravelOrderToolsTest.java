@@ -6,7 +6,7 @@ import com.example.AppleBot.entity.pojo.TravelOrder;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.TravelOrderStatus;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.mapper.TravelOrderMapper;
 import com.example.AppleBot.service.UserAccountService;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;

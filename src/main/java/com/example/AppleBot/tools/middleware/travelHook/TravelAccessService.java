@@ -1,10 +1,9 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
 import com.example.AppleBot.entity.pojo.UserAccount;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.service.UserAccountService;
 import jakarta.annotation.Resource;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

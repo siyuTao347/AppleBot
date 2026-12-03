@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.097" tests="11" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.101" tests="11" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -13,7 +13,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261202230121655_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-02T23-01-21_625-jvmRun1 surefire-20261202230121655_1tmp surefire_0-20261202230121655_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T14-26-47_991-jvmRun1 surefire-20261203142648024_1tmp surefire_0-20261203142648024_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="!GetOfferSspApplicationTests"/>
@@ -31,7 +31,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261202230121655_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -62,24 +62,24 @@
     <property name="socksNonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="resolveOrBind_fastPathHit_skipsLockAndContactFetcher" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.088"/>
+  <testcase name="resolveOrBind_fastPathHit_skipsLockAndContactFetcher" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.092"/>
   <testcase name="resolveOrBind_phoneMissFallsBackToEmail_bindsSuccessfully" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001"/>
   <testcase name="resolveOrBind_multipleCandidates_throwsAndStillUnlocks" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001"/>
-  <testcase name="resolveOrBind_lockTimeout_returnsEmptyWithoutUnlock" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001">
-    <system-out><![CDATA[23:01:41.874 [main] WARN com.example.AppleBot.service.impl.UserAccountServiceImpl -- 获取飞书身份绑定锁超时, openId=ou_test_001
+  <testcase name="resolveOrBind_lockTimeout_returnsEmptyWithoutUnlock" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0">
+    <system-out><![CDATA[14:26:55.565 [main] WARN com.example.AppleBot.service.impl.UserAccountServiceImpl -- 获取飞书身份绑定锁超时, openId=ou_test_001
 ]]></system-out>
   </testcase>
-  <testcase name="resolveOrBind_blankOpenId_returnsEmptyImmediately" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0"/>
-  <testcase name="resolveOrBind_duplicateKeyException_fallsBackToFindActiveByOpenId" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001">
-    <system-out><![CDATA[23:01:41.875 [main] WARN com.example.AppleBot.service.impl.UserAccountServiceImpl -- 飞书 openId 并发绑定触发唯一键冲突, openId=ou_test_001
+  <testcase name="resolveOrBind_blankOpenId_returnsEmptyImmediately" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001"/>
+  <testcase name="resolveOrBind_duplicateKeyException_fallsBackToFindActiveByOpenId" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0">
+    <system-out><![CDATA[14:26:55.566 [main] WARN com.example.AppleBot.service.impl.UserAccountServiceImpl -- 飞书 openId 并发绑定触发唯一键冲突, openId=ou_test_001
 ]]></system-out>
   </testcase>
-  <testcase name="resolveOrBind_bindsByPhoneWithPlus86_updatesAndReturnsBoundUser" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001"/>
+  <testcase name="resolveOrBind_bindsByPhoneWithPlus86_updatesAndReturnsBoundUser" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0"/>
   <testcase name="resolveOrBind_interrupted_restoresInterruptFlagAndReturnsEmpty" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001">
-    <system-out><![CDATA[23:01:41.877 [main] WARN com.example.AppleBot.service.impl.UserAccountServiceImpl -- 等待飞书身份绑定锁被中断, openId=ou_test_001
+    <system-out><![CDATA[14:26:55.568 [main] WARN com.example.AppleBot.service.impl.UserAccountServiceImpl -- 等待飞书身份绑定锁被中断, openId=ou_test_001
 ]]></system-out>
   </testcase>
-  <testcase name="resolveOrBind_updateReturnsZero_fallsBackToDbState" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0"/>
+  <testcase name="resolveOrBind_updateReturnsZero_fallsBackToDbState" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001"/>
   <testcase name="resolveOrBind_nullContact_returnsEmptySafely" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0"/>
-  <testcase name="resolveOrBind_doubleCheckHitInsideLock_skipsFetcherAndUnlocks" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.001"/>
+  <testcase name="resolveOrBind_doubleCheckHitInsideLock_skipsFetcherAndUnlocks" classname="com.example.AppleBot.service.impl.UserAccountServiceImplTest" time="0.0"/>
 </testsuite>

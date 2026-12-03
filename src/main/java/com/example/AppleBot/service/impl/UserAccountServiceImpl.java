@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.record.FeishuContactInfo;
 import com.example.AppleBot.enums.FeishuRedisKey;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.mapper.UserAccountMapper;
 import com.example.AppleBot.service.UserAccountService;
 import jakarta.annotation.Resource;

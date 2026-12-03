@@ -1,8 +1,9 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
 import com.example.AppleBot.entity.pojo.UserAccount;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.service.UserAccountService;
+import com.example.AppleBot.tools.ItineraryPlanTools;
 import com.example.AppleBot.tools.TravelOrderTools;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
@@ -37,6 +38,9 @@ import java.util.stream.Collectors;
 public class TravelOrderGuardMiddleware implements MiddlewareBase {
     @Resource
     private UserAccountService userAccountService;
+    private static final List<Class<?>> GUARDED_TOOL_CLASSES = List.of(
+            TravelOrderTools.class,
+            ItineraryPlanTools.class);
     private static final Map<String, List<ToolParam>> REQUIRED_PARAMETERS =
             loadRequiredParameters();
     private static final String MISSING_PARAMETERS_MESSAGE = """ 
@@ -90,27 +94,29 @@ public class TravelOrderGuardMiddleware implements MiddlewareBase {
     private static Map<String, List<ToolParam>> loadRequiredParameters() {
         Map<String, List<ToolParam>> requiredParameters = new HashMap<>();
 
-        for (Method method : TravelOrderTools.class.getDeclaredMethods()) {
-            Tool tool = method.getAnnotation(Tool.class);
-            if (tool == null) {
-                continue;
-            }
-
-            String toolName = StringUtils.hasText(tool.name())
-                    ? tool.name()
-                    : method.getName();
-
-            List<ToolParam> parameters = new ArrayList<>();
-            for (Parameter parameter : method.getParameters()) {
-                ToolParam toolParam = parameter.getAnnotation(ToolParam.class);
-                if (toolParam != null && toolParam.required()) {
-                    parameters.add(toolParam);
+        for (Class<?> toolClass : GUARDED_TOOL_CLASSES) {
+            for (Method method : toolClass.getDeclaredMethods()) {
+                Tool tool = method.getAnnotation(Tool.class);
+                if (tool == null) {
+                    continue;
                 }
-            }
 
-            if (requiredParameters.putIfAbsent(
-                    toolName, List.copyOf(parameters)) != null) {
-                throw new IllegalStateException("工具名称重复：" + toolName);
+                String toolName = StringUtils.hasText(tool.name())
+                        ? tool.name()
+                        : method.getName();
+
+                List<ToolParam> parameters = new ArrayList<>();
+                for (Parameter parameter : method.getParameters()) {
+                    ToolParam toolParam = parameter.getAnnotation(ToolParam.class);
+                    if (toolParam != null && toolParam.required()) {
+                        parameters.add(toolParam);
+                    }
+                }
+
+                if (requiredParameters.putIfAbsent(
+                        toolName, List.copyOf(parameters)) != null) {
+                    throw new IllegalStateException("工具名称重复：" + toolName);
+                }
             }
         }
 

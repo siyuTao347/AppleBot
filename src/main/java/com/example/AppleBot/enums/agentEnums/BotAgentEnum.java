@@ -1,4 +1,4 @@
-package com.example.AppleBot.enums;
+package com.example.AppleBot.enums.agentEnums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

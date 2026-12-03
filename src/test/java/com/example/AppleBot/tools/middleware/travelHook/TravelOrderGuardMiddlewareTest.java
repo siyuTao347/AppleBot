@@ -1,8 +1,9 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
 import com.example.AppleBot.entity.pojo.UserAccount;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.service.UserAccountService;
+import com.example.AppleBot.tools.ItineraryPlanTools;
 import com.example.AppleBot.tools.TravelOrderTools;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
@@ -189,6 +190,43 @@ class TravelOrderGuardMiddlewareTest {
         verifyNoMoreInteractions(next);
         verify(userAccountService).getById(USER_ID);
         verifyNoMoreInteractions(userAccountService);
+    }
+
+    @Test
+    @DisplayName("行程规划保存缺少预估费用时在 onActing 被拒绝，必填齐全则放行")
+    void itineraryPlanTools_missingRequiredIsDeniedAndCompletePassesThrough() {
+        stubAccount(UserAgentStatus.STATUS_ENABLED);
+        ToolUseBlock incompleteSave = toolCall("save-missing-amount", ItineraryPlanTools.SAVE_ITINERARY_PLAN,
+                Map.of("order_no", "TRV-20261205-0001", "plan_summary", "高铁G1次 + 酒店"));
+
+        assertDenied(incompleteSave, "预估总费用");
+        verifyNoInteractions(next);
+
+        ToolUseBlock completeSave = toolCall("save-complete", ItineraryPlanTools.SAVE_ITINERARY_PLAN,
+                Map.of("order_no", "TRV-20261205-0001",
+                        "plan_summary", "高铁G1次 + 酒店",
+                        "estimated_amount", "1800"));
+        ActingInput input = new ActingInput(List.of(completeSave));
+        when(next.apply(input)).thenReturn(Flux.empty());
+
+        assertTrue(run(input).isEmpty());
+        verify(next).apply(input);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            ItineraryPlanTools.SAVE_ITINERARY_PLAN,
+            ItineraryPlanTools.REVIEW_ITINERARY,
+            ItineraryPlanTools.SELECT_ITINERARY_PLAN,
+            ItineraryPlanTools.QUERY_ITINERARY_PLANS
+    })
+    @DisplayName("账号停用时行程规划四个工具均拒绝执行")
+    void disabledAccount_isDeniedForEveryItineraryPlanTool(String toolName) {
+        stubAccount(UserAgentStatus.STATUS_DISABLED);
+
+        assertDenied(toolCall("disabled-plan-account", toolName, Map.of()), "账号已停用");
+
+        verifyNoInteractions(next);
     }
 
     @Test

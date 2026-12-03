@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.147" tests="30" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.145" tests="30" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="java.specification.version" value="21"/>
     <property name="sun.jnu.encoding" value="UTF-8"/>
@@ -13,7 +13,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261202230121655_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-02T23-01-21_625-jvmRun1 surefire-20261202230121655_1tmp surefire_0-20261202230121655_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-03T14-26-47_991-jvmRun1 surefire-20261203142648024_1tmp surefire_0-20261203142648024_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="!GetOfferSspApplicationTests"/>
@@ -31,7 +31,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261202230121655_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261203142648024_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -62,71 +62,71 @@
     <property name="socksNonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="java.class.version" value="65.0"/>
   </properties>
-  <testcase name="acceptsSingleAndDoubleIntents(String)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.033"/>
+  <testcase name="acceptsSingleAndDoubleIntents(String)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.037"/>
   <testcase name="acceptsSingleAndDoubleIntents(String)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002"/>
   <testcase name="acceptsSingleAndDoubleIntents(String)[3]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
-  <testcase name="incompleteUnknownOrInconsistentDistributionsFallBack" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.006"/>
+  <testcase name="incompleteUnknownOrInconsistentDistributionsFallBack" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.003"/>
   <testcase name="malformedResponseReturnsNoMatch(String)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
-  <testcase name="malformedResponseReturnsNoMatch(String)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002">
-    <system-out><![CDATA[23:01:41.577 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型响应格式无效，回退 L3: JsonParseException
+  <testcase name="malformedResponseReturnsNoMatch(String)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
+    <system-out><![CDATA[14:26:55.195 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型响应格式无效，回退 L3: JsonParseException
 ]]></system-out>
   </testcase>
   <testcase name="malformedResponseReturnsNoMatch(String)[3]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
-  <testcase name="malformedResponseReturnsNoMatch(String)[4]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002"/>
+  <testcase name="malformedResponseReturnsNoMatch(String)[4]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="malformedResponseReturnsNoMatch(String)[5]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="configuredCategoriesRequireL3EvenAtHighProbability(String)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
-  <testcase name="configuredCategoriesRequireL3EvenAtHighProbability(String)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002"/>
+  <testcase name="configuredCategoriesRequireL3EvenAtHighProbability(String)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="timeoutCancelsPendingRequest" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.056">
-    <system-out><![CDATA[23:01:41.642 [parallel-8] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型调用失败，回退 L3: TimeoutException
+    <system-out><![CDATA[14:26:55.257 [parallel-8] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型调用失败，回退 L3: TimeoutException
 ]]></system-out>
   </testcase>
   <testcase name="probabilityThresholdIsIndependentOfConfidence" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002"/>
   <testcase name="disabledOrInvalidConfigurationSkipsHttp" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.644 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
-23:01:41.644 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
-23:01:41.644 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+    <system-out><![CDATA[14:26:55.260 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+14:26:55.260 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+14:26:55.260 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
 ]]></system-out>
   </testcase>
   <testcase name="networkFailureReturnsNoMatch" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.646 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型调用失败，回退 L3: IOException
+    <system-out><![CDATA[14:26:55.261 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型调用失败，回退 L3: IOException
 ]]></system-out>
   </testcase>
-  <testcase name="invalidOrUncertainProbabilityFallsBack(String)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002"/>
+  <testcase name="invalidOrUncertainProbabilityFallsBack(String)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="invalidOrUncertainProbabilityFallsBack(String)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="invalidOrUncertainProbabilityFallsBack(String)[3]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
-  <testcase name="invalidOrUncertainProbabilityFallsBack(String)[4]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.002"/>
+  <testcase name="invalidOrUncertainProbabilityFallsBack(String)[4]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="invalidOrUncertainProbabilityFallsBack(String)[5]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="invalidOrUncertainProbabilityFallsBack(String)[6]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001"/>
   <testcase name="invalidThresholdSkipsHttp(double)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.656 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+    <system-out><![CDATA[14:26:55.271 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
 ]]></system-out>
   </testcase>
   <testcase name="invalidThresholdSkipsHttp(double)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.656 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+    <system-out><![CDATA[14:26:55.272 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
 ]]></system-out>
   </testcase>
-  <testcase name="invalidThresholdSkipsHttp(double)[3]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.0">
-    <system-out><![CDATA[23:01:41.657 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+  <testcase name="invalidThresholdSkipsHttp(double)[3]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
+    <system-out><![CDATA[14:26:55.273 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
 ]]></system-out>
   </testcase>
   <testcase name="invalidThresholdSkipsHttp(double)[4]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.658 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+    <system-out><![CDATA[14:26:55.273 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
 ]]></system-out>
   </testcase>
   <testcase name="invalidThresholdSkipsHttp(double)[5]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.0">
-    <system-out><![CDATA[23:01:41.658 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
+    <system-out><![CDATA[14:26:55.274 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型配置不完整或无效，跳过决策层；请检查 apple.decision 配置
 ]]></system-out>
   </testcase>
   <testcase name="httpErrorsReturnNoMatch(int)[1]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.660 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型返回 HTTP 401，回退 L3
+    <system-out><![CDATA[14:26:55.276 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型返回 HTTP 401，回退 L3
 ]]></system-out>
   </testcase>
   <testcase name="httpErrorsReturnNoMatch(int)[2]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.661 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型返回 HTTP 429，回退 L3
+    <system-out><![CDATA[14:26:55.277 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型返回 HTTP 429，回退 L3
 ]]></system-out>
   </testcase>
   <testcase name="httpErrorsReturnNoMatch(int)[3]" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.001">
-    <system-out><![CDATA[23:01:41.663 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型返回 HTTP 500，回退 L3
+    <system-out><![CDATA[14:26:55.278 [main] WARN com.example.AppleBot.intention.component.IntentDecisionMatcher -- 决策模型返回 HTTP 500，回退 L3
 ]]></system-out>
   </testcase>
   <testcase name="sendsOneChoiceAndExportsContractForPythonParity" classname="com.example.AppleBot.intention.component.IntentDecisionMatcherTest" time="0.003"/>

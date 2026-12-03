@@ -1,9 +1,11 @@
 package com.example.AppleBot.channels;
 
-import com.example.AppleBot.enums.BotAgentEnum;
+import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
+import com.example.AppleBot.enums.FeishuCardElement;
 import com.example.AppleBot.enums.FeishuCardStatus;
 import com.example.AppleBot.enums.ChatTurnStatus;
 import com.example.AppleBot.entity.record.RenderedReply;
+import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
 import com.lark.oapi.service.cardkit.CardkitService;
@@ -21,14 +23,18 @@ import com.lark.oapi.service.im.v1.model.ReplyMessageReq;
 import com.lark.oapi.service.im.v1.model.ReplyMessageResp;
 import com.lark.oapi.service.im.v1.resource.Message;
 import io.agentscope.core.event.AgentStartEvent;
+import io.agentscope.core.event.CustomEvent;
 import io.agentscope.core.event.TextBlockDeltaEvent;
 import io.agentscope.core.event.ToolCallStartEvent;
+import io.agentscope.core.event.ToolResultEndEvent;
 import io.agentscope.core.event.ToolResultTextDeltaEvent;
+import io.agentscope.core.message.ToolResultState;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -156,5 +162,86 @@ class FeishuCardRendererTest {
                 captor.getAllValues().get(0).getContentCardElementReqBody().getContent());
         assertTrue(captor.getAllValues().stream()
                 .noneMatch(r -> r.getContentCardElementReqBody().getContent().contains("子智能体内部回复")));
+    }
+
+    @Test
+    void renderStream_updatesTaskListFromCustomEventAndTodoWriteToolResult() throws Exception {
+        CardElement cardElementResource = mock(CardElement.class);
+        Client client = mockFeishuClient("card_789", cardElementResource);
+
+        CustomEvent initialPlan = new CustomEvent(
+                IntentRoutingMiddleWare.TASK_LIST_UPDATE_EVENT,
+                Map.of("content", "- [~] 委派 travelOrderAgent 办理差旅单\n- [ ] 委派 itineraryPlanAgent 规划行程"));
+        ToolCallStartEvent todoStart = new ToolCallStartEvent("r1", "tc_todo_1", "todo_write");
+        ToolResultTextDeltaEvent todoPart1 = new ToolResultTextDeltaEvent(
+                "r1", "tc_todo_1", "todo_write", "1 open todo(s):\n- [x] 委派 travelOrderAgent 办理差旅单\n");
+        ToolResultTextDeltaEvent todoPart2 = new ToolResultTextDeltaEvent(
+                "r1", "tc_todo_1", "todo_write", "- [~] 委派 itineraryPlanAgent 规划行程");
+        ToolResultEndEvent todoEnd = new ToolResultEndEvent(
+                "r1", "tc_todo_1", "todo_write", ToolResultState.SUCCESS);
+        TextBlockDeltaEvent finalText = new TextBlockDeltaEvent("r2", "b1", "已为你按顺序完成任务。");
+
+        FeishuCardRenderer renderer = new FeishuCardRenderer(client, new ObjectMapper());
+        renderer.renderStream("msg_3", Flux.just(initialPlan, todoStart, todoPart1, todoPart2, todoEnd, finalText));
+
+        ArgumentCaptor<ContentCardElementReq> captor = ArgumentCaptor.forClass(ContentCardElementReq.class);
+        verify(cardElementResource, times(5)).content(captor.capture());
+
+        List<ContentCardElementReq> updates = captor.getAllValues();
+        assertEquals(FeishuCardElement.TASK_LIST.getElementId(), updates.get(0).getElementId());
+        assertEquals("**任务进度**\n⏳ 委派 travelOrderAgent 办理差旅单\n⬜ 委派 itineraryPlanAgent 规划行程",
+                updates.get(0).getContentCardElementReqBody().getContent());
+
+        assertEquals(FeishuCardElement.STATUS.getElementId(), updates.get(1).getElementId());
+        assertEquals(FeishuCardStatus.UPDATING_TASKS.getText(),
+                updates.get(1).getContentCardElementReqBody().getContent());
+
+        assertEquals(FeishuCardElement.TASK_LIST.getElementId(), updates.get(2).getElementId());
+        assertEquals("**任务进度**\n✅ 委派 travelOrderAgent 办理差旅单\n⏳ 委派 itineraryPlanAgent 规划行程",
+                updates.get(2).getContentCardElementReqBody().getContent());
+    }
+
+    @Test
+    void formatTodoChecklist_ignoresToolErrorTextWithoutTodoMarkers() {
+        assertEquals("", FeishuCardRenderer.formatTodoChecklist(
+                "Error: at most one task may be in_progress at a time"));
+    }
+
+    private Client mockFeishuClient(String cardId, CardElement cardElementResource) throws Exception {
+        Client client = mock(Client.class);
+        CardkitService cardkitService = mock(CardkitService.class);
+        com.lark.oapi.service.cardkit.v1.V1 cardkitV1 = mock(com.lark.oapi.service.cardkit.v1.V1.class);
+        Card cardResource = mock(Card.class);
+        ImService imService = mock(ImService.class);
+        com.lark.oapi.service.im.v1.V1 imV1 = mock(com.lark.oapi.service.im.v1.V1.class);
+        Message messageResource = mock(Message.class);
+
+        when(client.cardkit()).thenReturn(cardkitService);
+        when(cardkitService.v1()).thenReturn(cardkitV1);
+        when(cardkitV1.card()).thenReturn(cardResource);
+        when(cardkitV1.cardElement()).thenReturn(cardElementResource);
+        when(client.im()).thenReturn(imService);
+        when(imService.v1()).thenReturn(imV1);
+        when(imV1.message()).thenReturn(messageResource);
+
+        CreateCardRespBody cardRespBody = new CreateCardRespBody();
+        cardRespBody.setCardId(cardId);
+        CreateCardResp createCardResp = mock(CreateCardResp.class);
+        when(createCardResp.success()).thenReturn(true);
+        when(createCardResp.getData()).thenReturn(cardRespBody);
+        when(cardResource.create(any(CreateCardReq.class))).thenReturn(createCardResp);
+
+        ReplyMessageResp replyResp = mock(ReplyMessageResp.class);
+        when(replyResp.success()).thenReturn(true);
+        when(messageResource.reply(any(ReplyMessageReq.class))).thenReturn(replyResp);
+
+        ContentCardElementResp elementResp = mock(ContentCardElementResp.class);
+        when(elementResp.success()).thenReturn(true);
+        when(cardElementResource.content(any(ContentCardElementReq.class))).thenReturn(elementResp);
+
+        SettingsCardResp settingsResp = mock(SettingsCardResp.class);
+        when(settingsResp.success()).thenReturn(true);
+        when(cardResource.settings(any(SettingsCardReq.class))).thenReturn(settingsResp);
+        return client;
     }
 }

@@ -9,7 +9,7 @@ import com.example.AppleBot.entity.record.ChatTurnContext;
 import com.example.AppleBot.entity.record.RenderedReply;
 import com.example.AppleBot.entity.record.FeishuContactInfo;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
-import com.example.AppleBot.enums.BotAgentEnum;
+import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.enums.BotChannelEnum;
 import com.example.AppleBot.enums.ChatTurnStatus;
 import com.example.AppleBot.enums.FeishuCardAction;

@@ -1,12 +1,11 @@
 package com.example.AppleBot.service.impl;
 
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.record.FeishuContactInfo;
 import com.example.AppleBot.enums.FeishuRedisKey;
-import com.example.AppleBot.enums.UserAgentStatus;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.mapper.UserAccountMapper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
