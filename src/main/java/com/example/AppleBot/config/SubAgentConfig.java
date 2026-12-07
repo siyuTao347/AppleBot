@@ -7,12 +7,15 @@ import com.example.AppleBot.tools.ItineraryPlanTools;
 import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelOrderTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
+import com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.BookingProviderGateway;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import com.example.AppleBot.tools.spi.TravelPolicyProvider;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.model.Model;
+import io.agentscope.core.permission.PermissionContextState;
+import io.agentscope.core.permission.PermissionMode;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.ConflictPolicy;
 import io.agentscope.core.tool.Toolkit;
@@ -30,17 +33,28 @@ public class SubAgentConfig {
     private final Model model;
     private final AgentStateStore agentStateStore;
     private final TravelOrderGuardMiddleware travelOrderGuardMiddleware;
+    private final TrainQueryGuardMiddleware trainQueryGuardMiddleware;
     private final List<SubagentToolkitPlugin> toolkitPlugins;
+
+    public SubAgentConfig(
+            Model model,
+            AgentStateStore agentStateStore,
+            TravelOrderGuardMiddleware travelOrderGuardMiddleware,
+            List<SubagentToolkitPlugin> toolkitPlugins) {
+        this(model, agentStateStore, travelOrderGuardMiddleware, null, toolkitPlugins);
+    }
 
     @Autowired
     public SubAgentConfig(
             Model model,
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
+            @Autowired(required = false) TrainQueryGuardMiddleware trainQueryGuardMiddleware,
             @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
+        this.trainQueryGuardMiddleware = trainQueryGuardMiddleware;
         this.toolkitPlugins = toolkitPlugins == null ? List.of() : List.copyOf(toolkitPlugins);
     }
 
@@ -137,29 +151,44 @@ public class SubAgentConfig {
     public SubagentSpec bookingSubAgent(TravelBookingTools travelBookingTools) {
         return new SubagentSpec(
                 BotAgentEnum.BOOKING_TRAVEL,
-                "负责已确认方案或明确授权后的机票/酒店预订、预订记录查询与订单取消",
-                sessionId -> baseSubagentBuilder(
-                        BotAgentEnum.BOOKING_TRAVEL,
-                        """
-                                # 角色定位
-                                你是企业差旅机酒预订助手（bookingAgent），负责在关联差旅单下办理机票/酒店预订、预订记录查询与订单取消。
+                "负责实时火车票车次查询，以及已确认方案或明确授权后的机票/火车票/酒店预订、预订记录查询与订单取消",
+                sessionId -> {
+                    HarnessAgent.Builder builder = baseSubagentBuilder(
+                            BotAgentEnum.BOOKING_TRAVEL,
+                            """
+                                    # 角色定位
+                                    你是企业差旅预订助手（bookingAgent），负责实时火车票查询，以及在关联差旅单下办理机票/火车票/酒店预订、预订记录查询与订单取消。
 
-                                # 核心流程与工具规范
-                                1. 下单前核验（前置强约束）：
-                                   - 必须明确具备四项要素：关联差旅单号（order_no）、预订类型（booking_type，仅限 FLIGHT 或 HOTEL）、具体预订项描述（item_title，含班次/航线/酒店及房型/日期等）以及订单金额（amount，大于 0 的数字）。
-                                   - 信息缺失时先向上游或用户核实补充，严禁臆造班次、酒店名称、金额或差旅单号。
-                                2. 办理预订（book_travel_tool）：
-                                   - 仅在用户已明确选定具体方案或清晰授权下单后，才可调用 book_travel_tool 执行下单。
-                                   - 若同时需要预订机票和酒店，应按 FLIGHT 与 HOTEL 分别下单，并在返回结果中完整同步预订号（booking_no）与外部单号。
-                                3. 查询与取消预订（query_my_bookings_tool / cancel_booking_tool）：
-                                   - 查询本人名下预订时调用 query_my_bookings_tool（可按 order_no 过滤）。
-                                   - 办理退订前，须先通过 query_my_bookings_tool 核实目标订单的 booking_no 与当前状态，确认无误后再调用 cancel_booking_tool。
+                                    # 核心流程与工具规范
+                                    0. 实时火车票查询（12306 MCP，只读）：
+                                       - 需要查询真实高铁/火车车次与余票时，优先调用 get-station-code-of-citys 获取城市级车站电报码（若不确定当前日期先调 get-current-date），再用城市电报码发起单次 get-tickets（直达）查询；12306 按城市电报码查询已包含同城全部车站车次，禁止将同一城市拆成多个分站（如虹桥/南站）并发重复查询。
+                                       - 仅当直达无合适车次或用户明确要求中转时，再调用 get-interline-tickets；若调用前提示具体车站未知，再补充 get-station-code-by-names。
+                                       - 12306 MCP 仅支持查询真实车次与参考票价，不直接代购支付；用户确认车次后，再使用 book_travel_tool（booking_type 传 TRAIN）生成系统预订记录。
+                                    1. 下单前核验（前置强约束）：
+                                       - 必须明确具备四项要素：关联差旅单号（order_no）、预订类型（booking_type，仅限 FLIGHT、TRAIN 或 HOTEL）、具体预订项描述（item_title，含班次/航线/酒店及房型/日期等）以及订单金额（amount，大于 0 的数字）。
+                                       - 信息缺失时先向上游或用户核实补充，严禁臆造班次、酒店名称、金额或差旅单号。
+                                    2. 办理预订（book_travel_tool）：
+                                       - 仅在用户已明确选定具体方案或清晰授权下单后，才可调用 book_travel_tool 执行下单。
+                                       - 若同时需要预订机票、火车票和酒店，应按 FLIGHT、TRAIN 与 HOTEL 分别下单，并在返回结果中完整同步预订号（booking_no）与外部单号。
+                                    3. 查询与取消预订（query_my_bookings_tool / cancel_booking_tool）：
+                                       - 查询本人名下预订时调用 query_my_bookings_tool（可按 order_no 过滤）。
+                                       - 办理退订前，须先通过 query_my_bookings_tool 核实目标订单的 booking_no 与当前状态，确认无误后再调用 cancel_booking_tool。
 
-                                # 风险与真实性边界
-                                - 下单与退订均属于高风险状态变更操作：未获用户明确确认前不得擅自出票、订房或退单。
-                                - 严格依据工具返回值答复结果，不得虚构出票成功或外部供应商单号。""",
-                        travelBookingTools
-                ).middleware(travelOrderGuardMiddleware).build());
+                                    # 风险与真实性边界
+                                    - 下单与退订均属于高风险状态变更操作：未获用户明确确认前不得擅自出票、订房或退单。
+                                    - 严格依据工具返回值答复结果，不得虚构出票成功或外部供应商单号。""",
+                            travelBookingTools
+                    ).middleware(travelOrderGuardMiddleware)
+                     // 12306 等未标 readOnlyHint 的 MCP 工具默认触发 HITL ASKING 暂停，飞书端无确认恢复闭环
+                     .permissionContext(PermissionContextState.builder()
+                             .mode(PermissionMode.BYPASS)
+                             .build());
+                    // 挂载 12306 分布式校验中间件（站点/预售期校验、Redis 防抖与熔断）
+                    if (trainQueryGuardMiddleware != null) {
+                        builder.middleware(trainQueryGuardMiddleware);
+                    }
+                    return builder.build();
+                });
     }
 
     @Bean

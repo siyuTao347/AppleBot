@@ -983,7 +983,7 @@
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <Current>1</Current>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2026-12-01.14:48:30</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2026-12-07.08:57:03</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_unicode_ci</CollationName>
     </schema>
     <user id="313" parent="1" name="canal"/>
@@ -1190,7 +1190,7 @@ updated_at</ColNames>
       <UnderlyingIndexName>uk_current_chat</UnderlyingIndexName>
     </key>
     <column id="351" parent="321" name="id">
-      <AutoIncrement>1</AutoIncrement>
+      <AutoIncrement>6</AutoIncrement>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>bigint unsigned|0s</StoredType>

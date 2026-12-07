@@ -9,6 +9,6 @@ import io.agentscope.core.tool.Toolkit;
 public interface SubagentToolkitPlugin {
 
     BotAgentEnum targetAgent();
-
     void configure(Toolkit toolkit);
+
 }

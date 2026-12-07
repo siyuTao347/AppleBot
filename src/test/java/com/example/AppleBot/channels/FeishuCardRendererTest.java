@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -205,6 +206,26 @@ class FeishuCardRendererTest {
     void formatTodoChecklist_ignoresToolErrorTextWithoutTodoMarkers() {
         assertEquals("", FeishuCardRenderer.formatTodoChecklist(
                 "Error: at most one task may be in_progress at a time"));
+    }
+
+    @Test
+    void renderStream_createsCardWithUniqueElementIds() throws Exception {
+        CardElement cardElementResource = mock(CardElement.class);
+        Client client = mockFeishuClient("card_unique", cardElementResource);
+
+        new FeishuCardRenderer(client, new ObjectMapper()).renderStream("msg_unique", Flux.empty());
+
+        ArgumentCaptor<CreateCardReq> cardCaptor = ArgumentCaptor.forClass(CreateCardReq.class);
+        verify(client.cardkit().v1().card()).create(cardCaptor.capture());
+        var elements = new ObjectMapper().readTree(cardCaptor.getValue().getCreateCardReqBody().getData())
+                .path("body").path("elements");
+        List<String> elementIds = new ArrayList<>();
+        elements.forEach(el -> elementIds.add(el.path("element_id").asText()));
+        assertEquals(List.of(
+                FeishuCardElement.STATUS.getElementId(),
+                FeishuCardElement.TASK_LIST.getElementId(),
+                FeishuCardElement.CONTENT.getElementId(),
+                FeishuCardElement.STOP_BUTTON.getElementId()), elementIds);
     }
 
     private Client mockFeishuClient(String cardId, CardElement cardElementResource) throws Exception {

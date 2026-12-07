@@ -33,7 +33,7 @@ public class TravelBookingTools {
     public String bookTravelTool(
             RuntimeContext ctx,
             @ToolParam(name = "order_no", description = "关联差旅单号，须为有效且未取消的差旅单，如：TRV-20261128-0001") String orderNo,
-            @ToolParam(name = "booking_type", description = "预订类型枚举值，严格传 FLIGHT（机票）或 HOTEL（酒店）") String bookingType,
+            @ToolParam(name = "booking_type", description = "预订类型枚举值，严格传 FLIGHT（机票）、TRAIN（火车票）或 HOTEL（酒店）") String bookingType,
             @ToolParam(name = "item_title", description = "预订项完整描述（不超过 255 字符），如：MU5101 北京-上海 经济舱 或 上海静安协议酒店标准间 2 晚") String itemTitle,
             @ToolParam(name = "amount", description = "订单金额（单位：元，须为大于 0 的纯数字字符串，如：1180.00，不含货币符号）") String amount) {
         if (ctx == null || !StringUtils.hasText(ctx.getUserId())) {
@@ -41,7 +41,7 @@ public class TravelBookingTools {
         }
         TravelBookingType type = TravelBookingType.fromCode(bookingType).orElse(null);
         if (type == null) {
-            return "预订类型无效，请指定 FLIGHT（机票）或 HOTEL（酒店）";
+            return "预订类型无效，请指定 FLIGHT（机票）、TRAIN（火车票）或 HOTEL（酒店）";
         }
         BigDecimal parsedAmount;
         try {

@@ -12,8 +12,8 @@ import java.util.Optional;
 public enum TravelBookingType {
 
     FLIGHT("FLIGHT", "机票"),
+    TRAIN("TRAIN","火车票"),
     HOTEL("HOTEL", "酒店");
-
     private final String code;
     private final String label;
 

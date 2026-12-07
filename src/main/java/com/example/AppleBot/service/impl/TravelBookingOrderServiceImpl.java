@@ -44,7 +44,7 @@ public class TravelBookingOrderServiceImpl extends ServiceImpl<TravelBookingOrde
         Long uid = TravelOrderServiceImpl.parseUserId(userId);
         String normalizedOrderNo = TravelOrderServiceImpl.requireText(orderNo, "差旅单号", NO_MAX_LENGTH);
         if (bookingType == null) {
-            throw new IllegalArgumentException("预订类型无效，仅支持 FLIGHT（机票）或 HOTEL（酒店）");
+            throw new IllegalArgumentException("预订类型无效，仅支持 FLIGHT（机票）、TRAIN（火车票）或 HOTEL（酒店）");
         }
         String normalizedTitle = TravelOrderServiceImpl.requireText(itemTitle, "预订项描述", ITEM_TITLE_MAX_LENGTH);
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {

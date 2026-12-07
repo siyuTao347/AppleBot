@@ -4,6 +4,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/channels/TravelOrderCardFlowTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/AppleDecisionPropertiesTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/SubAgentConfigTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/TrainMcpConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/IntentDecisionMatcherTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/IntentVectorMatcherTest.java
@@ -17,5 +18,6 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/ItineraryPlanToolsTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/TravelBookingAndPolicyToolsTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/TravelOrderToolsTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TrainQueryGuardMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/review/ObjectiveReviewEngineTest.java

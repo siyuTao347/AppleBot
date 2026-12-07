@@ -62,7 +62,7 @@ public class TravelOrderGuardMiddleware implements MiddlewareBase {
     private static final String ACCOUNT_DISABLED_MESSAGE =
             "本次工具未执行，当前员工账号已停用。请告知用户联系管理员恢复账号，恢复前不要重试工具。";
 
-    private Flux<AgentEvent> rejectToolCall(
+    static Flux<AgentEvent> rejectToolCall(
         Agent agent,
         RuntimeContext ctx,
         ToolUseBlock call,
