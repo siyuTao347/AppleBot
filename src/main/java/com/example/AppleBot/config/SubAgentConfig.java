@@ -7,6 +7,7 @@ import com.example.AppleBot.tools.ItineraryPlanTools;
 import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelOrderTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
+import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.BookingProviderGateway;
@@ -34,6 +35,7 @@ public class SubAgentConfig {
     private final AgentStateStore agentStateStore;
     private final TravelOrderGuardMiddleware travelOrderGuardMiddleware;
     private final TrainQueryGuardMiddleware trainQueryGuardMiddleware;
+    private final FlightQueryGuardMiddleware flightQueryGuardMiddleware;
     private final List<SubagentToolkitPlugin> toolkitPlugins;
 
     public SubAgentConfig(
@@ -41,7 +43,7 @@ public class SubAgentConfig {
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
             List<SubagentToolkitPlugin> toolkitPlugins) {
-        this(model, agentStateStore, travelOrderGuardMiddleware, null, toolkitPlugins);
+        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, toolkitPlugins);
     }
 
     @Autowired
@@ -50,11 +52,13 @@ public class SubAgentConfig {
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
             @Autowired(required = false) TrainQueryGuardMiddleware trainQueryGuardMiddleware,
+            @Autowired(required = false) FlightQueryGuardMiddleware flightQueryGuardMiddleware,
             @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
         this.trainQueryGuardMiddleware = trainQueryGuardMiddleware;
+        this.flightQueryGuardMiddleware = flightQueryGuardMiddleware;
         this.toolkitPlugins = toolkitPlugins == null ? List.of() : List.copyOf(toolkitPlugins);
     }
 
@@ -188,9 +192,12 @@ public class SubAgentConfig {
                      .permissionContext(PermissionContextState.builder()
                              .mode(PermissionMode.BYPASS)
                              .build());
-                    // 挂载 12306 分布式校验中间件（站点/预售期校验、Redis 防抖与熔断）
+                    // 挂载 12306 与机票 MCP 分布式校验中间件（参数/差标校验、并发拦截、Redis 防抖限流与熔断）
                     if (trainQueryGuardMiddleware != null) {
                         builder.middleware(trainQueryGuardMiddleware);
+                    }
+                    if (flightQueryGuardMiddleware != null) {
+                        builder.middleware(flightQueryGuardMiddleware);
                     }
                     return builder.build();
                 });

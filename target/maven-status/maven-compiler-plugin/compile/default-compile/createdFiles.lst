@@ -27,9 +27,10 @@ com/example/AppleBot/service/impl/TravelBookingOrderServiceImpl.class
 com/example/AppleBot/mapper/TravelOrderMapper.class
 com/example/AppleBot/service/UserAccountService.class
 com/example/AppleBot/service/TravelOrderService.class
-com/example/AppleBot/tools/middleware/travelHook/TrainQueryGuardMiddleware$PartitionResult.class
+com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddleware$DateCheck.class
 com/example/AppleBot/tools/ItineraryPlanTools$PlanOrderPair.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO.class
+com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddleware.class
 com/example/AppleBot/intention/component/IntentVectorMatcher$SeedGroup.class
 com/example/AppleBot/enums/agentEnums/UserAgentStatus.class
 com/example/AppleBot/entity/pojo/TravelItineraryPlan.class
@@ -55,7 +56,9 @@ com/example/AppleBot/entity/record/FeishuContactInfo.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactory.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO$TravelOrderRespVOBuilder.class
 com/example/AppleBot/config/mcpConfig/FlightMcpConfig.class
+com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport$PartitionResult.class
 com/example/AppleBot/entity/pojo/UserAccount.class
+com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class
 com/example/AppleBot/entity/pojo/UserAccount$UserAccountBuilder.class
 com/example/AppleBot/entity/record/IntentRouteResult.class

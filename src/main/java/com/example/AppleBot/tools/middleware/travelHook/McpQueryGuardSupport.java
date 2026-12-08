@@ -1,0 +1,208 @@
+package com.example.AppleBot.tools.middleware.travelHook;
+
+import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.ToolResultEndEvent;
+import io.agentscope.core.message.ToolResultState;
+import io.agentscope.core.message.ToolUseBlock;
+import io.agentscope.core.middleware.ActingInput;
+import io.agentscope.core.middleware.ReasoningInput;
+import io.agentscope.core.model.ToolSchema;
+import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RAtomicLong;
+import org.redisson.api.RBucket;
+import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
+import org.springframework.util.StringUtils;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * 外部查询类 MCP（12306 / fli 机票等）共用的 Redis 防抖、分布式熔断与事件分流支撑组件。
+ */
+@Slf4j
+final class McpQueryGuardSupport {
+
+    record PartitionResult(List<ToolUseBlock> allowed, List<Flux<AgentEvent>> rejected) {}
+
+    private final RedissonClient redissonClient;
+    private final String label;
+    private final Set<String> guardedTools;
+    private final String dedupeKeyPrefix;
+    private final Duration dedupeWindow;
+    private final String circuitFailKey;
+    private final String circuitOpenKey;
+    private final int circuitFailureThreshold;
+    private final Duration circuitOpenDuration;
+    private final Set<String> uppercaseArgKeys;
+    private final Set<String> commaSortedArgKeys;
+
+    McpQueryGuardSupport(
+            RedissonClient redissonClient,
+            String label,
+            Set<String> guardedTools,
+            String dedupeKeyPrefix,
+            Duration dedupeWindow,
+            String circuitFailKey,
+            String circuitOpenKey,
+            int circuitFailureThreshold,
+            Duration circuitOpenDuration,
+            Set<String> uppercaseArgKeys,
+            Set<String> commaSortedArgKeys) {
+        this.redissonClient = redissonClient;
+        this.label = label;
+        this.guardedTools = Set.copyOf(guardedTools);
+        this.dedupeKeyPrefix = dedupeKeyPrefix;
+        this.dedupeWindow = dedupeWindow;
+        this.circuitFailKey = circuitFailKey;
+        this.circuitOpenKey = circuitOpenKey;
+        this.circuitFailureThreshold = circuitFailureThreshold;
+        this.circuitOpenDuration = circuitOpenDuration;
+        this.uppercaseArgKeys = Set.copyOf(uppercaseArgKeys);
+        this.commaSortedArgKeys = Set.copyOf(commaSortedArgKeys);
+    }
+
+    Flux<AgentEvent> emitCalls(
+            PartitionResult result,
+            ActingInput originalInput,
+            Function<ActingInput, Flux<AgentEvent>> next) {
+        if (result.rejected().isEmpty()) {
+            return next.apply(originalInput).doOnNext(this::recordToolOutcomeAsync);
+        }
+        Flux<AgentEvent> rejectionFlux = Flux.concat(result.rejected());
+        if (result.allowed().isEmpty()) {
+            return rejectionFlux;
+        }
+        return rejectionFlux.concatWith(Flux.defer(() ->
+                next.apply(new ActingInput(result.allowed())).doOnNext(this::recordToolOutcomeAsync)));
+    }
+
+    Flux<AgentEvent> filterWhenCircuitOpen(
+            ReasoningInput input,
+            Function<ReasoningInput, Flux<AgentEvent>> next) {
+        if (input.tools() == null || input.tools().isEmpty()) {
+            return next.apply(input);
+        }
+        return Mono.fromCallable(this::isCircuitOpen)
+                .subscribeOn(Schedulers.boundedElastic())
+                .flatMapMany(open -> {
+                    if (!open) {
+                        return next.apply(input);
+                    }
+                    List<ToolSchema> filtered = input.tools().stream()
+                            .filter(tool -> !guardedTools.contains(tool.getName()))
+                            .toList();
+                    return next.apply(new ReasoningInput(input.messages(), filtered, input.options()));
+                });
+    }
+
+    boolean isCircuitOpen() {
+        try {
+            return redissonClient.getBucket(circuitOpenKey, StringCodec.INSTANCE).isExists();
+        } catch (Exception e) {
+            log.warn("读取 {} 熔断状态失败，默认放行: {}", label, e.getMessage());
+            return false;
+        }
+    }
+
+    boolean isDuplicateQuery(RuntimeContext ctx, ToolUseBlock call) {
+        String userId = ctx != null && StringUtils.hasText(ctx.getUserId())
+                ? ctx.getUserId().trim() : "anonymous";
+        String sessionId = ctx != null && StringUtils.hasText(ctx.getSessionId())
+                ? ctx.getSessionId().trim() : "global";
+        // 按 userId:sessionId:toolName:argsHash 构造防抖 key，既按人/会话隔离又避免筛选条件变更被误杀
+        String key = dedupeKeyPrefix + userId + ":" + sessionId + ":"
+                + call.getName() + ":" + hashArgs(call.getInput());
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(key, StringCodec.INSTANCE);
+            return !bucket.setIfAbsent("1", dedupeWindow);
+        } catch (Exception e) {
+            log.warn("{} 查询防抖检查失败，已放行: {}", label, e.getMessage());
+            return false;
+        }
+    }
+
+    void recordToolOutcomeAsync(AgentEvent event) {
+        if (!(event instanceof ToolResultEndEvent end) || !guardedTools.contains(end.getToolCallName())) {
+            return;
+        }
+        Mono.fromRunnable(() -> updateCircuitCounter(end.getState()))
+                .subscribeOn(Schedulers.boundedElastic())
+                .subscribe();
+    }
+
+    static String textOf(Object value) {
+        return value == null ? "" : value.toString().trim();
+    }
+
+    private String hashArgs(Map<String, Object> args) {
+        TreeMap<String, String> normalized = new TreeMap<>();
+        if (args != null) {
+            for (Map.Entry<String, Object> entry : args.entrySet()) {
+                String k = entry.getKey();
+                String v = textOf(entry.getValue());
+                // 跳过空值参数，保证不传默认值与传空串算出一致的哈希
+                if (!StringUtils.hasText(k) || !StringUtils.hasText(v)) {
+                    continue;
+                }
+                if (commaSortedArgKeys.contains(k)) {
+                    v = Arrays.stream(v.split(","))
+                            .map(s -> s.trim().toUpperCase(Locale.ROOT))
+                            .filter(StringUtils::hasText)
+                            .sorted()
+                            .collect(Collectors.joining(","));
+                } else if (uppercaseArgKeys.contains(k)) {
+                    v = v.toUpperCase(Locale.ROOT);
+                }
+                normalized.put(k, v);
+            }
+        }
+        String canonical = normalized.entrySet().stream()
+                .map(e -> e.getKey() + "=" + e.getValue())
+                .collect(Collectors.joining("&"));
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(canonical.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest).substring(0, 16);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 算法不可用", e);
+        }
+    }
+
+    private void updateCircuitCounter(ToolResultState state) {
+        try {
+            RAtomicLong failures = redissonClient.getAtomicLong(circuitFailKey);
+            if (state == ToolResultState.ERROR) {
+                long count = failures.incrementAndGet();
+                // 给失败计数加过期时间，避免历史偶发错误长期累加
+                failures.expire(circuitOpenDuration);
+                if (count >= circuitFailureThreshold) {
+                    redissonClient.getBucket(circuitOpenKey, StringCodec.INSTANCE)
+                            .set("1", circuitOpenDuration);
+                    failures.delete();
+                    log.warn("{} MCP 连续失败 {} 次，已触发分布式熔断 {} 秒",
+                            label, count, circuitOpenDuration.toSeconds());
+                }
+            } else if (state == ToolResultState.SUCCESS) {
+                failures.delete();
+            }
+        } catch (Exception e) {
+            log.warn("更新 {} 熔断计数失败: {}", label, e.getMessage());
+        }
+    }
+}

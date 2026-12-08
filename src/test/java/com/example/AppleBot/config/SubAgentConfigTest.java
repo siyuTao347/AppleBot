@@ -4,8 +4,10 @@ import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
+import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
+import org.redisson.api.RedissonClient;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
@@ -33,6 +35,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -42,8 +46,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -283,6 +289,85 @@ class SubAgentConfigTest {
         assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
         assertEquals("CA1501 报价 980 CNY", reply.getTextContent());
         verify(flightClient).callTool(eq("search_flights"), anyMap(), anyMap());
+    }
+
+    @Test
+    @DisplayName("bookingAgent 挂载 FlightQueryGuardMiddleware 后会拦截违规公务舱查询而不打远端 MCP")
+    void bookingSubagent_mountsFlightQueryGuardMiddlewareAndBlocksNonEconomyCabin() {
+        McpClientWrapper flightClient = mock(McpClientWrapper.class);
+        when(flightClient.getName()).thenReturn("flight-mcp");
+        when(flightClient.initialize()).thenReturn(Mono.empty());
+        McpSchema.Tool searchFlights = McpSchema.Tool.builder()
+                .name("search_flights")
+                .description("搜索实时航班与票价")
+                .inputSchema(new McpSchema.JsonSchema("object", null, null, null, null, null))
+                .build();
+        when(flightClient.listTools()).thenReturn(Mono.just(List.of(searchFlights)));
+
+        Model stubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                boolean hasDenied = messages.stream().anyMatch(m -> m.getContent().stream()
+                        .filter(ToolResultBlock.class::isInstance)
+                        .map(ToolResultBlock.class::cast)
+                        .anyMatch(tr -> "search_flights".equals(tr.getName())));
+                if (!hasDenied) {
+                    String futureDate = LocalDate.now(ZoneId.of("Asia/Shanghai")).plusDays(5).toString();
+                    return Flux.just(ChatResponse.builder()
+                            .id("fg-0")
+                            .content(List.of(new ToolUseBlock(
+                                    "call_fg_1",
+                                    "search_flights",
+                                    Map.of("origin", "PEK", "destination", "SHA",
+                                            "departure_date", futureDate, "cabin_class", "BUSINESS"),
+                                    "{}",
+                                    null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("fg-1")
+                        .content(List.of(TextBlock.builder().text("公司默认差标仅支持经济舱").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-booking-guard";
+            }
+        };
+
+        SubagentToolkitPlugin flightPlugin = new SubagentToolkitPlugin() {
+            @Override
+            public BotAgentEnum targetAgent() {
+                return BotAgentEnum.BOOKING_TRAVEL;
+            }
+
+            @Override
+            public void configure(Toolkit toolkit) {
+                toolkit.registerMcpClient(flightClient).block();
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                stubModel,
+                new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(),
+                null,
+                new FlightQueryGuardMiddleware(mock(RedissonClient.class)),
+                List.of(flightPlugin));
+
+        HarnessAgent bookingAgent = assertInstanceOf(
+                HarnessAgent.class,
+                config.bookingSubAgent(new TravelBookingTools(null)).factory().apply("s-flight-guard"));
+
+        RuntimeContext rc = RuntimeContext.builder().userId("u1").sessionId("s-flight-guard").build();
+        Msg reply = bookingAgent.call(
+                Msg.builder().role(MsgRole.USER).textContent("帮我查12月20日北京到上海公务舱").build(), rc).block();
+
+        assertNotNull(reply);
+        assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
+        assertEquals("公司默认差标仅支持经济舱", reply.getTextContent());
+        verify(flightClient, never()).callTool(anyString(), anyMap(), anyMap());
     }
 
     static class CustomBookingPluginTool {

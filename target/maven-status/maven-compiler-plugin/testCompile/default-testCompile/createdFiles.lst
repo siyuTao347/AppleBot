@@ -1,8 +1,10 @@
 com/example/AppleBot/poc/Phase1PocTest$2.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$4.class
+com/example/AppleBot/config/SubAgentConfigTest$9.class
 com/example/AppleBot/config/SubAgentConfigTest$4.class
 com/example/AppleBot/config/SubAgentConfigTest$2.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest.class
+com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddlewareTest.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImplTest.class
 com/example/AppleBot/config/SubAgentConfigTest$7.class
 com/example/AppleBot/poc/Phase1PocTest.class
@@ -33,6 +35,7 @@ com/example/AppleBot/intention/component/IntentVectorMatcherTest$1.class
 com/example/AppleBot/config/SubAgentConfigTest$6.class
 com/example/AppleBot/service/impl/ConversationServiceImplTest.class
 com/example/AppleBot/channels/TravelOrderCardFlowTest.class
+com/example/AppleBot/config/SubAgentConfigTest$8.class
 com/example/AppleBot/intention/component/IntentDecisionMatcherTest.class
 com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class
 com/example/AppleBot/config/SubAgentConfigTest$CustomBookingPluginTool.class
