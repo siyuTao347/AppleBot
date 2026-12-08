@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.example.getofferssp.GetOfferSspApplicationTests
--------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.105 s -- in com.example.getofferssp.GetOfferSspApplicationTests

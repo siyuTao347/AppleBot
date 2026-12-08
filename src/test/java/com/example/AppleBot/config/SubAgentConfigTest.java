@@ -5,6 +5,7 @@ import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
 import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import org.redisson.api.RedissonClient;
@@ -354,6 +355,7 @@ class SubAgentConfigTest {
                 new TravelOrderGuardMiddleware(),
                 null,
                 new FlightQueryGuardMiddleware(mock(RedissonClient.class)),
+                null,
                 List.of(flightPlugin));
 
         HarnessAgent bookingAgent = assertInstanceOf(
@@ -368,6 +370,165 @@ class SubAgentConfigTest {
         assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
         assertEquals("公司默认差标仅支持经济舱", reply.getTextContent());
         verify(flightClient, never()).callTool(anyString(), anyMap(), anyMap());
+    }
+
+    @Test
+    @DisplayName("bookingAgent 同时挂载 12306、fli 与 stays 酒店 MCP 时无冲突且可直通调用酒店查询")
+    void bookingSubagent_mountsStaysMcpPluginAndExecutesHotelSearch() {
+        McpClientWrapper staysClient = mock(McpClientWrapper.class);
+        when(staysClient.getName()).thenReturn("stays-mcp");
+        when(staysClient.initialize()).thenReturn(Mono.empty());
+        McpSchema.Tool searchHotels = McpSchema.Tool.builder()
+                .name("search_hotels")
+                .description("搜索酒店与实时报价")
+                .inputSchema(new McpSchema.JsonSchema("object", null, null, null, null, null))
+                .build();
+        when(staysClient.listTools()).thenReturn(Mono.just(List.of(searchHotels)));
+        when(staysClient.callTool(eq("search_hotels"), anyMap(), anyMap()))
+                .thenReturn(Mono.just(new McpSchema.CallToolResult("上海静安协议酒店 520 元/晚", false)));
+
+        Model stubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                boolean hasHotelResult = messages.stream().anyMatch(m -> m.getContent().stream()
+                        .filter(ToolResultBlock.class::isInstance)
+                        .map(ToolResultBlock.class::cast)
+                        .anyMatch(tr -> "search_hotels".equals(tr.getName())));
+                if (!hasHotelResult) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("h-0")
+                            .content(List.of(new ToolUseBlock(
+                                    "call_hotel_1",
+                                    "search_hotels",
+                                    Map.of("query", "上海", "currency", "CNY"),
+                                    "{\"query\":\"上海\",\"currency\":\"CNY\"}",
+                                    null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("h-1")
+                        .content(List.of(TextBlock.builder().text("上海静安协议酒店 520 元/晚").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-booking-stays";
+            }
+        };
+
+        SubagentToolkitPlugin staysPlugin = new SubagentToolkitPlugin() {
+            @Override
+            public BotAgentEnum targetAgent() {
+                return BotAgentEnum.BOOKING_TRAVEL;
+            }
+
+            @Override
+            public void configure(Toolkit toolkit) {
+                toolkit.registerMcpClient(staysClient).block();
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                stubModel,
+                new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(),
+                List.of(staysPlugin));
+
+        HarnessAgent bookingAgent = assertInstanceOf(
+                HarnessAgent.class,
+                config.bookingSubAgent(new TravelBookingTools(null)).factory().apply("s-stays-mcp"));
+
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains("search_hotels"));
+        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("stays MCP"));
+        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("HOTEL"));
+
+        RuntimeContext rc = RuntimeContext.builder().userId("u1").sessionId("s-stays-mcp").build();
+        Msg reply = bookingAgent.call(
+                Msg.builder().role(MsgRole.USER).textContent("查上海下周酒店").build(), rc).block();
+
+        assertNotNull(reply);
+        assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
+        assertEquals("上海静安协议酒店 520 元/晚", reply.getTextContent());
+        verify(staysClient).callTool(eq("search_hotels"), anyMap(), anyMap());
+    }
+
+    @Test
+    @DisplayName("bookingAgent 挂载 StaysQueryGuardMiddleware 后会拦截未传 currency=CNY 的酒店查询而不打远端 MCP")
+    void bookingSubagent_mountsStaysQueryGuardMiddlewareAndBlocksMissingCnyCurrency() {
+        McpClientWrapper staysClient = mock(McpClientWrapper.class);
+        when(staysClient.getName()).thenReturn("stays-mcp");
+        when(staysClient.initialize()).thenReturn(Mono.empty());
+        McpSchema.Tool searchHotels = McpSchema.Tool.builder()
+                .name("search_hotels")
+                .description("搜索酒店与实时报价")
+                .inputSchema(new McpSchema.JsonSchema("object", null, null, null, null, null))
+                .build();
+        when(staysClient.listTools()).thenReturn(Mono.just(List.of(searchHotels)));
+
+        Model stubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                boolean hasDenied = messages.stream().anyMatch(m -> m.getContent().stream()
+                        .filter(ToolResultBlock.class::isInstance)
+                        .map(ToolResultBlock.class::cast)
+                        .anyMatch(tr -> "search_hotels".equals(tr.getName())));
+                if (!hasDenied) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("sg-0")
+                            .content(List.of(new ToolUseBlock(
+                                    "call_sg_1",
+                                    "search_hotels",
+                                    Map.of("query", "上海"),
+                                    "{\"query\":\"上海\"}",
+                                    null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("sg-1")
+                        .content(List.of(TextBlock.builder().text("请显式指定人民币币种 CNY").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-booking-stays-guard";
+            }
+        };
+
+        SubagentToolkitPlugin staysPlugin = new SubagentToolkitPlugin() {
+            @Override
+            public BotAgentEnum targetAgent() {
+                return BotAgentEnum.BOOKING_TRAVEL;
+            }
+
+            @Override
+            public void configure(Toolkit toolkit) {
+                toolkit.registerMcpClient(staysClient).block();
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                stubModel,
+                new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(),
+                null,
+                null,
+                new StaysQueryGuardMiddleware(mock(RedissonClient.class)),
+                List.of(staysPlugin));
+
+        HarnessAgent bookingAgent = assertInstanceOf(
+                HarnessAgent.class,
+                config.bookingSubAgent(new TravelBookingTools(null)).factory().apply("s-stays-guard"));
+
+        RuntimeContext rc = RuntimeContext.builder().userId("u1").sessionId("s-stays-guard").build();
+        Msg reply = bookingAgent.call(
+                Msg.builder().role(MsgRole.USER).textContent("帮我查上海酒店").build(), rc).block();
+
+        assertNotNull(reply);
+        assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
+        assertEquals("请显式指定人民币币种 CNY", reply.getTextContent());
+        verify(staysClient, never()).callTool(anyString(), anyMap(), anyMap());
     }
 
     static class CustomBookingPluginTool {

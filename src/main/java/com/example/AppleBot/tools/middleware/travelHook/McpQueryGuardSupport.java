@@ -11,6 +11,9 @@ import io.agentscope.core.model.ToolSchema;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
+import org.redisson.api.RRateLimiter;
+import org.redisson.api.RateIntervalUnit;
+import org.redisson.api.RateType;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
 import org.springframework.util.StringUtils;
@@ -22,23 +25,31 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * 外部查询类 MCP（12306 / fli 机票等）共用的 Redis 防抖、分布式熔断与事件分流支撑组件。
+ * 外部查询类 MCP（12306 / fli 机票 / stays 酒店等）共用的 Redis 防抖、限流、分布式熔断与校验支撑组件。
  */
 @Slf4j
 final class McpQueryGuardSupport {
 
     record PartitionResult(List<ToolUseBlock> allowed, List<Flux<AgentEvent>> rejected) {}
+
+    record DateCheck(LocalDate date, Optional<String> error) {
+        static DateCheck ok(LocalDate date) { return new DateCheck(date, Optional.empty()); }
+        static DateCheck fail(String msg) { return new DateCheck(null, Optional.of(msg)); }
+    }
 
     private final RedissonClient redissonClient;
     private final String label;
@@ -144,6 +155,43 @@ final class McpQueryGuardSupport {
         Mono.fromRunnable(() -> updateCircuitCounter(end.getState()))
                 .subscribeOn(Schedulers.boundedElastic())
                 .subscribe();
+    }
+
+    boolean isGlobalRateLimited(String rateLimitKey, long maxPerMinute) {
+        try {
+            RRateLimiter limiter = redissonClient.getRateLimiter(rateLimitKey);
+            limiter.trySetRate(RateType.OVERALL, maxPerMinute, 1L, RateIntervalUnit.MINUTES);
+            return !limiter.tryAcquire();
+        } catch (Exception e) {
+            log.warn("{} 全局限流检查失败，已放行: {}", label, e.getMessage());
+            return false;
+        }
+    }
+
+    static DateCheck parseWindowDate(
+            Object raw, String field, LocalDate today, LocalDate maxDate, String prefix, int maxAdvanceDays) {
+        String text = textOf(raw);
+        LocalDate date;
+        try {
+            date = LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            return DateCheck.fail(prefix + "：" + field + " 必须为 yyyy-MM-dd 格式。");
+        }
+        if (date.isBefore(today) || date.isAfter(maxDate)) {
+            return DateCheck.fail(prefix + "：" + field + " 必须在今天至未来 "
+                    + maxAdvanceDays + " 天内（" + today + " 至 " + maxDate + "）。");
+        }
+        return DateCheck.ok(date);
+    }
+
+    static String firstNonBlank(Map<String, Object> args, List<String> keys) {
+        for (String key : keys) {
+            String value = textOf(args.get(key));
+            if (StringUtils.hasText(value)) {
+                return value;
+            }
+        }
+        return "";
     }
 
     static String textOf(Object value) {

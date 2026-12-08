@@ -11,6 +11,8 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/RedissonConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/SubAgentConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/FlightMcpConfig.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/McpConfigSupport.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/StaysMcpConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/TrainMcpConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/conversation/ConversationHistoryMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/ChatSession.java
@@ -73,6 +75,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelPolicyTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/StaysQueryGuardMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TrainQueryGuardMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.java

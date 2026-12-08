@@ -8,9 +8,6 @@ import io.agentscope.core.middleware.ActingInput;
 import io.agentscope.core.middleware.MiddlewareBase;
 import io.agentscope.core.middleware.ReasoningInput;
 import lombok.extern.slf4j.Slf4j;
-import org.redisson.api.RRateLimiter;
-import org.redisson.api.RateIntervalUnit;
-import org.redisson.api.RateType;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -21,7 +18,6 @@ import reactor.core.scheduler.Schedulers;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -68,11 +64,9 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
     private static final String CIRCUIT_OPEN_KEY = "applebot:mcp:flight:cb:open";
     private static final String GLOBAL_RATE_LIMIT_KEY = "applebot:mcp:flight:rate:global";
 
-    private final RedissonClient redissonClient;
     private final McpQueryGuardSupport guardSupport;
 
     public FlightQueryGuardMiddleware(RedissonClient redissonClient) {
-        this.redissonClient = redissonClient;
         this.guardSupport = new McpQueryGuardSupport(
                 redissonClient,
                 "fli 机票",
@@ -146,7 +140,7 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
                 continue;
             }
 
-            if (isGlobalRateLimited()) {
+            if (guardSupport.isGlobalRateLimited(GLOBAL_RATE_LIMIT_KEY, GLOBAL_RATE_LIMIT_PER_MINUTE)) {
                 rejected.add(TravelOrderGuardMiddleware.rejectToolCall(
                         agent, ctx, call,
                         "机票查询未执行：当前机票查询已触发全局限流保护，请稍后再试或优先参考高铁车次。"));
@@ -178,7 +172,7 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
     private Optional<String> validateTravelPolicy(Map<String, Object> args) {
         Map<String, Object> safeArgs = args == null ? Map.of() : args;
 
-        String cabin = firstNonBlank(safeArgs, CABIN_ARG_KEYS);
+        String cabin = McpQueryGuardSupport.firstNonBlank(safeArgs, CABIN_ARG_KEYS);
         if (StringUtils.hasText(cabin)) {
             String normalizedCabin = cabin.toUpperCase(Locale.ROOT);
             if (!KNOWN_CABIN_CLASSES.contains(normalizedCabin)) {
@@ -197,17 +191,6 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
             return Optional.of("机票查询未执行：企业差旅比价与入账统一使用 CNY（人民币），请传入 CNY 或留空默认。");
         }
         return Optional.empty();
-    }
-
-    private boolean isGlobalRateLimited() {
-        try {
-            RRateLimiter limiter = redissonClient.getRateLimiter(GLOBAL_RATE_LIMIT_KEY);
-            limiter.trySetRate(RateType.OVERALL, GLOBAL_RATE_LIMIT_PER_MINUTE, 1L, RateIntervalUnit.MINUTES);
-            return !limiter.tryAcquire();
-        } catch (Exception e) {
-            log.warn("fli 机票全局限流检查失败，已放行: {}", e.getMessage());
-            return false;
-        }
     }
 
     private Optional<String> validateOriginOnly(Map<String, Object> args) {
@@ -231,7 +214,7 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
     }
 
     private Optional<String> validateSearchFlightsDates(Map<String, Object> args, LocalDate today, LocalDate maxDate) {
-        DateCheck dep = parseWindowDate(args.get("departure_date"), "departure_date", today, maxDate);
+        McpQueryGuardSupport.DateCheck dep = parseWindowDate(args.get("departure_date"), "departure_date", today, maxDate);
         if (dep.error().isPresent()) {
             return dep.error();
         }
@@ -239,7 +222,7 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
         if (!StringUtils.hasText(returnText)) {
             return Optional.empty();
         }
-        DateCheck ret = parseWindowDate(returnText, "return_date", today, maxDate);
+        McpQueryGuardSupport.DateCheck ret = parseWindowDate(returnText, "return_date", today, maxDate);
         if (ret.error().isPresent()) {
             return ret.error();
         }
@@ -251,11 +234,11 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
 
     private Optional<String> validateDateRange(Map<String, Object> args, String startKey, String endKey,
                                                LocalDate today, LocalDate maxDate) {
-        DateCheck start = parseWindowDate(args.get(startKey), startKey, today, maxDate);
+        McpQueryGuardSupport.DateCheck start = parseWindowDate(args.get(startKey), startKey, today, maxDate);
         if (start.error().isPresent()) {
             return start.error();
         }
-        DateCheck end = parseWindowDate(args.get(endKey), endKey, today, maxDate);
+        McpQueryGuardSupport.DateCheck end = parseWindowDate(args.get(endKey), endKey, today, maxDate);
         if (end.error().isPresent()) {
             return end.error();
         }
@@ -265,19 +248,8 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
         return Optional.empty();
     }
 
-    private DateCheck parseWindowDate(Object raw, String field, LocalDate today, LocalDate maxDate) {
-        String text = McpQueryGuardSupport.textOf(raw);
-        LocalDate date;
-        try {
-            date = LocalDate.parse(text);
-        } catch (DateTimeParseException e) {
-            return DateCheck.fail("机票查询未执行：" + field + " 必须为 yyyy-MM-dd 格式。");
-        }
-        if (date.isBefore(today) || date.isAfter(maxDate)) {
-            return DateCheck.fail("机票查询未执行：" + field + " 必须在今天至未来 "
-                    + MAX_ADVANCE_DAYS + " 天内（" + today + " 至 " + maxDate + "）。");
-        }
-        return DateCheck.ok(date);
+    private McpQueryGuardSupport.DateCheck parseWindowDate(Object raw, String field, LocalDate today, LocalDate maxDate) {
+        return McpQueryGuardSupport.parseWindowDate(raw, field, today, maxDate, "机票查询未执行", MAX_ADVANCE_DAYS);
     }
 
     private Set<String> parseIataCodes(Object raw) {
@@ -295,24 +267,5 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
             codes.add(code);
         }
         return codes;
-    }
-
-    private String firstNonBlank(Map<String, Object> args, List<String> keys) {
-        for (String key : keys) {
-            String value = McpQueryGuardSupport.textOf(args.get(key));
-            if (StringUtils.hasText(value)) {
-                return value;
-            }
-        }
-        return "";
-    }
-
-    private record DateCheck(LocalDate date, Optional<String> error) {
-        static DateCheck ok(LocalDate date) {
-            return new DateCheck(date, Optional.empty());
-        }
-        static DateCheck fail(String msg) {
-            return new DateCheck(null, Optional.of(msg));
-        }
     }
 }
