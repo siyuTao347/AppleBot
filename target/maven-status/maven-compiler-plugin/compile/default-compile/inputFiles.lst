@@ -10,7 +10,8 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/PgVectorConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/RedissonConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/SubAgentConfig.java
-/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/TrainMcpConfig.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/FlightMcpConfig.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/TrainMcpConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/conversation/ConversationHistoryMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/ChatSession.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/ChatTurn.java

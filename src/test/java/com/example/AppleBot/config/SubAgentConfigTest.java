@@ -182,6 +182,109 @@ class SubAgentConfigTest {
         assertEquals(GenerateReason.MODEL_STOP, followUp.getGenerateReason());
     }
 
+    @Test
+    @DisplayName("bookingAgent 同时挂载 12306 与 fli 机票 MCP 时无冲突且可直通调用 search_flights")
+    void bookingSubagent_mountsTrainAndFlightMcpPluginsAndExecutesFlightSearch() {
+        McpClientWrapper trainClient = mock(McpClientWrapper.class);
+        when(trainClient.getName()).thenReturn("train-12306");
+        when(trainClient.initialize()).thenReturn(Mono.empty());
+        McpSchema.Tool getTickets = McpSchema.Tool.builder()
+                .name("get-tickets")
+                .description("查询车次余票")
+                .inputSchema(new McpSchema.JsonSchema("object", null, null, null, null, null))
+                .build();
+        when(trainClient.listTools()).thenReturn(Mono.just(List.of(getTickets)));
+
+        McpClientWrapper flightClient = mock(McpClientWrapper.class);
+        when(flightClient.getName()).thenReturn("flight-mcp");
+        when(flightClient.initialize()).thenReturn(Mono.empty());
+        McpSchema.Tool searchFlights = McpSchema.Tool.builder()
+                .name("search_flights")
+                .description("搜索实时航班与票价")
+                .inputSchema(new McpSchema.JsonSchema("object", null, null, null, null, null))
+                .build();
+        when(flightClient.listTools()).thenReturn(Mono.just(List.of(searchFlights)));
+        when(flightClient.callTool(eq("search_flights"), anyMap(), anyMap()))
+                .thenReturn(Mono.just(new McpSchema.CallToolResult("CA1501 PEK->SHA 980 CNY", false)));
+
+        Model stubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                boolean hasFlightResult = messages.stream().anyMatch(m -> m.getContent().stream()
+                        .filter(ToolResultBlock.class::isInstance)
+                        .map(ToolResultBlock.class::cast)
+                        .anyMatch(tr -> "search_flights".equals(tr.getName())));
+                if (!hasFlightResult) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("f-0")
+                            .content(List.of(new ToolUseBlock(
+                                    "call_flight_1",
+                                    "search_flights",
+                                    Map.of("origin", "PEK", "destination", "SHA", "departure_date", "2026-12-20", "currency", "CNY"),
+                                    "{\"origin\":\"PEK\",\"destination\":\"SHA\",\"departure_date\":\"2026-12-20\",\"currency\":\"CNY\"}",
+                                    null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("f-1")
+                        .content(List.of(TextBlock.builder().text("CA1501 报价 980 CNY").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-booking-flight";
+            }
+        };
+
+        SubagentToolkitPlugin trainPlugin = new SubagentToolkitPlugin() {
+            @Override
+            public BotAgentEnum targetAgent() {
+                return BotAgentEnum.BOOKING_TRAVEL;
+            }
+
+            @Override
+            public void configure(Toolkit toolkit) {
+                toolkit.registerMcpClient(trainClient).block();
+            }
+        };
+        SubagentToolkitPlugin flightPlugin = new SubagentToolkitPlugin() {
+            @Override
+            public BotAgentEnum targetAgent() {
+                return BotAgentEnum.BOOKING_TRAVEL;
+            }
+
+            @Override
+            public void configure(Toolkit toolkit) {
+                toolkit.registerMcpClient(flightClient).block();
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                stubModel,
+                new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(),
+                List.of(trainPlugin, flightPlugin));
+
+        HarnessAgent bookingAgent = assertInstanceOf(
+                HarnessAgent.class,
+                config.bookingSubAgent(new TravelBookingTools(null)).factory().apply("s-flight-mcp"));
+
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains("get-tickets"));
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains("search_flights"));
+        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("search_flights"));
+        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("IATA"));
+
+        RuntimeContext rc = RuntimeContext.builder().userId("u1").sessionId("s-flight-mcp").build();
+        Msg reply = bookingAgent.call(
+                Msg.builder().role(MsgRole.USER).textContent("查12月20日北京到上海航班").build(), rc).block();
+
+        assertNotNull(reply);
+        assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
+        assertEquals("CA1501 报价 980 CNY", reply.getTextContent());
+        verify(flightClient).callTool(eq("search_flights"), anyMap(), anyMap());
+    }
+
     static class CustomBookingPluginTool {
         @Tool(name = "custom_supplier_quote_tool", description = "供应商实时报价工具")
         public String quote() {

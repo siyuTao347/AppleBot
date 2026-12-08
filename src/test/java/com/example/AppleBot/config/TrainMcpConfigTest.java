@@ -1,5 +1,6 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.config.mcpConfig.TrainMcpConfig;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import io.agentscope.core.tool.Toolkit;

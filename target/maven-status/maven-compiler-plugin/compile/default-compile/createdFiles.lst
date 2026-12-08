@@ -37,6 +37,7 @@ com/example/AppleBot/channels/FeiShuChannel$2.class
 com/example/AppleBot/entity/pojo/TravelBookingOrder.class
 com/example/AppleBot/config/ApplePgVectorProperties.class
 com/example/AppleBot/enums/TravelBookingStatus.class
+com/example/AppleBot/config/mcpConfig/TrainMcpConfig$1.class
 com/example/AppleBot/enums/FeishuCommand.class
 com/example/AppleBot/tools/review/ObjectiveReviewEngine.class
 com/example/AppleBot/enums/FeishuCardStatus.class
@@ -45,12 +46,15 @@ com/example/AppleBot/enums/FeishuChatType.class
 com/example/AppleBot/tools/spi/BookingProviderGateway$BookingCommand.class
 com/example/AppleBot/entity/pojo/TravelOrder.class
 com/example/AppleBot/enums/TravelIntentEnum.class
+com/example/AppleBot/config/mcpConfig/TrainMcpConfig.class
 com/example/AppleBot/enums/TravelOrderStatus.class
 com/example/AppleBot/tools/review/ObjectiveReviewEngine$ObjectiveReviewResult.class
 com/example/AppleBot/mapper/TravelItineraryPlanMapper.class
+com/example/AppleBot/config/mcpConfig/FlightMcpConfig$1.class
 com/example/AppleBot/entity/record/FeishuContactInfo.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactory.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO$TravelOrderRespVOBuilder.class
+com/example/AppleBot/config/mcpConfig/FlightMcpConfig.class
 com/example/AppleBot/entity/pojo/UserAccount.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class
 com/example/AppleBot/entity/pojo/UserAccount$UserAccountBuilder.class
