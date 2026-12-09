@@ -1,10 +1,12 @@
 package com.example.AppleBot.channels;
 
 import com.example.AppleBot.enums.*;
+import com.example.AppleBot.entity.record.PendingHitlPrompt;
 import com.example.AppleBot.entity.record.RenderedReply;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
+import com.example.AppleBot.tools.AskUserTool;
 import com.example.AppleBot.tools.TravelOrderTools;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
@@ -17,6 +19,7 @@ import com.lark.oapi.service.im.v1.model.ReplyMessageReqBody;
 import com.lark.oapi.service.im.v1.model.ReplyMessageResp;
 import io.agentscope.core.event.*;
 import io.agentscope.core.message.GenerateReason;
+import io.agentscope.core.message.ToolUseBlock;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
@@ -29,13 +32,21 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-
+import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 public class FeishuCardRenderer {
 
     private static final long THROTTLE_MS = 300L;
     private static final String TODO_WRITE_TOOL = "todo_write";
+    private static final String TODO_PREFIX_DONE = "- [x] ";
+    private static final String TODO_PREFIX_IN_PROGRESS = "- [~] ";
+    private static final String TODO_PREFIX_PENDING = "- [ ] ";
+    private static final String ICON_DONE = "✅ ";
+    private static final String ICON_IN_PROGRESS = "⏳ ";
+    private static final String ICON_PENDING = "⬜ ";
+    private static final String TASK_LIST_HEADER = "**任务进度**\n";
+    private static final String NEWLINE_REGEX = "\\R";
 
     private final Client apiClient;
     private final ObjectMapper objectMapper;
@@ -61,9 +72,23 @@ public class FeishuCardRenderer {
         boolean failed = false;
         Map<String, StringBuilder> draftToolResults = new LinkedHashMap<>();
         Map<String, StringBuilder> todoToolResults = new LinkedHashMap<>();
+        Map<String, ChildAgentSession> childSessionsBySource = new LinkedHashMap<>();
+        AtomicReference<String> pendingSubagentSource = new AtomicReference<>();
+        PendingHitlPrompt pendingHitl = null;
         try {
+            // 若子智能体触发人机协同暂停，等到其 AgentEndEvent（此时状态已落 AgentStateStore）后立即中止主控流。
+            Flux<AgentEvent> controlledEvents = events.takeUntil(event -> {
+                if ((event instanceof RequireUserConfirmEvent || event instanceof RequireExternalExecutionEvent)
+                        && StringUtils.hasText(event.getSource())) {
+                    pendingSubagentSource.compareAndSet(null, event.getSource());
+                }
+                String source = pendingSubagentSource.get();
+                return StringUtils.hasText(source)
+                        && event instanceof AgentEndEvent end
+                        && source.equals(end.getSource());
+            });
             // 将错误作为有序信号消费，保留错误之前已经生成的回复片段。
-            for (var signal : events.materialize().toIterable()) {
+            for (var signal : controlledEvents.materialize().toIterable()) {
                 if (signal.isOnError()) {
                     throw Exceptions.propagate(signal.getThrowable());
                 }
@@ -72,6 +97,11 @@ public class FeishuCardRenderer {
                 }
                 AgentEvent event = signal.get();
                 if (event instanceof AgentStartEvent start) {
+                    if (StringUtils.hasText(start.getSource()) && StringUtils.hasText(start.getSessionId())) {
+                        childSessionsBySource.put(
+                                start.getSource(),
+                                new ChildAgentSession(start.getName(), start.getSessionId()));
+                    }
                     String agentLabel = StringUtils.hasText(start.getSource())
                             ? BotAgentEnum.resolveDisplayName(start.getSource())
                             : start.getName();
@@ -82,7 +112,8 @@ public class FeishuCardRenderer {
                 } else if (event instanceof CustomEvent custom
                         && IntentRoutingMiddleWare.TASK_LIST_UPDATE_EVENT.equals(custom.getName())
                         && !StringUtils.hasText(custom.getSource())) {
-                    Object rawContent = custom.getValue() == null ? null : custom.getValue().get("content");
+                    Object rawContent = custom.getValue() == null
+                            ? null : custom.getValue().get(IntentRoutingMiddleWare.TASK_LIST_CONTENT_KEY);
                     if (rawContent instanceof String text) {
                         String formatted = formatTodoChecklist(text);
                         if (StringUtils.hasText(formatted)) {
@@ -151,8 +182,24 @@ public class FeishuCardRenderer {
                     if (result.getResult().getGenerateReason() == GenerateReason.INTERRUPTED) {
                         interrupted = true;
                     }
+                } else if (event instanceof RequireUserConfirmEvent confirm
+                        && pendingHitl == null
+                        && !confirm.getToolCalls().isEmpty()) {
+                    pendingHitl = toPendingPrompt(
+                            PendingHitlPrompt.Kind.CONFIRM,
+                            confirm.getSource(),
+                            confirm.getToolCalls().get(0),
+                            childSessionsBySource);
+                } else if (event instanceof RequireExternalExecutionEvent external
+                        && pendingHitl == null
+                        && !external.getToolCalls().isEmpty()) {
+                    pendingHitl = toPendingPrompt(
+                            PendingHitlPrompt.Kind.ASK_USER,
+                            external.getSource(),
+                            external.getToolCalls().get(0),
+                            childSessionsBySource);
                 } else if (event instanceof AgentEndEvent end) {
-                    if (StringUtils.hasText(end.getSource())) {
+                    if (pendingHitl == null && StringUtils.hasText(end.getSource())) {
                         updateElement(cardId, FeishuCardElement.STATUS.getElementId(),
                                 FeishuCardStatus.SUMMARIZING.getText(), seq);
                     }
@@ -165,13 +212,12 @@ public class FeishuCardRenderer {
                 fullText.append(FeishuReplyText.STREAM_ERROR.getText());
             }
         } finally {
-            String finalText = fullText.isEmpty() ? FeishuReplyText.EMPTY_REPLY.getText() :
-                    fullText.toString();
+            String fallbackText = resolveFallbackText(pendingHitl);
+            String finalText = fullText.isEmpty() ? fallbackText : fullText.toString();
             if (!finalText.equals(lastFlushedText)) {
                 safeUpdateElement(cardId, FeishuCardElement.CONTENT.getElementId(), finalText, seq);
             }
-            FeishuCardStatus finalStatus = interrupted ? FeishuCardStatus.STOPPED
-                    : (failed ? FeishuCardStatus.FAILED : FeishuCardStatus.COMPLETED);
+            FeishuCardStatus finalStatus = resolveFinalCardStatus(interrupted, failed, pendingHitl);
             safeUpdateElement(cardId, FeishuCardElement.STATUS.getElementId(), finalStatus.getText(), seq);
             safeDeleteStopButtonMode(cardId, seq);
             closeStreamingMode(cardId, seq);
@@ -183,10 +229,69 @@ public class FeishuCardRenderer {
                 TravelOrderServiceImpl.extractOrderNo(resultText.toString()).ifPresent(orderNos::add);
             }
         }
-        ChatTurnStatus status = interrupted ? ChatTurnStatus.INTERRUPTED
-                : (failed ? ChatTurnStatus.FAILED : ChatTurnStatus.COMPLETED);
-        return new RenderedReply(fullText.isEmpty() ? FeishuReplyText.EMPTY_REPLY.getText() : fullText.toString(),
-                status, List.copyOf(orderNos));
+        ChatTurnStatus status = resolveTurnStatus(interrupted, failed, pendingHitl);
+        String replyText = fullText.isEmpty() ? resolveFallbackText(pendingHitl) : fullText.toString();
+        return new RenderedReply(replyText, status, List.copyOf(orderNos), pendingHitl);
+    }
+
+    private PendingHitlPrompt toPendingPrompt(PendingHitlPrompt.Kind kind,
+                                              String source,
+                                              ToolUseBlock toolCall,
+                                              Map<String, ChildAgentSession> childSessionsBySource) {
+        ChildAgentSession child = StringUtils.hasText(source) ? childSessionsBySource.get(source) : null;
+        return new PendingHitlPrompt(
+                kind,
+                child != null ? child.agentId() : null,
+                child != null ? child.sessionId() : null,
+                toolCall);
+    }
+
+    private static FeishuCardStatus resolveFinalCardStatus(boolean interrupted,
+                                                           boolean failed,
+                                                           PendingHitlPrompt pendingHitl) {
+        if (interrupted) {
+            return FeishuCardStatus.STOPPED;
+        }
+        if (failed) {
+            return FeishuCardStatus.FAILED;
+        }
+        if (pendingHitl != null) {
+            return pendingHitl.kind() == PendingHitlPrompt.Kind.CONFIRM
+                    ? FeishuCardStatus.WAITING_CONFIRM
+                    : FeishuCardStatus.WAITING_INPUT;
+        }
+        return FeishuCardStatus.COMPLETED;
+    }
+
+    private static ChatTurnStatus resolveTurnStatus(boolean interrupted,
+                                                    boolean failed,
+                                                    PendingHitlPrompt pendingHitl) {
+        if (interrupted) {
+            return ChatTurnStatus.INTERRUPTED;
+        }
+        if (failed) {
+            return ChatTurnStatus.FAILED;
+        }
+        return pendingHitl != null ? ChatTurnStatus.SUSPENDED : ChatTurnStatus.COMPLETED;
+    }
+
+    private static String resolveFallbackText(PendingHitlPrompt pendingHitl) {
+        if (pendingHitl == null) {
+            return FeishuReplyText.EMPTY_REPLY.getText();
+        }
+        if (pendingHitl.kind() == PendingHitlPrompt.Kind.CONFIRM) {
+            return FeishuReplyText.HITL_WAITING_CONFIRM_FALLBACK.getText();
+        }
+        Object rawQuestion = pendingHitl.toolCall() != null && pendingHitl.toolCall().getInput() != null
+                ? pendingHitl.toolCall().getInput().get(AskUserTool.PARAM_QUESTION)
+                : null;
+        if (rawQuestion != null && StringUtils.hasText(String.valueOf(rawQuestion))) {
+            return FeishuReplyText.HITL_WAITING_INPUT_PREFIX.format(String.valueOf(rawQuestion).trim());
+        }
+        return FeishuReplyText.HITL_WAITING_INPUT_FALLBACK.getText();
+    }
+
+    private record ChildAgentSession(String agentId, String sessionId) {
     }
 
     private void safeDeleteStopButtonMode(String cardId, AtomicInteger seq) {
@@ -211,8 +316,7 @@ public class FeishuCardRenderer {
     private void closeStreamingMode(String cardId, AtomicInteger seq) {
         try {
             String settingsJson = objectMapper.writeValueAsString(
-                    Map.of("config", Map.of("streaming_mode",
-                            false)));
+                    Map.of(FeishuCardSchema.KEY_CONFIG, Map.of(FeishuCardSchema.KEY_STREAMING_MODE, false)));
             SettingsCardReq req = SettingsCardReq.newBuilder()
                     .cardId(cardId)
                     .settingsCardReqBody(SettingsCardReqBody.newBuilder()
@@ -243,32 +347,33 @@ public class FeishuCardRenderer {
 
     private String createStreamingCard(String turnId) throws Exception {
         Map<String, Object> card = Map.of(
-                "schema", "2.0",
-                "config", Map.of(
-                        "streaming_mode", true,
-                        "summary", Map.of("content", FeishuCardStatus.THINKING.getText())),
-                "body", Map.of(
-                        "elements", List.of(
-                                Map.of("tag", "markdown",
-                                        "element_id", FeishuCardElement.STATUS.getElementId(), "content",
-                                        FeishuCardStatus.THINKING.getText()),
-                                Map.of("tag", "markdown",
-                                        "element_id", FeishuCardElement.TASK_LIST.getElementId(), "content",
-                                        ""),
-                                Map.of("tag", "markdown",
-                                        "element_id", FeishuCardElement.CONTENT.getElementId(), "content",
-                                        ""),
-                                Map.of("tag", "button",
-                                        "element_id", FeishuCardElement.STOP_BUTTON.getElementId(),
-                                        "text", Map.of("tag", "plain_text", "content", FeishuCardAction.STOP.getButtonText()),
-                                        "type", "danger",
-                                        "size", "small",
-                                        "behaviors", List.of(Map.of(
-                                                "type", "callback",
-                                                "value", Map.of(
-                                                        FeishuCardAction.ACTION_KEY, FeishuCardAction.STOP.getCode(),
-                                                        FeishuCardAction.TURN_ID_KEY, turnId)
-                                        ))))));
+                FeishuCardSchema.KEY_SCHEMA, FeishuCardSchema.SCHEMA_VERSION,
+                FeishuCardSchema.KEY_CONFIG, Map.of(
+                        FeishuCardSchema.KEY_STREAMING_MODE, true,
+                        FeishuCardSchema.KEY_SUMMARY, Map.of(FeishuCardSchema.KEY_CONTENT, FeishuCardStatus.THINKING.getText())),
+                FeishuCardSchema.KEY_BODY, Map.of(
+                        FeishuCardSchema.KEY_ELEMENTS, List.of(
+                                Map.of(
+                                        FeishuCardSchema.KEY_TAG, FeishuCardSchema.TAG_MARKDOWN,
+                                        FeishuCardSchema.KEY_ELEMENT_ID, FeishuCardElement.STATUS.getElementId(),
+                                        FeishuCardSchema.KEY_CONTENT, FeishuCardStatus.THINKING.getText()),
+                                Map.of(
+                                        FeishuCardSchema.KEY_TAG, FeishuCardSchema.TAG_MARKDOWN,
+                                        FeishuCardSchema.KEY_ELEMENT_ID, FeishuCardElement.TASK_LIST.getElementId(),
+                                        FeishuCardSchema.KEY_CONTENT, ""),
+                                Map.of(
+                                        FeishuCardSchema.KEY_TAG, FeishuCardSchema.TAG_MARKDOWN,
+                                        FeishuCardSchema.KEY_ELEMENT_ID, FeishuCardElement.CONTENT.getElementId(),
+                                        FeishuCardSchema.KEY_CONTENT, ""),
+                                Map.of(
+                                        FeishuCardSchema.KEY_TAG, FeishuCardSchema.TAG_BUTTON,
+                                        FeishuCardSchema.KEY_ELEMENT_ID, FeishuCardElement.STOP_BUTTON.getElementId(),
+                                        FeishuCardSchema.KEY_TEXT, FeishuCardSchema.plainText(FeishuCardAction.STOP.getButtonText()),
+                                        FeishuCardSchema.KEY_TYPE, FeishuCardSchema.BUTTON_TYPE_DANGER,
+                                        FeishuCardSchema.KEY_SIZE, FeishuCardSchema.SIZE_SMALL,
+                                        FeishuCardSchema.KEY_BEHAVIORS, FeishuCardSchema.callbackBehaviors(Map.of(
+                                                FeishuCardAction.ACTION_KEY, FeishuCardAction.STOP.getCode(),
+                                                FeishuCardAction.TURN_ID_KEY, turnId))))));
 
         CreateCardReq req = CreateCardReq.newBuilder()
                 .createCardReqBody(CreateCardReqBody.newBuilder()
@@ -288,8 +393,9 @@ public class FeishuCardRenderer {
 
     private void replyWithCard(String messageId, String cardId) throws Exception {
         String contentJson = objectMapper.writeValueAsString(
-                Map.of("type", "card", "data", Map.of("card_id",
-                        cardId)));
+                Map.of(
+                        FeishuCardSchema.KEY_TYPE, FeishuCardSchema.CONTENT_TYPE_CARD,
+                        FeishuCardSchema.KEY_DATA, Map.of(FeishuCardSchema.KEY_CARD_ID, cardId)));
         ReplyMessageReq req = ReplyMessageReq.newBuilder()
                 .messageId(messageId)
                 .replyMessageReqBody(ReplyMessageReqBody.newBuilder()
@@ -338,19 +444,19 @@ public class FeishuCardRenderer {
             return "";
         }
         StringBuilder sb = new StringBuilder();
-        for (String line : raw.split("\\R")) {
+        for (String line : raw.split(NEWLINE_REGEX)) {
             String trimmed = line.trim();
-            if (trimmed.startsWith("- [x] ")) {
-                sb.append("✅ ").append(trimmed.substring(6)).append('\n');
-            } else if (trimmed.startsWith("- [~] ")) {
-                sb.append("⏳ ").append(trimmed.substring(6)).append('\n');
-            } else if (trimmed.startsWith("- [ ] ")) {
-                sb.append("⬜ ").append(trimmed.substring(6)).append('\n');
+            if (trimmed.startsWith(TODO_PREFIX_DONE)) {
+                sb.append(ICON_DONE).append(trimmed.substring(TODO_PREFIX_DONE.length())).append('\n');
+            } else if (trimmed.startsWith(TODO_PREFIX_IN_PROGRESS)) {
+                sb.append(ICON_IN_PROGRESS).append(trimmed.substring(TODO_PREFIX_IN_PROGRESS.length())).append('\n');
+            } else if (trimmed.startsWith(TODO_PREFIX_PENDING)) {
+                sb.append(ICON_PENDING).append(trimmed.substring(TODO_PREFIX_PENDING.length())).append('\n');
             }
         }
         if (sb.isEmpty()) {
             return "";
         }
-        return "**任务进度**\n" + sb.toString().stripTrailing();
+        return TASK_LIST_HEADER + sb.toString().stripTrailing();
     }
 }

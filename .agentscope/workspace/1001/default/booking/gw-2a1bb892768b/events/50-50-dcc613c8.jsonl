@@ -1,0 +1,1 @@
+{"type":"tool_result","id":"a72b4d32-1759-4d08-beb5-384515fc34bf:result:call_book_1","parentId":"5e9d2f1d-f489-4200-89ff-fbb74af7eca6:result:call_ask_1","timestamp":1796712572.761844000,"toolCallId":"call_book_1","name":"book_ticket","output":"\"已出票:MU5101\"","outputBlockTypes":["text"],"truncated":false}

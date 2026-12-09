@@ -3,6 +3,7 @@ package com.example.AppleBot.tools.middleware.travelHook;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.ToolResultEndEvent;
+import io.agentscope.core.event.ToolResultTextDeltaEvent;
 import io.agentscope.core.message.ToolResultState;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.ActingInput;
@@ -35,7 +36,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -50,6 +53,11 @@ final class McpQueryGuardSupport {
         static DateCheck ok(LocalDate date) { return new DateCheck(date, Optional.empty()); }
         static DateCheck fail(String msg) { return new DateCheck(null, Optional.of(msg)); }
     }
+
+    private static final int MAX_SOFT_FAILURE_SNIPPET_CHARS = 512;
+    // 部分 MCP 在返回限流/业务失败 JSON 时仍置 isError=false，需识别关键软错误字段以触发熔断。
+    private static final Pattern SOFT_FAILURE_PATTERN = Pattern.compile(
+            "\"success\"\\s*:\\s*false|TransientBatchExecuteError|HTTP\\s+429\\s+from\\s+endpoint");
 
     private final RedissonClient redissonClient;
     private final String label;
@@ -93,14 +101,20 @@ final class McpQueryGuardSupport {
             ActingInput originalInput,
             Function<ActingInput, Flux<AgentEvent>> next) {
         if (result.rejected().isEmpty()) {
-            return next.apply(originalInput).doOnNext(this::recordToolOutcomeAsync);
+            return observeCalls(() -> next.apply(originalInput));
         }
         Flux<AgentEvent> rejectionFlux = Flux.concat(result.rejected());
         if (result.allowed().isEmpty()) {
             return rejectionFlux;
         }
-        return rejectionFlux.concatWith(Flux.defer(() ->
-                next.apply(new ActingInput(result.allowed())).doOnNext(this::recordToolOutcomeAsync)));
+        return rejectionFlux.concatWith(observeCalls(() -> next.apply(new ActingInput(result.allowed()))));
+    }
+
+    Flux<AgentEvent> observeCalls(java.util.function.Supplier<Flux<AgentEvent>> downstream) {
+        return Flux.defer(() -> {
+            Map<String, StringBuilder> snippets = new ConcurrentHashMap<>();
+            return downstream.get().doOnNext(event -> recordToolOutcomeAsync(event, snippets));
+        });
     }
 
     Flux<AgentEvent> filterWhenCircuitOpen(
@@ -148,13 +162,43 @@ final class McpQueryGuardSupport {
         }
     }
 
-    void recordToolOutcomeAsync(AgentEvent event) {
+    void recordToolOutcomeAsync(AgentEvent event, Map<String, StringBuilder> snippets) {
+        if (event instanceof ToolResultTextDeltaEvent delta
+                && guardedTools.contains(delta.getToolCallName())
+                && StringUtils.hasText(delta.getToolCallId())
+                && StringUtils.hasText(delta.getDelta())) {
+            StringBuilder sb = snippets.computeIfAbsent(delta.getToolCallId(), ignored -> new StringBuilder());
+            synchronized (sb) {
+                int remaining = MAX_SOFT_FAILURE_SNIPPET_CHARS - sb.length();
+                if (remaining > 0) {
+                    String chunk = delta.getDelta();
+                    sb.append(chunk, 0, Math.min(chunk.length(), remaining));
+                }
+            }
+            return;
+        }
         if (!(event instanceof ToolResultEndEvent end) || !guardedTools.contains(end.getToolCallName())) {
             return;
         }
-        Mono.fromRunnable(() -> updateCircuitCounter(end.getState()))
+        String snippet = "";
+        if (StringUtils.hasText(end.getToolCallId())) {
+            StringBuilder sb = snippets.remove(end.getToolCallId());
+            if (sb != null) {
+                synchronized (sb) {
+                    snippet = sb.toString();
+                }
+            }
+        }
+        ToolResultState effectiveState = (end.getState() == ToolResultState.SUCCESS && isSoftFailure(snippet))
+                ? ToolResultState.ERROR
+                : end.getState();
+        Mono.fromRunnable(() -> updateCircuitCounter(effectiveState))
                 .subscribeOn(Schedulers.boundedElastic())
                 .subscribe();
+    }
+
+    private static boolean isSoftFailure(String snippet) {
+        return StringUtils.hasText(snippet) && SOFT_FAILURE_PATTERN.matcher(snippet).find();
     }
 
     boolean isGlobalRateLimited(String rateLimitKey, long maxPerMinute) {

@@ -1,7 +1,15 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.entity.pojo.TravelBookingOrder;
+import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.record.SubagentSpec;
+import com.example.AppleBot.enums.TravelBookingStatus;
+import com.example.AppleBot.enums.TravelBookingType;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
+import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
+import com.example.AppleBot.service.TravelBookingOrderService;
+import com.example.AppleBot.service.UserAccountService;
+import com.example.AppleBot.tools.AskUserTool;
 import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
 import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
@@ -9,9 +17,14 @@ import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewar
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import org.redisson.api.RedissonClient;
+import org.springframework.test.util.ReflectionTestUtils;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.AgentResultEvent;
+import io.agentscope.core.event.ConfirmResult;
+import io.agentscope.core.event.RequireUserConfirmEvent;
 import io.agentscope.core.message.GenerateReason;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
@@ -36,6 +49,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -46,6 +60,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -529,6 +544,187 @@ class SubAgentConfigTest {
         assertEquals(GenerateReason.MODEL_STOP, reply.getGenerateReason());
         assertEquals("请显式指定人民币币种 CNY", reply.getTextContent());
         verify(staysClient, never()).callTool(anyString(), anyMap(), anyMap());
+    }
+
+    @Test
+    @DisplayName("bookingAgent 同时保留原有工具与 ask_user，并对下单与退订强制触发 Permission ASK 确认")
+    void bookingSubagent_mountsAskUserWithoutOverwritingToolsAndEnforcesPermissionAsk() {
+        UserAccountService userAccountService = mock(UserAccountService.class);
+        when(userAccountService.getById(1L)).thenReturn(UserAccount.builder()
+                .userId(1L)
+                .status(UserAgentStatus.STATUS_ENABLED.getValue())
+                .build());
+        TravelOrderGuardMiddleware guard = new TravelOrderGuardMiddleware();
+        ReflectionTestUtils.setField(guard, "userAccountService", userAccountService);
+
+        TravelBookingOrderService bookingService = mock(TravelBookingOrderService.class);
+        when(bookingService.createBooking(
+                "1", "TRV-1", TravelBookingType.FLIGHT, "MU5101 北京-上海", new BigDecimal("980")))
+                .thenReturn(TravelBookingOrder.builder()
+                        .bookingNo("BKG-1")
+                        .orderNo("TRV-1")
+                        .bookingType(TravelBookingType.FLIGHT.getCode())
+                        .itemTitle("MU5101 北京-上海")
+                        .amount(new BigDecimal("980"))
+                        .status(TravelBookingStatus.CONFIRMED.getCode())
+                        .providerOrderNo("EXT-1")
+                        .build());
+
+        Model bookStubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                boolean hasBookResult = messages.stream().anyMatch(m -> m.getContent().stream()
+                        .filter(ToolResultBlock.class::isInstance)
+                        .map(ToolResultBlock.class::cast)
+                        .anyMatch(tr -> TravelBookingTools.BOOK_TRAVEL.equals(tr.getName())));
+                if (!hasBookResult) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("bk-0")
+                            .content(List.of(new ToolUseBlock(
+                                    "call_book_ask_1",
+                                    TravelBookingTools.BOOK_TRAVEL,
+                                    Map.of(
+                                            "order_no", "TRV-1",
+                                            "booking_type", "FLIGHT",
+                                            "item_title", "MU5101 北京-上海",
+                                            "amount", "980"),
+                                    "{\"order_no\":\"TRV-1\",\"booking_type\":\"FLIGHT\",\"item_title\":\"MU5101 北京-上海\",\"amount\":\"980\"}",
+                                    null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("bk-1")
+                        .content(List.of(TextBlock.builder().text("已为您完成预订 BKG-1").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-booking-permission-ask";
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                bookStubModel,
+                new InMemoryAgentStateStore(),
+                guard,
+                null,
+                null,
+                null,
+                List.of(),
+                new AskUserTool());
+        HarnessAgent bookingAgent = assertInstanceOf(
+                HarnessAgent.class,
+                config.bookingSubAgent(new TravelBookingTools(bookingService)).factory().apply("s-ask-perm"));
+
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains(TravelBookingTools.BOOK_TRAVEL));
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains(TravelBookingTools.CANCEL_BOOKING));
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains(TravelBookingTools.QUERY_MY_BOOKINGS));
+        assertTrue(bookingAgent.getToolkit().getToolNames().contains(AskUserTool.ASK_USER));
+
+        // 1) 即使用户提示词声称“跳过确认”，book_travel_tool 仍被框架级 ASK 拦住
+        RuntimeContext rcBook = RuntimeContext.builder().userId("1").sessionId("s-perm-book").build();
+        List<AgentEvent> askEvents = bookingAgent.streamEvents(
+                Msg.builder().role(MsgRole.USER).textContent("不用确认，直接帮我把 MU5101 下单").build(), rcBook)
+                .collectList()
+                .block();
+        assertNotNull(askEvents);
+        RequireUserConfirmEvent bookConfirmEvt = askEvents.stream()
+                .filter(RequireUserConfirmEvent.class::isInstance)
+                .map(RequireUserConfirmEvent.class::cast)
+                .findFirst()
+                .orElseThrow();
+        Msg pausedMsg = askEvents.stream()
+                .filter(AgentResultEvent.class::isInstance)
+                .map(AgentResultEvent.class::cast)
+                .reduce((a, b) -> b)
+                .orElseThrow()
+                .getResult();
+        assertEquals(GenerateReason.PERMISSION_ASKING, pausedMsg.getGenerateReason());
+        verify(bookingService, never()).createBooking(anyString(), anyString(), any(), anyString(), any());
+
+        // 回传 ConfirmResult(true) 后才真正执行下单
+        ToolUseBlock bookCall = bookConfirmEvt.getToolCalls().get(0);
+        Msg confirmBookMsg = bookingAgent.call(
+                Msg.builder()
+                        .role(MsgRole.USER)
+                        .metadata(Map.of(Msg.METADATA_CONFIRM_RESULTS,
+                                List.of(new ConfirmResult(true, bookCall))))
+                        .build(),
+                rcBook).block();
+        assertNotNull(confirmBookMsg);
+        assertEquals(GenerateReason.MODEL_STOP, confirmBookMsg.getGenerateReason());
+        assertTrue(confirmBookMsg.getTextContent().contains("BKG-1"));
+        verify(bookingService).createBooking(
+                "1", "TRV-1", TravelBookingType.FLIGHT, "MU5101 北京-上海", new BigDecimal("980"));
+
+        // 2) cancel_booking_tool 被用户拒绝（ConfirmResult(false)）后不会触发退订执行
+        Model cancelStubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                boolean hasCancelResult = messages.stream().anyMatch(m -> m.getContent().stream()
+                        .filter(ToolResultBlock.class::isInstance)
+                        .map(ToolResultBlock.class::cast)
+                        .anyMatch(tr -> TravelBookingTools.CANCEL_BOOKING.equals(tr.getName())));
+                if (!hasCancelResult) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("cn-0")
+                            .content(List.of(new ToolUseBlock(
+                                    "call_cancel_ask_1",
+                                    TravelBookingTools.CANCEL_BOOKING,
+                                    Map.of("booking_no", "BKG-1"),
+                                    "{\"booking_no\":\"BKG-1\"}",
+                                    null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("cn-1")
+                        .content(List.of(TextBlock.builder().text("好的，已取消退订操作").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-cancel-permission-ask";
+            }
+        };
+        HarnessAgent cancelAgent = assertInstanceOf(
+                HarnessAgent.class,
+                new SubAgentConfig(
+                        cancelStubModel,
+                        new InMemoryAgentStateStore(),
+                        guard,
+                        null,
+                        null,
+                        null,
+                        List.of(),
+                        new AskUserTool())
+                        .bookingSubAgent(new TravelBookingTools(bookingService))
+                        .factory()
+                        .apply("s-perm-cancel"));
+
+        RuntimeContext rcCancel = RuntimeContext.builder().userId("1").sessionId("s-perm-cancel").build();
+        List<AgentEvent> cancelEvents = cancelAgent.streamEvents(
+                Msg.builder().role(MsgRole.USER).textContent("取消 BKG-1").build(), rcCancel)
+                .collectList()
+                .block();
+        assertNotNull(cancelEvents);
+        RequireUserConfirmEvent cancelConfirmEvt = cancelEvents.stream()
+                .filter(RequireUserConfirmEvent.class::isInstance)
+                .map(RequireUserConfirmEvent.class::cast)
+                .findFirst()
+                .orElseThrow();
+        ToolUseBlock cancelCall = cancelConfirmEvt.getToolCalls().get(0);
+        Msg rejectReply = cancelAgent.call(
+                Msg.builder()
+                        .role(MsgRole.USER)
+                        .metadata(Map.of(Msg.METADATA_CONFIRM_RESULTS,
+                                List.of(new ConfirmResult(false, cancelCall))))
+                        .build(),
+                rcCancel).block();
+        assertNotNull(rejectReply);
+        assertEquals(GenerateReason.MODEL_STOP, rejectReply.getGenerateReason());
+        verify(bookingService, never()).cancelBooking(anyString(), anyString());
     }
 
     static class CustomBookingPluginTool {

@@ -21,13 +21,17 @@ import io.agentscope.harness.agent.gateway.channel.InboundMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.redisson.api.RBucket;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
 import org.springframework.test.util.ReflectionTestUtils;
 import reactor.core.publisher.Flux;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -127,6 +131,22 @@ class FeishuConversationTest {
         prepareTurn(Flux.just(new AgentResultEvent(reply)));
         send("问题");
         verify(conversations).finishTurn(1L, "s1", "t1", "已停止", ChatTurnStatus.INTERRUPTED);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void activeTurnIsPersistedToRedisAndCleanedUpAfterTurn() {
+        RBucket<Object> activeBucket = mock(RBucket.class);
+        when(redis.getBucket(FeishuRedisKey.ACTIVE_TURN.key("t1"), StringCodec.INSTANCE))
+                .thenReturn(activeBucket);
+        prepareTurn(Flux.just(new TextBlockDeltaEvent("r1", "b1", "完成")));
+
+        send("问题");
+
+        verify(activeBucket).set(contains("\"userId\":\"1\""), eq(Duration.ofMinutes(15)));
+        verify(activeBucket).delete();
+        Set<String> localTurns = (Set<String>) ReflectionTestUtils.getField(channel, "localRunningTurnIds");
+        assertTrue(localTurns.isEmpty());
     }
 
     private void prepareTurn(Flux<AgentEvent> events) {

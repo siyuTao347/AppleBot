@@ -58,6 +58,7 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
     private static final String PENDING_TASKS_KEY = "applebot.pending.tasks";
     private static final String MULTI_INTENT_KEY = "applebot.intent.multi";
     public static final String TASK_LIST_UPDATE_EVENT = "task_list_update";
+    public static final String TASK_LIST_CONTENT_KEY = "content";
     @Autowired(required = false)
     private Model model;
 
@@ -82,7 +83,7 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
                 String checklist = formatChecklist(pending);
                 return Flux.<AgentEvent>just(new CustomEvent(
                                 TASK_LIST_UPDATE_EVENT,
-                                Map.of("content", checklist)))
+                                Map.of(TASK_LIST_CONTENT_KEY, checklist)))
                         .concatWith(next.apply(input));
             }
         }
@@ -278,7 +279,10 @@ public class IntentRoutingMiddleWare implements MiddlewareBase {
                 .timeout(Duration.ofSeconds(15));
     }
 
-    private boolean isResumeMessage(AgentInput input) {
+    public static boolean isResumeMessage(AgentInput input) {
+        if (input == null || input.msgs() == null || input.msgs().isEmpty()) {
+            return false;
+        }
         for(Msg msg : input.msgs()){
             if(msg==null)continue;
             if(msg.getMetadata()!=null && msg.getMetadata().containsKey(Msg.METADATA_CONFIRM_RESULTS)){

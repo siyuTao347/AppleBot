@@ -1,4 +1,13 @@
 -------------------------------------------------------------------------------
 Test set: com.example.AppleBot.config.TrainMcpConfigTest
 -------------------------------------------------------------------------------
-Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.example.AppleBot.config.TrainMcpConfigTest
+Tests run: 3, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.086 s <<< FAILURE! -- in com.example.AppleBot.config.TrainMcpConfigTest
+com.example.AppleBot.config.TrainMcpConfigTest.testTrainMcpConfig -- Time elapsed: 0.082 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 未拉取到任何12306 工具，请检查 URL 或鉴权头 ==> expected: <false> but was: <true>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertFalse.failNotFalse(AssertFalse.java:69)
+	at org.junit.jupiter.api.AssertFalse.assertFalse(AssertFalse.java:41)
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:255)
+	at com.example.AppleBot.config.TrainMcpConfigTest.testTrainMcpConfig(TrainMcpConfigTest.java:48)
+

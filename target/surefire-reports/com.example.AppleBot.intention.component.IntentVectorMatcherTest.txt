@@ -1,0 +1,13 @@
+-------------------------------------------------------------------------------
+Test set: com.example.AppleBot.intention.component.IntentVectorMatcherTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 9.020 s <<< FAILURE! -- in com.example.AppleBot.intention.component.IntentVectorMatcherTest
+com.example.AppleBot.intention.component.IntentVectorMatcherTest.test_realDatabase_integration -- Time elapsed: 8.845 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 真实环境检索 '帮我申请下周去北京出差' 应当成功命中 ==> expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:69)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:41)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:228)
+	at com.example.AppleBot.intention.component.IntentVectorMatcherTest.test_realDatabase_integration(IntentVectorMatcherTest.java:214)
+

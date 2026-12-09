@@ -27,15 +27,21 @@ public class TravelBookingTools {
     public static final String CANCEL_BOOKING = "cancel_booking_tool";
     public static final String QUERY_MY_BOOKINGS = "query_my_bookings_tool";
 
+    public static final String PARAM_ORDER_NO = "order_no";
+    public static final String PARAM_BOOKING_TYPE = "booking_type";
+    public static final String PARAM_ITEM_TITLE = "item_title";
+    public static final String PARAM_AMOUNT = "amount";
+    public static final String PARAM_BOOKING_NO = "booking_no";
+
     private final TravelBookingOrderService travelBookingOrderService;
 
     @Tool(name = BOOK_TRAVEL, description = "为关联差旅单办理单笔机票或酒店预订，并生成预订订单（返回系统预订号 booking_no 及外部单号）。属于高风险状态变更操作，仅在用户已明确确认方案或授权下单后调用；不可对已取消的差旅单下单。")
     public String bookTravelTool(
             RuntimeContext ctx,
-            @ToolParam(name = "order_no", description = "关联差旅单号，须为有效且未取消的差旅单，如：TRV-20261128-0001") String orderNo,
-            @ToolParam(name = "booking_type", description = "预订类型枚举值，严格传 FLIGHT（机票）、TRAIN（火车票）或 HOTEL（酒店）") String bookingType,
-            @ToolParam(name = "item_title", description = "预订项完整描述（不超过 255 字符），如：MU5101 北京-上海 经济舱 或 上海静安协议酒店标准间 2 晚") String itemTitle,
-            @ToolParam(name = "amount", description = "订单金额（单位：元，须为大于 0 的纯数字字符串，如：1180.00，不含货币符号）") String amount) {
+            @ToolParam(name = PARAM_ORDER_NO, description = "关联差旅单号，须为有效且未取消的差旅单，如：TRV-20261128-0001") String orderNo,
+            @ToolParam(name = PARAM_BOOKING_TYPE, description = "预订类型枚举值，严格传 FLIGHT（机票）、TRAIN（火车票）或 HOTEL（酒店）") String bookingType,
+            @ToolParam(name = PARAM_ITEM_TITLE, description = "预订项完整描述（不超过 255 字符），如：MU5101 北京-上海 经济舱 或 上海静安协议酒店标准间 2 晚") String itemTitle,
+            @ToolParam(name = PARAM_AMOUNT, description = "订单金额（单位：元，须为大于 0 的纯数字字符串，如：1180.00，不含货币符号）") String amount) {
         if (ctx == null || !StringUtils.hasText(ctx.getUserId())) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -72,7 +78,7 @@ public class TravelBookingTools {
     @Tool(name = CANCEL_BOOKING, description = "取消本人名下处于已确认（CONFIRMED）状态的机票或酒店预订订单。属于高风险不可逆操作，调用前须先通过 query_my_bookings_tool 核实 booking_no，并确认用户明确要求取消。")
     public String cancelBookingTool(
             RuntimeContext ctx,
-            @ToolParam(name = "booking_no", description = "待取消的系统预订编号，格式如：BKG-20261203-XXXXXXXX") String bookingNo) {
+            @ToolParam(name = PARAM_BOOKING_NO, description = "待取消的系统预订编号，格式如：BKG-20261203-XXXXXXXX") String bookingNo) {
         if (ctx == null || !StringUtils.hasText(ctx.getUserId())) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -87,7 +93,7 @@ public class TravelBookingTools {
     @Tool(name = QUERY_MY_BOOKINGS, description = "查询本人名下的机票与酒店预订记录（按创建时间倒序，最多返回 50 条），返回预订号（booking_no）、关联差旅单号、类型、预订内容、金额与订单状态；传入 order_no 可按指定差旅单过滤。")
     public String queryMyBookingsTool(
             RuntimeContext ctx,
-            @ToolParam(name = "order_no", required = false, description = "可选，用于过滤的关联差旅单号，如：TRV-20261128-0001；不传则查询本人全部预订") String orderNo) {
+            @ToolParam(name = PARAM_ORDER_NO, required = false, description = "可选，用于过滤的关联差旅单号，如：TRV-20261128-0001；不传则查询本人全部预订") String orderNo) {
         if (ctx == null || !StringUtils.hasText(ctx.getUserId())) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }

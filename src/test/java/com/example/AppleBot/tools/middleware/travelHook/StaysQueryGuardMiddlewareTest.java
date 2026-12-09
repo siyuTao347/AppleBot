@@ -4,6 +4,7 @@ import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.ToolResultEndEvent;
+import io.agentscope.core.event.ToolResultTextDeltaEvent;
 import io.agentscope.core.message.ToolResultState;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.ActingInput;
@@ -355,5 +356,40 @@ class StaysQueryGuardMiddlewareTest {
         verify(reasoningNext).apply(captor.capture());
         assertEquals(List.of("search_flights", "book_travel_tool"),
                 captor.getValue().tools().stream().map(ToolSchema::getName).toList());
+    }
+
+    @Test
+    @DisplayName("规则 4d：stays-mcp 返回 HTTP 429 软错误且 state=SUCCESS 时同样计入失败并触发熔断")
+    @SuppressWarnings("unchecked")
+    void softFailurePayload_http429WithSuccessState_tripsCircuitBreaker() {
+        RBucket<Object> dedupeBucket = mock(RBucket.class);
+        RRateLimiter rateLimiter = mock(RRateLimiter.class);
+        RAtomicLong failCounter = mock(RAtomicLong.class);
+        RBucket<Object> circuitBucket = mock(RBucket.class);
+        when(redissonClient.getBucket(anyString(), eq(StringCodec.INSTANCE))).thenReturn(dedupeBucket);
+        when(dedupeBucket.setIfAbsent("1", Duration.ofSeconds(30))).thenReturn(true);
+        when(redissonClient.getRateLimiter("applebot:mcp:stays:rate:global")).thenReturn(rateLimiter);
+        when(rateLimiter.tryAcquire()).thenReturn(true);
+        when(redissonClient.getAtomicLong("applebot:mcp:stays:cb:failures")).thenReturn(failCounter);
+        when(redissonClient.getBucket("applebot:mcp:stays:cb:open", StringCodec.INSTANCE)).thenReturn(circuitBucket);
+        when(failCounter.incrementAndGet()).thenReturn(3L);
+
+        ToolUseBlock call = new ToolUseBlock("soft1", "get_hotel_details",
+                Map.of("entity_key", "hotel-1", "currency", "CNY",
+                        "check_in", LocalDate.now(CHINA_ZONE).plusDays(2).toString(),
+                        "check_out", LocalDate.now(CHINA_ZONE).plusDays(4).toString()));
+        ToolResultTextDeltaEvent delta = new ToolResultTextDeltaEvent(
+                "r2", "soft1", "get_hotel_details",
+                "{\"success\":false,\"error\":\"TransientBatchExecuteError: HTTP 429 from endpoint\",\"hotel\":null}");
+        ToolResultEndEvent softSuccessEnd = new ToolResultEndEvent(
+                "r2", "soft1", "get_hotel_details", ToolResultState.SUCCESS);
+        when(actingNext.apply(any())).thenReturn(Flux.just(delta, softSuccessEnd));
+
+        middleware.onActing(agent, context, new ActingInput(List.of(call)), actingNext)
+                .collectList()
+                .block(TEST_TIMEOUT);
+
+        verify(circuitBucket, timeout(2000)).set("1", Duration.ofSeconds(60));
+        verify(failCounter, timeout(2000)).delete();
     }
 }

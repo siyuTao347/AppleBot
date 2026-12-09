@@ -5,11 +5,13 @@ import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.record.ActiveTurn;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.FeishuCardAction;
+import com.example.AppleBot.enums.FeishuRedisKey;
 import com.example.AppleBot.enums.FeishuReplyText;
 import com.example.AppleBot.enums.FeishuToastType;
 import com.example.AppleBot.enums.TravelOrderStatus;
 import com.example.AppleBot.service.TravelOrderService;
 import com.example.AppleBot.service.UserAccountService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.event.cardcallback.model.CallBackAction;
 import com.lark.oapi.event.cardcallback.model.CallBackContext;
 import com.lark.oapi.event.cardcallback.model.CallBackOperator;
@@ -22,14 +24,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.redisson.api.RBucket;
+import org.redisson.api.RTopic;
+import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -37,10 +45,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 class TravelOrderCardFlowTest {
@@ -54,6 +62,10 @@ class TravelOrderCardFlowTest {
     @Mock
     private TravelOrderService travelOrderService;
 
+    @Mock
+    private RedissonClient redissonClient;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private FeiShuChannel channel;
 
     @BeforeEach
@@ -61,6 +73,7 @@ class TravelOrderCardFlowTest {
         channel = new FeiShuChannel(new AppleBotProperties());
         ReflectionTestUtils.setField(channel, "userAccountService", userAccountService);
         ReflectionTestUtils.setField(channel, "travelOrderService", travelOrderService);
+        ReflectionTestUtils.setField(channel, "redissonClient", redissonClient);
     }
 
     @Test
@@ -129,11 +142,14 @@ class TravelOrderCardFlowTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void stopCannotInterruptAnotherUsersTurn() {
+    void stopCannotInterruptAnotherUsersTurn() throws Exception {
         HarnessGateway gateway = mock(HarnessGateway.class);
         channel.init(gateway);
-        Map<String, ActiveTurn> active = (Map<String, ActiveTurn>) ReflectionTestUtils.getField(channel, "activeTurnMap");
-        active.put("t1", new ActiveTurn("masterAgent", "2", "gw-s2"));
+        RBucket<Object> activeBucket = mock(RBucket.class);
+        when(redissonClient.getBucket(FeishuRedisKey.ACTIVE_TURN.key("t1"), StringCodec.INSTANCE))
+                .thenReturn(activeBucket);
+        when(activeBucket.get()).thenReturn(
+                objectMapper.writeValueAsString(new ActiveTurn("masterAgent", "2", "gw-s2")));
         when(userAccountService.resolveOrBindFeishuUser(eq(OPEN_ID), any()))
                 .thenReturn(Optional.of(UserAccount.builder().userId(1L).build()));
         P2CardActionTrigger trigger = buildTrigger(FeishuCardAction.STOP.getCode(), ORDER_NO, null, null, null);
@@ -145,13 +161,18 @@ class TravelOrderCardFlowTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void stopUsesTheOwnersRuntimeSession() {
+    void stopUsesTheOwnersRuntimeSessionOnExecutingNode() throws Exception {
         HarnessGateway gateway = mock(HarnessGateway.class);
         HarnessAgent master = mock(HarnessAgent.class);
         channel.init(gateway);
         when(gateway.findAgent("masterAgent")).thenReturn(master);
-        Map<String, ActiveTurn> active = (Map<String, ActiveTurn>) ReflectionTestUtils.getField(channel, "activeTurnMap");
-        active.put("t1", new ActiveTurn("masterAgent", "1", "gw-s1"));
+        RBucket<Object> activeBucket = mock(RBucket.class);
+        when(redissonClient.getBucket(FeishuRedisKey.ACTIVE_TURN.key("t1"), StringCodec.INSTANCE))
+                .thenReturn(activeBucket);
+        when(activeBucket.get()).thenReturn(
+                objectMapper.writeValueAsString(new ActiveTurn("masterAgent", "1", "gw-s1")));
+        Set<String> localTurns = (Set<String>) ReflectionTestUtils.getField(channel, "localRunningTurnIds");
+        localTurns.add("t1");
         when(userAccountService.resolveOrBindFeishuUser(eq(OPEN_ID), any()))
                 .thenReturn(Optional.of(UserAccount.builder().userId(1L).build()));
         P2CardActionTrigger trigger = buildTrigger(FeishuCardAction.STOP.getCode(), ORDER_NO, null, null, null);
@@ -159,6 +180,58 @@ class TravelOrderCardFlowTest {
                 FeishuCardAction.STOP.getCode(), FeishuCardAction.TURN_ID_KEY, "t1"));
         channel.onCardAction(trigger);
         verify(master).interrupt("1", "gw-s1");
+    }
+
+    @Test
+    @DisplayName("STOP 回调落在非执行节点时，通过 Redis Pub/Sub 广播中断信号")
+    @SuppressWarnings("unchecked")
+    void stopBroadcastsInterruptWhenTurnRunsOnAnotherNode() throws Exception {
+        HarnessGateway gateway = mock(HarnessGateway.class);
+        channel.init(gateway);
+        RBucket<Object> activeBucket = mock(RBucket.class);
+        RTopic topic = mock(RTopic.class);
+        when(redissonClient.getBucket(FeishuRedisKey.ACTIVE_TURN.key("t-remote"), StringCodec.INSTANCE))
+                .thenReturn(activeBucket);
+        when(activeBucket.get()).thenReturn(
+                objectMapper.writeValueAsString(new ActiveTurn("masterAgent", "1", "gw-remote")));
+        when(redissonClient.getTopic(FeishuRedisKey.TURN_INTERRUPT_TOPIC.getPrefix(), StringCodec.INSTANCE))
+                .thenReturn(topic);
+        when(userAccountService.resolveOrBindFeishuUser(eq(OPEN_ID), any()))
+                .thenReturn(Optional.of(UserAccount.builder().userId(1L).build()));
+
+        P2CardActionTrigger trigger = buildTrigger(FeishuCardAction.STOP.getCode(), ORDER_NO, null, null, null);
+        trigger.getEvent().getAction().setValue(Map.of(FeishuCardAction.ACTION_KEY,
+                FeishuCardAction.STOP.getCode(), FeishuCardAction.TURN_ID_KEY, "t-remote"));
+
+        P2CardActionTriggerResponse resp = channel.onCardAction(trigger);
+        assertEquals(FeishuReplyText.STOPPING.getText(), resp.getToast().getContent());
+        verifyNoInteractions(gateway);
+
+        ArgumentCaptor<String> payloadCaptor = ArgumentCaptor.forClass(String.class);
+        verify(topic).publish(payloadCaptor.capture());
+        assertTrue(payloadCaptor.getValue().contains("t-remote"));
+        assertTrue(payloadCaptor.getValue().contains("gw-remote"));
+    }
+
+    @Test
+    @DisplayName("执行节点收到跨节点中断广播时仅中断本机正在运行的 turnId")
+    @SuppressWarnings("unchecked")
+    void onInterruptSignal_interruptsOnlyLocallyRunningTurn() {
+        HarnessGateway gateway = mock(HarnessGateway.class);
+        HarnessAgent master = mock(HarnessAgent.class);
+        channel.init(gateway);
+        when(gateway.findAgent("masterAgent")).thenReturn(master);
+
+        Set<String> localTurns = (Set<String>) ReflectionTestUtils.getField(channel, "localRunningTurnIds");
+        localTurns.add("t-local");
+
+        // 非本机执行的轮次应忽略
+        channel.onInterruptSignal("{\"turnId\":\"t-other\",\"agentId\":\"masterAgent\",\"userId\":\"1\",\"sessionId\":\"gw-other\"}");
+        verifyNoInteractions(master);
+
+        // 本机执行的轮次应触发中断
+        channel.onInterruptSignal("{\"turnId\":\"t-local\",\"agentId\":\"masterAgent\",\"userId\":\"1\",\"sessionId\":\"gw-local\"}");
+        verify(master).interrupt("1", "gw-local");
     }
 
     private P2CardActionTrigger buildTrigger(String actionCode,

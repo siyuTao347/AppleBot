@@ -14,7 +14,7 @@ import java.time.Duration;
 @Configuration
 public class StaysMcpConfig {
 
-    static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(20);
+    static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(45);
     static final Duration INIT_TIMEOUT = Duration.ofSeconds(30);
 
     @Bean(destroyMethod = "close")

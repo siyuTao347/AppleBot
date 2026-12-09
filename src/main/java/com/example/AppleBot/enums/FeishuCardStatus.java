@@ -14,6 +14,8 @@ public enum FeishuCardStatus {
     STOPPED("已停止"),
     FAILED("生成中断"),
     SUMMARIZING("正在汇总结果"),
+    WAITING_CONFIRM("等待确认执行"),
+    WAITING_INPUT("等待补充信息"),
     COMPLETED("已完成");
 
     private final String text;

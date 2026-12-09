@@ -3,10 +3,7 @@ package com.example.AppleBot.config;
 import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
-import com.example.AppleBot.tools.ItineraryPlanTools;
-import com.example.AppleBot.tools.TravelBookingTools;
-import com.example.AppleBot.tools.TravelOrderTools;
-import com.example.AppleBot.tools.TravelPolicyTools;
+import com.example.AppleBot.tools.*;
 import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddleware;
@@ -16,8 +13,10 @@ import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import com.example.AppleBot.tools.spi.TravelPolicyProvider;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.model.Model;
+import io.agentscope.core.permission.PermissionBehavior;
 import io.agentscope.core.permission.PermissionContextState;
 import io.agentscope.core.permission.PermissionMode;
+import io.agentscope.core.permission.PermissionRule;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.ConflictPolicy;
 import io.agentscope.core.tool.Toolkit;
@@ -39,13 +38,27 @@ public class SubAgentConfig {
     private final FlightQueryGuardMiddleware flightQueryGuardMiddleware;
     private final StaysQueryGuardMiddleware staysQueryGuardMiddleware;
     private final List<SubagentToolkitPlugin> toolkitPlugins;
+    private final AskUserTool askUserTool;
 
     public SubAgentConfig(
             Model model,
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
             List<SubagentToolkitPlugin> toolkitPlugins) {
-        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins);
+        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null);
+    }
+
+    public SubAgentConfig(
+            Model model,
+            AgentStateStore agentStateStore,
+            TravelOrderGuardMiddleware travelOrderGuardMiddleware,
+            TrainQueryGuardMiddleware trainQueryGuardMiddleware,
+            FlightQueryGuardMiddleware flightQueryGuardMiddleware,
+            StaysQueryGuardMiddleware staysQueryGuardMiddleware,
+            List<SubagentToolkitPlugin> toolkitPlugins) {
+        this(model, agentStateStore, travelOrderGuardMiddleware,
+                trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
+                toolkitPlugins, null);
     }
 
     @Autowired
@@ -56,7 +69,8 @@ public class SubAgentConfig {
             @Autowired(required = false) TrainQueryGuardMiddleware trainQueryGuardMiddleware,
             @Autowired(required = false) FlightQueryGuardMiddleware flightQueryGuardMiddleware,
             @Autowired(required = false) StaysQueryGuardMiddleware staysQueryGuardMiddleware,
-            @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins) {
+            @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins,
+            @Autowired(required = false) AskUserTool askUserTool) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
@@ -64,6 +78,7 @@ public class SubAgentConfig {
         this.flightQueryGuardMiddleware = flightQueryGuardMiddleware;
         this.staysQueryGuardMiddleware = staysQueryGuardMiddleware;
         this.toolkitPlugins = toolkitPlugins == null ? List.of() : List.copyOf(toolkitPlugins);
+        this.askUserTool = askUserTool;
     }
 
     @Bean
@@ -106,7 +121,7 @@ public class SubAgentConfig {
                                 # 核心职责与工具使用规范
                                 1. 申请差旅单（apply_trip_tool）：
                                    - 必填参数：start_city（出发城市）、end_city（到达城市）、start_date（出发日期，yyyy-MM-dd）；end_date 与 reason 为可选项。
-                                   - 若缺失必填信息，先向用户或上游上下文补问，禁止猜测或编造城市与日期。
+                                   - 若缺失必填信息，优先调用 ask_user 向用户补全（仅缺出发日期时用 ui_type="date"，同时缺城市/日期等多项信息时用 ui_type="form" 一次收集），禁止猜测或编造城市与日期。
                                    - 创建成功后生成 DRAFT（草稿）状态单据，系统会自动向用户发送飞书确认卡片，引导用户在卡片中核对并点击提交审批，或通过表单反馈修改。
                                 2. 修改差旅草稿（update_trip_tool）：
                                    - 仅支持修改处于 DRAFT（草稿）状态的差旅单，必须提供 order_no，并仅传入需要变更的字段。
@@ -146,7 +161,7 @@ public class SubAgentConfig {
                                    - 若审核返回 REJECTED，仅针对驳回意见修正方案后，最多重新保存并重审 1 轮，严禁无限循环修改。
                                 4. 汇总推荐与锁定方案（select_itinerary_plan_tool）：
                                    - 仅向主控助手或用户呈报审核状态为 PASSED 的方案，清晰列出方案编号（plan_no）、交通住宿要点与预估费用，供用户比较决策。
-                                   - 仅在用户明确选定某一已通过审核的方案后，调用 select_itinerary_plan_tool 锁定最终方案。
+                                   - 当存在 1～2 套 PASSED 候选方案待用户选定时，优先调用 ask_user（ui_type="select"，options 列出各候选方案编号与核心摘要）供用户直接点选；仅在用户明确选定后，再调用 select_itinerary_plan_tool 锁定最终方案。
 
                                 # 边界与规范
                                 - 严禁跳审直选或推荐未通过（PENDING / REJECTED）的方案。
@@ -178,15 +193,16 @@ public class SubAgentConfig {
                                        - currency 优先传 CNY；若工具返回其它币种（如 USD/EUR），须按工具实际返回的币种与金额如实呈现，禁止擅自按主观汇率改写为人民币。同一航线单次只发起一次必要查询，禁止排列组合并发刷接口触发限流。
                                        - fli MCP 仅支持查询航班与参考报价，不直接出票或锁座；用户确认航班与人民币金额后，再使用 book_travel_tool（booking_type 传 FLIGHT）生成系统预订记录（若报价非人民币，须先向用户确认折算后的人民币金额再下单）。
                                     2. 实时酒店查询（stays MCP，只读）：
-                                       - 需要查询真实酒店房源与参考房价时，优先调用 search_hotels 获取酒店列表（可结合 price_max、sort_by="LOWEST_PRICE" 筛选），用户选定目标酒店后再调用 get_hotel_details 查询具体房型与各渠道报价；仅在明确需要一次拉取多家详情时才调用 search_hotels_with_details（且 max_hotels 不超过 3）。
+                                       - 查询酒店列表或比价时只调用一次 search_hotels（可结合 price_max、sort_by="LOWEST_PRICE" 筛选），其返回的 display_price（currency="CNY"）即为当前可用的参考房价；仅在用户明确选定某一家酒店且确需查看房型/渠道报价时，才针对该酒店调用一次 get_hotel_details（避免连续多酒店拉详情或频繁使用 search_hotels_with_details）。
+                                       - 若 get_hotel_details 返回 rooms 为空或 currency 为 null（部分国内城市/酒店在 Google Hotels 暂无细分房型数据），应直接沿用 search_hotels 返回的 display_price 作为参考房价，并如实注明“当前仅返回列表参考均价，暂无细分房型明细”；若返回 HTTP 429 限流错误或 "success":false，立即停止重试并如实提示稍后再试。
                                        - 必须显式传入 currency="CNY"（工具默认为 USD）与 property_type="HOTELS"，单人出差传 adults=1（多人同行按实际人数传）；传入日期时必须成对传入 check_in 与 check_out（yyyy-MM-dd，离店晚于入住；若不确定当前日期且已挂载 get-current-date 可先获取）。
                                        - 筛选酒店时优先兼顾企业差旅住宿基准（一线城市一般不超过 700 元/晚、新一线及省会约 550 元/晚、其他城市约 450 元/晚），单次查询控制频次，避免并发刷接口；若返回外币价格须如实注明币种，禁止擅自换算。
-                                       - stays MCP 仅支持查询酒店与参考房价，不直接订房支付；用户确认具体酒店、房型、入离日期与人民币总价后，再使用 book_travel_tool（booking_type 传 HOTEL）生成系统预订记录。
+                                       - stays MCP 仅支持查询酒店与参考房价，不直接订房支付；用户确认具体酒店（或房型）、入离日期与人民币金额后，再使用 book_travel_tool（booking_type 传 HOTEL）生成系统预订记录。
                                     3. 下单前核验（前置强约束）：
                                        - 必须明确具备四项要素：关联差旅单号（order_no）、预订类型（booking_type，仅限 FLIGHT、TRAIN 或 HOTEL）、具体预订项描述（item_title，含班次/航线/酒店及房型/日期等）以及订单金额（amount，大于 0 的数字）。
-                                       - 信息缺失时先向上游或用户核实补充，严禁臆造班次、酒店名称、金额或差旅单号。
+                                       - 信息缺失或需用户在多个班次/酒店候选中择一时，可调用 ask_user（如 date、select、number）向用户补全，严禁臆造班次、酒店名称、金额或差旅单号。
                                     4. 办理预订（book_travel_tool）：
-                                       - 仅在用户已明确选定具体方案或清晰授权下单后，才可调用 book_travel_tool 执行下单。
+                                       - 仅在用户已明确选定具体方案或清晰授权下单后，才可调用 book_travel_tool 执行下单；该工具已受框架级操作确认（Permission ASK）强制保护，要素齐全时直接发起调用由系统弹出确认卡片即可，无需再用 ask_user 重复二次确认。
                                        - 若同时需要预订机票、火车票和酒店，应按 FLIGHT、TRAIN 与 HOTEL 分别下单，并在返回结果中完整同步预订号（booking_no）与外部单号。
                                     5. 查询与取消预订（query_my_bookings_tool / cancel_booking_tool）：
                                        - 查询本人名下预订时调用 query_my_bookings_tool（可按 order_no 过滤）。
@@ -200,6 +216,12 @@ public class SubAgentConfig {
                      // 12306 等未标 readOnlyHint 的 MCP 工具默认触发 HITL ASKING 暂停，飞书端无确认恢复闭环
                      .permissionContext(PermissionContextState.builder()
                              .mode(PermissionMode.BYPASS)
+                             .addAskRule(TravelBookingTools.BOOK_TRAVEL,
+                                     new PermissionRule(TravelBookingTools.BOOK_TRAVEL,
+                                             null,PermissionBehavior.ASK,
+                                             "booking-policy"))
+                             .addAskRule(TravelBookingTools.CANCEL_BOOKING,new PermissionRule(TravelBookingTools.CANCEL_BOOKING,null,
+                                     PermissionBehavior.ASK,"booking-policy"))
                              .build());
                     // 挂载 12306、机票与酒店 MCP 分布式校验中间件（参数/差标校验、并发拦截、Redis 防抖限流与熔断）
                     if (trainQueryGuardMiddleware != null) {
@@ -249,12 +271,16 @@ public class SubAgentConfig {
 
     private HarnessAgent.Builder baseSubagentBuilder(BotAgentEnum agentEnum,
                                                      String sysPrompt, Object... tools) {
+        Toolkit toolkit = buildToolkit(agentEnum, tools);
+        if (askUserTool != null) {
+            toolkit.registerTool(askUserTool);
+        }
         return HarnessAgent.builder()
                 .agentId(agentEnum.getAgentId())
                 .name(agentEnum.getAgentId())
                 .sysPrompt(sysPrompt)
                 .model(model)
-                .toolkit(buildToolkit(agentEnum, tools))
+                .toolkit(toolkit)
                 .stateStore(agentStateStore)
                 .maxRetries(2)
                 .disableShellTool()
@@ -262,6 +288,7 @@ public class SubAgentConfig {
                 .disableSubagents()
                 .disableMemoryTools()
                 .disableMemoryHooks()
+                .enablePendingToolRecovery(true)
                 .disableWorkspaceContext()
                 .disableTranscript();
     }

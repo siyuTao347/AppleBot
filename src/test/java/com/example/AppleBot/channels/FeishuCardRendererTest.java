@@ -4,6 +4,7 @@ import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.enums.FeishuCardElement;
 import com.example.AppleBot.enums.FeishuCardStatus;
 import com.example.AppleBot.enums.ChatTurnStatus;
+import com.example.AppleBot.entity.record.PendingHitlPrompt;
 import com.example.AppleBot.entity.record.RenderedReply;
 import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,13 +23,22 @@ import com.lark.oapi.service.im.ImService;
 import com.lark.oapi.service.im.v1.model.ReplyMessageReq;
 import com.lark.oapi.service.im.v1.model.ReplyMessageResp;
 import com.lark.oapi.service.im.v1.resource.Message;
+import io.agentscope.core.event.AgentEndEvent;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.AgentResultEvent;
 import io.agentscope.core.event.AgentStartEvent;
 import io.agentscope.core.event.CustomEvent;
+import io.agentscope.core.event.RequireExternalExecutionEvent;
+import io.agentscope.core.event.RequireUserConfirmEvent;
 import io.agentscope.core.event.TextBlockDeltaEvent;
 import io.agentscope.core.event.ToolCallStartEvent;
 import io.agentscope.core.event.ToolResultEndEvent;
 import io.agentscope.core.event.ToolResultTextDeltaEvent;
+import io.agentscope.core.message.GenerateReason;
+import io.agentscope.core.message.Msg;
+import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.message.ToolResultState;
+import io.agentscope.core.message.ToolUseBlock;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import reactor.core.publisher.Flux;
@@ -36,8 +46,12 @@ import reactor.core.publisher.Flux;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -226,6 +240,84 @@ class FeishuCardRendererTest {
                 FeishuCardElement.TASK_LIST.getElementId(),
                 FeishuCardElement.CONTENT.getElementId(),
                 FeishuCardElement.STOP_BUTTON.getElementId()), elementIds);
+    }
+
+    @Test
+    void renderStream_capturesSubagentConfirmAndStopsMasterStreamAtChildEnd() throws Exception {
+        CardElement cardElementResource = mock(CardElement.class);
+        Client client = mockFeishuClient("card_confirm", cardElementResource);
+
+        String sourcePath = "gw-s1/bookingAgent";
+        AgentStartEvent childStart = (AgentStartEvent) new AgentStartEvent("sub-book-99", "r_sub", "bookingAgent")
+                .withSource(sourcePath);
+        ToolUseBlock bookCall = new ToolUseBlock(
+                "call_book_1",
+                "book_travel_tool",
+                Map.of("order_no", "TRV-1", "amount", "980"),
+                null);
+        RequireUserConfirmEvent confirmEvent = (RequireUserConfirmEvent) new RequireUserConfirmEvent(
+                "r_sub", List.of(bookCall)).withSource(sourcePath);
+        AgentEndEvent childEnd = (AgentEndEvent) new AgentEndEvent("r_sub").withSource(sourcePath);
+
+        AtomicBoolean masterContinuedAfterPause = new AtomicBoolean(false);
+        Flux<AgentEvent> events = Flux.concat(
+                Flux.just(childStart, confirmEvent, childEnd),
+                Flux.defer(() -> {
+                    masterContinuedAfterPause.set(true);
+                    return Flux.just(new TextBlockDeltaEvent("r_master", "b1", "主控不应继续生成这段内容"));
+                }));
+
+        RenderedReply reply = new FeishuCardRenderer(client, new ObjectMapper()).renderStream("msg_confirm", events);
+
+        assertFalse(masterContinuedAfterPause.get());
+        assertEquals(ChatTurnStatus.SUSPENDED, reply.status());
+        assertNotNull(reply.pendingHitl());
+        assertEquals(PendingHitlPrompt.Kind.CONFIRM, reply.pendingHitl().kind());
+        assertEquals("bookingAgent", reply.pendingHitl().targetAgentId());
+        assertEquals("sub-book-99", reply.pendingHitl().targetSessionId());
+        assertEquals("call_book_1", reply.pendingHitl().toolCall().getId());
+
+        ArgumentCaptor<ContentCardElementReq> captor = ArgumentCaptor.forClass(ContentCardElementReq.class);
+        verify(cardElementResource, org.mockito.Mockito.atLeastOnce()).content(captor.capture());
+        List<ContentCardElementReq> updates = captor.getAllValues();
+        assertEquals(FeishuCardStatus.WAITING_CONFIRM.getText(),
+                updates.getLast().getContentCardElementReqBody().getContent());
+        assertTrue(updates.stream().noneMatch(r ->
+                FeishuCardStatus.SUMMARIZING.getText().equals(r.getContentCardElementReqBody().getContent())));
+    }
+
+    @Test
+    void renderStream_capturesRootAskUserAndSetsWaitingInputStatus() throws Exception {
+        CardElement cardElementResource = mock(CardElement.class);
+        Client client = mockFeishuClient("card_ask", cardElementResource);
+
+        ToolUseBlock askCall = new ToolUseBlock(
+                "call_ask_1",
+                "ask_user",
+                Map.of("question", "请选择出发日期", "ui_type", "date"),
+                null);
+        RequireExternalExecutionEvent externalEvent = new RequireExternalExecutionEvent("r1", List.of(askCall));
+        AgentResultEvent resultEvent = new AgentResultEvent(Msg.builder()
+                .role(MsgRole.ASSISTANT)
+                .generateReason(GenerateReason.TOOL_SUSPENDED)
+                .content(askCall)
+                .build());
+
+        RenderedReply reply = new FeishuCardRenderer(client, new ObjectMapper())
+                .renderStream("msg_ask", Flux.just(externalEvent, resultEvent));
+
+        assertEquals(ChatTurnStatus.SUSPENDED, reply.status());
+        assertEquals("需要您补充信息：请选择出发日期", reply.text());
+        assertNotNull(reply.pendingHitl());
+        assertEquals(PendingHitlPrompt.Kind.ASK_USER, reply.pendingHitl().kind());
+        assertNull(reply.pendingHitl().targetAgentId());
+        assertNull(reply.pendingHitl().targetSessionId());
+        assertEquals("call_ask_1", reply.pendingHitl().toolCall().getId());
+
+        ArgumentCaptor<ContentCardElementReq> captor = ArgumentCaptor.forClass(ContentCardElementReq.class);
+        verify(cardElementResource, times(2)).content(captor.capture());
+        assertEquals(FeishuCardStatus.WAITING_INPUT.getText(),
+                captor.getAllValues().getLast().getContentCardElementReqBody().getContent());
     }
 
     private Client mockFeishuClient(String cardId, CardElement cardElementResource) throws Exception {

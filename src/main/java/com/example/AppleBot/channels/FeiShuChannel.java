@@ -6,10 +6,13 @@ import com.example.AppleBot.entity.pojo.ChatSession;
 import com.example.AppleBot.entity.pojo.ChatTurn;
 import com.example.AppleBot.entity.record.ActiveTurn;
 import com.example.AppleBot.entity.record.ChatTurnContext;
+import com.example.AppleBot.entity.record.PendingHitlPrompt;
+import com.example.AppleBot.entity.record.PendingInteraction;
 import com.example.AppleBot.entity.record.RenderedReply;
 import com.example.AppleBot.entity.record.FeishuContactInfo;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
+import com.example.AppleBot.enums.AskUserUiType;
 import com.example.AppleBot.enums.BotChannelEnum;
 import com.example.AppleBot.enums.ChatTurnStatus;
 import com.example.AppleBot.enums.FeishuCardAction;
@@ -23,6 +26,7 @@ import com.example.AppleBot.enums.TravelOrderStatus;
 import com.example.AppleBot.service.TravelOrderService;
 import com.example.AppleBot.service.ConversationService;
 import com.example.AppleBot.service.UserAccountService;
+import com.example.AppleBot.tools.AskUserTool;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
 import com.lark.oapi.event.EventDispatcher;
@@ -42,9 +46,13 @@ import com.lark.oapi.service.im.v1.model.ReplyMessageReq;
 import com.lark.oapi.service.im.v1.model.ReplyMessageReqBody;
 import com.lark.oapi.service.im.v1.model.ReplyMessageResp;
 import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.ConfirmResult;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
+import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolResultBlock;
+import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.gateway.Gateway;
 import io.agentscope.harness.agent.gateway.HarnessGateway;
@@ -55,16 +63,21 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RBucket;
+import org.redisson.api.RTopic;
 import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -87,9 +100,24 @@ public class FeiShuChannel implements Channel {
     private TravelOrderService travelOrderService;
     @Resource
     private ConversationService conversationService;
+    @Resource
+    private AgentStateStore agentStateStore;
     public static final String CHANNEL_ID = BotChannelEnum.FEISHU.getChannelId();
     private static final String GATEWAY_SESSION_PREFIX = "gw-";
+    private static final String CARD_EVENT_SOURCE_PREFIX = "card:";
+    private static final String KEY_SEPARATOR = ":";
+    private static final String FEISHU_USER_ID_TYPE_OPEN_ID = "open_id";
+    private static final String DEDUP_MARKER = "1";
+    private static final String MULTI_SELECT_DELIMITER = "、";
+    private static final String WHITESPACE_REGEX = "\\s+";
+    private static final String NEWLINE = "\n";
+    private static final String DOUBLE_NEWLINE = "\n\n";
+    private static final int DATE_PREFIX_LENGTH = 10;
+    private static final int DATE_DASH_FIRST_INDEX = 4;
+    private static final int DATE_DASH_SECOND_INDEX = 7;
+    private static final char DATE_SEPARATOR = '-';
     private static final long CONVERSATION_LOCK_WAIT_SECONDS = 5;
+    private static final long SHUTDOWN_AWAIT_SECONDS = 30;
     private final AppleBotProperties properties;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final ChannelConfig config =
@@ -100,9 +128,12 @@ public class FeiShuChannel implements Channel {
     private final ChannelRouter router = new ChannelRouter(BotAgentEnum.MASTER.getAgentId());
     private final ExecutorService executor =
             newVirtualThreadPerTaskExecutor();
-    private final Map<String , ActiveTurn> activeTurnMap = new ConcurrentHashMap<>();
+    // 仅记录当前节点正在执行的 turnId，用于响应跨节点 STOP 广播并精准确认执行机
+    private final Set<String> localRunningTurnIds = ConcurrentHashMap.newKeySet();
 
     private volatile Gateway gateway;
+    private volatile boolean acceptingEvents = true;
+    private volatile Integer interruptListenerId;
     private Client apiClient;
     private com.lark.oapi.ws.Client wsClient;
     @Override
@@ -142,6 +173,7 @@ public class FeiShuChannel implements Channel {
         });
         EventDispatcher dispatcher =
                 builder.build();
+        subscribeInterruptTopic();
         wsClient = new
                 com.lark.oapi.ws.Client.Builder(
                 properties.getAppId(), properties.getAppSecret())
@@ -150,6 +182,32 @@ public class FeiShuChannel implements Channel {
         new Thread(wsClient::start, BotChannelEnum.FEISHU.getWsThreadName())
                 .start();
         log.info("FeishuChannel 长连接已启动");
+    }
+
+    void subscribeInterruptTopic() {
+        if (redissonClient == null || interruptListenerId != null) {
+            return;
+        }
+        RTopic topic = redissonClient.getTopic(
+                FeishuRedisKey.TURN_INTERRUPT_TOPIC.getPrefix(), StringCodec.INSTANCE);
+        if (topic != null) {
+            interruptListenerId = topic.addListener(String.class, (channel, msg) -> onInterruptSignal(msg));
+        }
+    }
+
+    void onInterruptSignal(String payload) {
+        if (!StringUtils.hasText(payload)) {
+            return;
+        }
+        try {
+            TurnInterruptSignal signal = objectMapper.readValue(payload, TurnInterruptSignal.class);
+            if (!StringUtils.hasText(signal.turnId()) || !localRunningTurnIds.contains(signal.turnId())) {
+                return;
+            }
+            interruptLocalAgent(new ActiveTurn(signal.agentId(), signal.userId(), signal.sessionId()));
+        } catch (Exception e) {
+            log.warn("解析跨节点中断信号失败: {}", e.getMessage());
+        }
     }
     P2CardActionTriggerResponse onCardAction(P2CardActionTrigger event) {
         String eventId = event != null && event.getHeader() != null
@@ -179,11 +237,23 @@ public class FeiShuChannel implements Channel {
                     openId, chatId, openMessageId, readStringValue(value, FeishuCardAction.ORDER_NO_KEY), formValue,
                     eventId != null ? eventId : UUID.randomUUID().toString());
         }
+        String interactionId = readStringValue(value, FeishuCardAction.INTERACTION_ID_KEY);
+        if (FeishuCardAction.CONFIRM_TOOL.matches(action) || FeishuCardAction.REJECT_TOOL.matches(action)) {
+            boolean confirmed = FeishuCardAction.CONFIRM_TOOL.matches(action);
+            return handleConfirmToolAction(
+                    openId, chatId, openMessageId, interactionId, confirmed,
+                    eventId != null ? eventId : UUID.randomUUID().toString());
+        }
+        if (FeishuCardAction.SUBMIT_ASK_USER.matches(action)) {
+            return handleSubmitAskUserAction(
+                    openId, chatId, openMessageId, interactionId, value, formValue,
+                    eventId != null ? eventId : UUID.randomUUID().toString());
+        }
         return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.ACTION_RECEIVED.getText(), null);
     }
 
     private P2CardActionTriggerResponse handleStopAction(String turnId, String openId) {
-        ActiveTurn turn = activeTurnMap.get(turnId);
+        ActiveTurn turn = loadActiveTurn(turnId);
         if (turn == null) {
             return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.TURN_ENDED.getText(), null);
         }
@@ -192,6 +262,15 @@ public class FeiShuChannel implements Channel {
             return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.TURN_ENDED.getText(), null);
         }
         log.info("收到停止请求: turnId={}, turn={}", turnId, turn);
+        if (localRunningTurnIds.contains(turnId)) {
+            interruptLocalAgent(turn);
+        } else {
+            publishInterruptSignal(turnId, turn);
+        }
+        return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.STOPPING.getText(), null);
+    }
+
+    private void interruptLocalAgent(ActiveTurn turn) {
         if (gateway instanceof HarnessGateway harnessGateway) {
             HarnessAgent agent = harnessGateway.findAgent(turn.agentId());
             if (agent != null) {
@@ -200,8 +279,76 @@ public class FeiShuChannel implements Channel {
                 log.warn("not found agent for agentId={}", turn.agentId());
             }
         }
-        return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.STOPPING.getText(), null);
     }
+
+    private void publishInterruptSignal(String turnId, ActiveTurn turn) {
+        if (redissonClient == null) {
+            return;
+        }
+        try {
+            RTopic topic = redissonClient.getTopic(
+                    FeishuRedisKey.TURN_INTERRUPT_TOPIC.getPrefix(), StringCodec.INSTANCE);
+            if (topic != null) {
+                String payload = objectMapper.writeValueAsString(
+                        new TurnInterruptSignal(turnId, turn.agentId(), turn.userId(), turn.sessionId()));
+                topic.publish(payload);
+            }
+        } catch (Exception e) {
+            log.warn("发送跨节点中断广播失败: turnId={}, err={}", turnId, e.getMessage());
+        }
+    }
+
+    private void registerActiveTurn(String turnId, ActiveTurn turn) {
+        localRunningTurnIds.add(turnId);
+        if (redissonClient == null) {
+            return;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    FeishuRedisKey.ACTIVE_TURN.key(turnId), StringCodec.INSTANCE);
+            if (bucket != null) {
+                bucket.set(objectMapper.writeValueAsString(turn), FeishuRedisKey.ACTIVE_TURN.getTtl());
+            }
+        } catch (Exception e) {
+            log.warn("写入分布式活跃轮次失败: turnId={}, err={}", turnId, e.getMessage());
+        }
+    }
+
+    private ActiveTurn loadActiveTurn(String turnId) {
+        if (!StringUtils.hasText(turnId) || redissonClient == null) {
+            return null;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    FeishuRedisKey.ACTIVE_TURN.key(turnId), StringCodec.INSTANCE);
+            if (bucket == null) {
+                return null;
+            }
+            String json = bucket.get();
+            return StringUtils.hasText(json) ? objectMapper.readValue(json, ActiveTurn.class) : null;
+        } catch (Exception e) {
+            log.warn("读取分布式活跃轮次失败: turnId={}, err={}", turnId, e.getMessage());
+            return null;
+        }
+    }
+
+    private void clearActiveTurn(String turnId) {
+        localRunningTurnIds.remove(turnId);
+        if (redissonClient == null) {
+            return;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    FeishuRedisKey.ACTIVE_TURN.key(turnId), StringCodec.INSTANCE);
+            if (bucket != null) {
+                bucket.delete();
+            }
+        } catch (Exception e) {
+            log.warn("清理分布式活跃轮次失败: turnId={}, err={}", turnId, e.getMessage());
+        }
+    }
+
+    private record TurnInterruptSignal(String turnId, String agentId, String userId, String sessionId) {}
 
     private P2CardActionTriggerResponse handleConfirmTravelOrderAction(String openId, String orderNo) {
         if (!StringUtils.hasText(orderNo)) {
@@ -258,11 +405,11 @@ public class FeiShuChannel implements Channel {
                     TravelOrderCardBuilder.buildStatusReadonlyCard(order, FeishuReplyText.TRAVEL_ORDER_NOT_DRAFT.getText()));
         }
 
-        if (StringUtils.hasText(chatId) && StringUtils.hasText(openMessageId)) {
+        if (acceptingEvents && StringUtils.hasText(chatId) && StringUtils.hasText(openMessageId)) {
             String feedbackPrompt = buildFeedbackPrompt(orderNo, feedback);
             executor.submit(() -> {
                 try {
-                    handleAsync(chatId, openId, openMessageId, feedbackPrompt, "card:" + eventId);
+                    handleAsync(chatId, openId, openMessageId, feedbackPrompt, CARD_EVENT_SOURCE_PREFIX + eventId);
                 } catch (Exception e) {
                     log.error("异步处理差旅单修改反馈失败, orderNo={}, chatId={}", orderNo, chatId, e);
                 }
@@ -294,7 +441,7 @@ public class FeiShuChannel implements Channel {
         resp.setToast(toast);
         if (updatedCard != null) {
             CallBackCard card = new CallBackCard();
-            card.setType(TravelOrderCardBuilder.CALLBACK_CARD_TYPE_RAW);
+            card.setType(FeishuCardSchema.CALLBACK_CARD_TYPE_RAW);
             card.setData(updatedCard);
             resp.setCard(card);
         }
@@ -309,14 +456,33 @@ public class FeiShuChannel implements Channel {
     }
 
     private String buildFeedbackPrompt(String orderNo, String feedback) {
-        return "我刚才提交的差旅草稿单（单号：" + orderNo + "）信息有误，需要按以下意见修改："
-                + feedback + "。请修改该草稿单并再次发给我确认。";
+        return FeishuReplyText.TRAVEL_ORDER_FEEDBACK_PROMPT.format(orderNo, feedback);
     }
     @Override
     public void stop() {
-        executor.shutdownNow();
-        if(wsClient != null) {
+        acceptingEvents = false;
+        if (wsClient != null) {
             wsClient.close();
+        }
+        if (redissonClient != null && interruptListenerId != null) {
+            try {
+                RTopic topic = redissonClient.getTopic(
+                        FeishuRedisKey.TURN_INTERRUPT_TOPIC.getPrefix(), StringCodec.INSTANCE);
+                if (topic != null) {
+                    topic.removeListener(interruptListenerId);
+                }
+            } catch (Exception e) {
+                log.warn("注销跨节点中断监听器异常: {}", e.getMessage());
+            }
+        }
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(SHUTDOWN_AWAIT_SECONDS, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            executor.shutdownNow();
         }
     }
 
@@ -343,6 +509,9 @@ public class FeiShuChannel implements Channel {
     }
 
     private void onMessage(P2MessageReceiveV1 event) {
+        if (!acceptingEvents) {
+            return;
+        }
         EventMessage message =
                 event.getEvent().getMessage();
         // P1 仅支持单聊文本消息
@@ -389,7 +558,7 @@ public class FeiShuChannel implements Channel {
             return;
         }
         Long userId = account.get().getUserId();
-        RLock lock = redissonClient.getLock(FeishuRedisKey.CONVERSATION_LOCK.key(userId + ":" + chatId));
+        RLock lock = redissonClient.getLock(FeishuRedisKey.CONVERSATION_LOCK.key(compositeKey(userId, chatId)));
         boolean locked = false;
         try {
             // 覆盖加载历史、生成和保存整个轮次，避免下一条消息读到尚未落库的回复。
@@ -400,6 +569,34 @@ public class FeiShuChannel implements Channel {
             }
             if (handleSessionCommand(userId, chatId, messageId, text.trim())) {
                 return;
+            }
+            PendingInteraction pending = loadPendingInteraction(String.valueOf(userId), chatId);
+            if (pending != null && pending.kind() == PendingHitlPrompt.Kind.ASK_USER) {
+                PendingInteraction claimed = consumePendingInteraction(
+                        String.valueOf(userId), chatId, pending.interactionId(), PendingHitlPrompt.Kind.ASK_USER);
+                if (claimed != null) {
+                    Optional<ChatTurn> resumeTurn = conversationService.beginTurn(
+                            userId, claimed.sessionId(), sourceMessageId, text);
+                    if (resumeTurn.isEmpty()) {
+                        return;
+                    }
+                    Msg resumeMsg = Msg.builder()
+                            .role(MsgRole.TOOL)
+                            .content(new ToolResultBlock(
+                                    claimed.toolCall().getId(),
+                                    claimed.toolCall().getName(),
+                                    List.of(TextBlock.builder().text(text).build())))
+                            .build();
+                    runDirectResumeTurn(claimed, resumeTurn.get(), messageId, resumeMsg);
+                    return;
+                }
+            }
+            if (pending != null && pending.kind() == PendingHitlPrompt.Kind.CONFIRM) {
+                PendingInteraction abandoned = consumePendingInteraction(
+                        String.valueOf(userId), chatId, pending.interactionId(), PendingHitlPrompt.Kind.CONFIRM);
+                if (abandoned != null && agentStateStore != null && StringUtils.hasText(abandoned.targetSessionId())) {
+                    agentStateStore.delete(abandoned.userId(), abandoned.targetSessionId());
+                }
             }
             ChatSession session = conversationService.currentOrCreate(userId, CHANNEL_ID, chatId);
             Optional<ChatTurn> newTurn = conversationService.beginTurn(
@@ -423,28 +620,31 @@ public class FeiShuChannel implements Channel {
     private boolean handleSessionCommand(Long userId, String chatId, String messageId, String text) throws Exception {
         if (FeishuCommand.NEW_SESSION.matches(text)) {
             ChatSession session = conversationService.createSession(userId, CHANNEL_ID, chatId);
-            replyTextMessage(messageId, FeishuCommand.NEW_SESSION.getReplyText() + "\n会话ID：" + session.getSessionId());
+            deletePendingInteraction(String.valueOf(userId), chatId);
+            replyTextMessage(messageId, FeishuCommand.NEW_SESSION.getReplyText()
+                    + FeishuReplyText.SESSION_ID_LINE.format(session.getSessionId()));
             return true;
         }
         if (FeishuCommand.LIST_SESSIONS.matches(text)) {
             List<ChatSession> sessions = conversationService.listSessions(userId, CHANNEL_ID, chatId);
             String reply = sessions.isEmpty() ? FeishuReplyText.NO_SESSIONS.getText()
                     : sessions.stream().map(session ->
-                            (Boolean.TRUE.equals(session.getIsCurrent()) ? "【当前】" : "")
-                                    + session.getTitle() + "\n" + session.getSessionId())
-                    .collect(Collectors.joining("\n\n")) + "\n\n" + FeishuCommand.LIST_SESSIONS.getReplyText();
+                            (Boolean.TRUE.equals(session.getIsCurrent()) ? FeishuReplyText.SESSION_CURRENT_TAG.getText() : "")
+                                    + session.getTitle() + NEWLINE + session.getSessionId())
+                    .collect(Collectors.joining(DOUBLE_NEWLINE)) + DOUBLE_NEWLINE + FeishuCommand.LIST_SESSIONS.getReplyText();
             replyTextMessage(messageId, reply);
             return true;
         }
-        String[] parts = text.split("\\s+", 2);
+        String[] parts = text.split(WHITESPACE_REGEX, 2);
         if (FeishuCommand.RESUME_SESSION.matches(parts[0])) {
             if (parts.length < 2 || parts[1].isBlank()) {
                 replyTextMessage(messageId, FeishuCommand.RESUME_SESSION.getReplyText());
             } else {
                 try {
                     ChatSession session = conversationService.resumeSession(userId, CHANNEL_ID, chatId, parts[1].trim());
-                    replyTextMessage(messageId, "已切换到会话：" + session.getTitle()
-                            + "\n会话ID：" + session.getSessionId() + "\n继续提问时将自动载入该会话的历史问答。");
+                    deletePendingInteraction(String.valueOf(userId), chatId);
+                    replyTextMessage(messageId, FeishuReplyText.SESSION_SWITCHED.format(
+                            session.getTitle(), session.getSessionId()));
                 } catch (IllegalArgumentException invalidSession) {
                     replyTextMessage(messageId, invalidSession.getMessage());
                 }
@@ -456,40 +656,434 @@ public class FeiShuChannel implements Channel {
 
     private void processTurn(ChatSession session, ChatTurn turn, String replyToMessageId) throws Exception {
         Long userId = session.getUserId();
+        Msg userMsg = Msg.builder().role(MsgRole.USER).name(String.valueOf(userId))
+                .textContent(turn.getQuestion()).build();
+        RuntimeContext runtime = RuntimeContext.builder()
+                .put(ChatTurnContext.class, new ChatTurnContext(userId, session.getSessionId())).build();
+        InboundMessage inbound = InboundMessage.builder(
+                        CHANNEL_ID, Peer.direct(compositeKey(userId, session.getSessionId())), List.of(userMsg))
+                .senderId(String.valueOf(userId)).runtimeContext(runtime).build();
+        RouteResult route = router.resolveRoute(config, inbound);
+        String runtimeSessionId = GATEWAY_SESSION_PREFIX
+                + SessionIdUtils.deterministicHash(route.context().canonicalKey());
+        executeTurnStream(
+                userId, session.getSessionId(), session.getChatId(), turn,
+                replyToMessageId, route.agentId(), runtimeSessionId, dispatchStream(inbound));
+    }
+
+    private void executeTurnStream(Long userId,
+                                   String sessionId,
+                                   String chatId,
+                                   ChatTurn turn,
+                                   String replyToMessageId,
+                                   String defaultAgentId,
+                                   String defaultRuntimeSessionId,
+                                   Flux<AgentEvent> events) throws Exception {
         String turnId = turn.getTurnId();
         try {
-            Msg userMsg = Msg.builder().role(MsgRole.USER).name(String.valueOf(userId))
-                    .textContent(turn.getQuestion()).build();
-            RuntimeContext runtime = RuntimeContext.builder()
-                    .put(ChatTurnContext.class, new ChatTurnContext(userId, session.getSessionId())).build();
-            InboundMessage inbound = InboundMessage.builder(
-                            CHANNEL_ID, Peer.direct(userId + ":" + session.getSessionId()), List.of(userMsg))
-                    .senderId(String.valueOf(userId)).runtimeContext(runtime).build();
-            RouteResult route = router.resolveRoute(config, inbound);
-            String runtimeSessionId = GATEWAY_SESSION_PREFIX
-                    + SessionIdUtils.deterministicHash(route.context().canonicalKey());
-            activeTurnMap.put(turnId, new ActiveTurn(route.agentId(), String.valueOf(userId), runtimeSessionId));
+            registerActiveTurn(turnId, new ActiveTurn(defaultAgentId, String.valueOf(userId), defaultRuntimeSessionId));
             RenderedReply reply = new FeishuCardRenderer(apiClient, objectMapper)
-                    .renderStream(replyToMessageId, turnId, dispatchStream(inbound));
-            conversationService.finishTurn(userId, session.getSessionId(), turnId, reply.text(), reply.status());
+                    .renderStream(replyToMessageId, turnId, events);
+            conversationService.finishTurn(userId, sessionId, turnId, reply.text(), reply.status());
             sendTravelOrderConfirmCards(replyToMessageId, String.valueOf(userId), reply.draftOrderNos());
+            sendPendingHitlCard(replyToMessageId, String.valueOf(userId), sessionId, chatId,
+                    defaultAgentId, defaultRuntimeSessionId, reply.pendingHitl());
         } catch (Exception error) {
             try {
-                conversationService.finishTurn(userId, session.getSessionId(), turnId,
+                conversationService.finishTurn(userId, sessionId, turnId,
                         FeishuReplyText.PROCESS_ERROR.getText(), ChatTurnStatus.FAILED);
             } catch (Exception saveError) {
                 error.addSuppressed(saveError);
             }
             throw error;
         } finally {
-            activeTurnMap.remove(turnId);
+            clearActiveTurn(turnId);
+        }
+    }
+
+    private void sendPendingHitlCard(String replyToMessageId,
+                                     String userId,
+                                     String sessionId,
+                                     String chatId,
+                                     String defaultAgentId,
+                                     String defaultRuntimeSessionId,
+                                     PendingHitlPrompt pendingHitl) {
+        if (pendingHitl == null || pendingHitl.toolCall() == null) {
+            return;
+        }
+        String targetAgentId = StringUtils.hasText(pendingHitl.targetAgentId())
+                ? pendingHitl.targetAgentId() : defaultAgentId;
+        String targetSessionId = StringUtils.hasText(pendingHitl.targetSessionId())
+                ? pendingHitl.targetSessionId() : defaultRuntimeSessionId;
+        String uiType = readStringValue(pendingHitl.toolCall().getInput(), AskUserTool.PARAM_UI_TYPE);
+        PendingInteraction interaction = new PendingInteraction(
+                UUID.randomUUID().toString(),
+                pendingHitl.kind(),
+                userId,
+                sessionId,
+                chatId,
+                targetAgentId,
+                targetSessionId,
+                uiType,
+                pendingHitl.toolCall());
+        savePendingInteraction(interaction);
+        try {
+            Map<String, Object> card = pendingHitl.kind() == PendingHitlPrompt.Kind.CONFIRM
+                    ? HitlCardBuilder.buildPermissionConfirmCard(interaction)
+                    : HitlCardBuilder.buildAskUserCard(interaction);
+            replyInteractiveCard(replyToMessageId, card);
+        } catch (Exception e) {
+            // 卡片发送失败时清理挂起状态，避免界面无卡片但 Redis 残留挂起导致下一句消息误入续跑。
+            deletePendingInteraction(userId, chatId);
+            log.error("发送人机协同卡片失败, interactionId={}, kind={}",
+                    interaction.interactionId(), interaction.kind(), e);
+        }
+    }
+
+    private P2CardActionTriggerResponse handleConfirmToolAction(String openId,
+                                                                String chatId,
+                                                                String openMessageId,
+                                                                String interactionId,
+                                                                boolean confirmed,
+                                                                String eventId) {
+        Optional<UserAccount> accountOpt = resolveCardOperator(openId);
+        if (accountOpt.isEmpty()) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.USER_UNBOUND.getText(), null);
+        }
+        String userId = String.valueOf(accountOpt.get().getUserId());
+        if (!StringUtils.hasText(chatId) || !StringUtils.hasText(interactionId)) {
+            return expiredHitlResponse();
+        }
+        PendingInteraction claimed = consumePendingInteraction(
+                userId, chatId, interactionId, PendingHitlPrompt.Kind.CONFIRM);
+        if (claimed == null) {
+            return expiredHitlResponse();
+        }
+        String toolName = claimed.toolCall().getName();
+        if (acceptingEvents && StringUtils.hasText(openMessageId)) {
+            Msg resumeMsg = Msg.builder()
+                    .role(MsgRole.USER)
+                    .metadata(Map.of(Msg.METADATA_CONFIRM_RESULTS,
+                            List.of(new ConfirmResult(confirmed, claimed.toolCall()))))
+                    .build();
+            String questionSummary = (confirmed
+                    ? FeishuReplyText.HITL_TURN_QUESTION_CONFIRM
+                    : FeishuReplyText.HITL_TURN_QUESTION_REJECT).format(toolName);
+            executor.submit(() -> resumeInteractionAsync(
+                    claimed, openMessageId, resumeMsg, questionSummary, CARD_EVENT_SOURCE_PREFIX + eventId));
+        }
+        return confirmed
+                ? buildCallbackResponse(
+                        FeishuToastType.INFO,
+                        FeishuReplyText.HITL_CONFIRM_SUBMITTED.getText(),
+                        HitlCardBuilder.buildReadonlyStatusCard(
+                                FeishuReplyText.HITL_CARD_TITLE_CONFIRMED.getText(),
+                                FeishuReplyText.HITL_CARD_BODY_CONFIRMED.format(toolName),
+                                HitlCardBuilder.TEMPLATE_GREEN))
+                : buildCallbackResponse(
+                        FeishuToastType.INFO,
+                        FeishuReplyText.HITL_REJECT_SUBMITTED.getText(),
+                        HitlCardBuilder.buildReadonlyStatusCard(
+                                FeishuReplyText.HITL_CARD_TITLE_REJECTED.getText(),
+                                FeishuReplyText.HITL_CARD_BODY_REJECTED.format(toolName),
+                                HitlCardBuilder.TEMPLATE_GREY));
+    }
+
+    private P2CardActionTriggerResponse handleSubmitAskUserAction(String openId,
+                                                                  String chatId,
+                                                                  String openMessageId,
+                                                                  String interactionId,
+                                                                  Map<String, Object> value,
+                                                                  Map<String, Object> formValue,
+                                                                  String eventId) {
+        Optional<UserAccount> accountOpt = resolveCardOperator(openId);
+        if (accountOpt.isEmpty()) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.USER_UNBOUND.getText(), null);
+        }
+        String userId = String.valueOf(accountOpt.get().getUserId());
+        if (!StringUtils.hasText(chatId) || !StringUtils.hasText(interactionId)) {
+            return expiredHitlResponse();
+        }
+        PendingInteraction pending = loadPendingInteraction(userId, chatId);
+        if (pending == null
+                || !interactionId.equals(pending.interactionId())
+                || pending.kind() != PendingHitlPrompt.Kind.ASK_USER) {
+            return expiredHitlResponse();
+        }
+        String answer = extractAskUserAnswer(pending, value, formValue);
+        if (!StringUtils.hasText(answer)) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.HITL_FORM_EMPTY.getText(), null);
+        }
+        if (AskUserUiType.NUMBER.matches(pending.uiType()) && !isValidNumber(answer)) {
+            return buildCallbackResponse(FeishuToastType.WARNING, FeishuReplyText.HITL_NUMBER_INVALID.getText(), null);
+        }
+        PendingInteraction claimed = consumePendingInteraction(
+                userId, chatId, interactionId, PendingHitlPrompt.Kind.ASK_USER);
+        if (claimed == null) {
+            return expiredHitlResponse();
+        }
+        if (acceptingEvents && StringUtils.hasText(openMessageId)) {
+            Msg resumeMsg = Msg.builder()
+                    .role(MsgRole.TOOL)
+                    .content(new ToolResultBlock(
+                            claimed.toolCall().getId(),
+                            claimed.toolCall().getName(),
+                            List.of(TextBlock.builder().text(answer).build())))
+                    .build();
+            executor.submit(() -> resumeInteractionAsync(
+                    claimed,
+                    openMessageId,
+                    resumeMsg,
+                    FeishuReplyText.HITL_TURN_QUESTION_ANSWER.format(answer),
+                    CARD_EVENT_SOURCE_PREFIX + eventId));
+        }
+        return buildCallbackResponse(
+                FeishuToastType.INFO,
+                FeishuReplyText.HITL_ANSWER_SUBMITTED.getText(),
+                HitlCardBuilder.buildReadonlyStatusCard(
+                        FeishuReplyText.HITL_CARD_TITLE_ANSWERED.getText(),
+                        FeishuReplyText.HITL_CARD_BODY_ANSWERED.format(answer),
+                        HitlCardBuilder.TEMPLATE_GREEN));
+    }
+
+    private void resumeInteractionAsync(PendingInteraction pending,
+                                        String replyToMessageId,
+                                        Msg resumeMsg,
+                                        String questionSummary,
+                                        String sourceMessageId) {
+        Long userId = Long.valueOf(pending.userId());
+        RLock lock = redissonClient.getLock(FeishuRedisKey.CONVERSATION_LOCK.key(compositeKey(userId, pending.chatId())));
+        boolean locked = false;
+        try {
+            locked = lock.tryLock(CONVERSATION_LOCK_WAIT_SECONDS, TimeUnit.SECONDS);
+            if (!locked) {
+                replyTextMessage(replyToMessageId, FeishuReplyText.CONVERSATION_BUSY.getText());
+                return;
+            }
+            Optional<ChatTurn> turnOpt = conversationService.beginTurn(
+                    userId, pending.sessionId(), sourceMessageId, questionSummary);
+            if (turnOpt.isEmpty()) {
+                return;
+            }
+            runDirectResumeTurn(pending, turnOpt.get(), replyToMessageId, resumeMsg);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (Exception error) {
+            log.error("人机协同直连续跑失败, interactionId={}, agentId={}",
+                    pending.interactionId(), pending.targetAgentId(), error);
+            try {
+                replyTextMessage(replyToMessageId, FeishuReplyText.PROCESS_ERROR.getText());
+            } catch (Exception ignore) {
+            }
+        } finally {
+            if (locked && lock.isHeldByCurrentThread()) {
+                lock.unlock();
+            }
+        }
+    }
+
+    private void runDirectResumeTurn(PendingInteraction pending,
+                                     ChatTurn turn,
+                                     String replyToMessageId,
+                                     Msg resumeMsg) throws Exception {
+        HarnessAgent targetAgent = gateway instanceof HarnessGateway hg
+                ? hg.findAgent(pending.targetAgentId())
+                : null;
+        Flux<AgentEvent> stream;
+        if (targetAgent != null) {
+            RuntimeContext runtimeCtx = RuntimeContext.builder()
+                    .userId(pending.userId())
+                    .sessionId(pending.targetSessionId())
+                    .put(ChatTurnContext.class, new ChatTurnContext(turn.getUserId(), pending.sessionId()))
+                    .build();
+            stream = targetAgent.streamEvents(List.of(resumeMsg), runtimeCtx);
+        } else if (gateway != null && BotAgentEnum.MASTER.getAgentId().equals(pending.targetAgentId())) {
+            // GatewayBootstrap 未按显式 masterAgent ID 注册到 agentRegistry 时，走主路由流式入口可命同一 gw- 会话。
+            RuntimeContext runtime = RuntimeContext.builder()
+                    .put(ChatTurnContext.class, new ChatTurnContext(turn.getUserId(), pending.sessionId()))
+                    .build();
+            InboundMessage inbound = InboundMessage.builder(
+                            CHANNEL_ID,
+                            Peer.direct(compositeKey(pending.userId(), pending.sessionId())),
+                            List.of(resumeMsg))
+                    .senderId(pending.userId())
+                    .runtimeContext(runtime)
+                    .build();
+            stream = dispatchStream(inbound);
+        } else {
+            conversationService.finishTurn(
+                    turn.getUserId(), pending.sessionId(), turn.getTurnId(),
+                    FeishuReplyText.PROCESS_ERROR.getText(), ChatTurnStatus.FAILED);
+            throw new IllegalStateException("未找到可恢复的目标智能体: " + pending.targetAgentId());
+        }
+        executeTurnStream(
+                turn.getUserId(), pending.sessionId(), pending.chatId(), turn,
+                replyToMessageId, pending.targetAgentId(), pending.targetSessionId(), stream);
+    }
+
+    private P2CardActionTriggerResponse expiredHitlResponse() {
+        return buildCallbackResponse(
+                FeishuToastType.WARNING,
+                FeishuReplyText.HITL_EXPIRED.getText(),
+                HitlCardBuilder.buildReadonlyStatusCard(
+                        FeishuReplyText.HITL_CARD_TITLE_EXPIRED.getText(),
+                        FeishuReplyText.HITL_EXPIRED.getText(),
+                        HitlCardBuilder.TEMPLATE_GREY));
+    }
+
+    private String extractAskUserAnswer(PendingInteraction pending,
+                                        Map<String, Object> value,
+                                        Map<String, Object> formValue) {
+        String optionAnswer = readStringValue(value, FeishuCardAction.OPTION_VALUE_KEY).trim();
+        if (StringUtils.hasText(optionAnswer)) {
+            return optionAnswer;
+        }
+        if (formValue == null || formValue.isEmpty()) {
+            return "";
+        }
+        if (AskUserUiType.FORM.matches(pending.uiType())) {
+            Map<String, String> cleaned = new LinkedHashMap<>();
+            formValue.forEach((k, v) -> {
+                String normalized = normalizeAnswerValue(v, false);
+                if (StringUtils.hasText(normalized)) {
+                    cleaned.put(k, normalized);
+                }
+            });
+            if (cleaned.isEmpty()) {
+                return "";
+            }
+            try {
+                return objectMapper.writeValueAsString(cleaned);
+            } catch (Exception e) {
+                return cleaned.toString();
+            }
+        }
+        Object rawAnswer = formValue.get(FeishuCardAction.ASK_USER_INPUT_NAME);
+        return normalizeAnswerValue(rawAnswer, AskUserUiType.DATE.matches(pending.uiType()));
+    }
+
+    private static String normalizeAnswerValue(Object raw, boolean isDate) {
+        if (raw == null) {
+            return "";
+        }
+        if (raw instanceof List<?> list) {
+            return list.stream()
+                    .filter(item -> item != null && StringUtils.hasText(String.valueOf(item)))
+                    .map(item -> String.valueOf(item).trim())
+                    .collect(Collectors.joining(MULTI_SELECT_DELIMITER));
+        }
+        String text = String.valueOf(raw).trim();
+        if (isDate && text.length() >= DATE_PREFIX_LENGTH
+                && text.charAt(DATE_DASH_FIRST_INDEX) == DATE_SEPARATOR
+                && text.charAt(DATE_DASH_SECOND_INDEX) == DATE_SEPARATOR) {
+            // 飞书 date_picker 回调值通常形如 "2026-12-20 +0800"，截出日期部分便于大模型读取。
+            return text.substring(0, DATE_PREFIX_LENGTH);
+        }
+        return text;
+    }
+
+    private static boolean isValidNumber(String text) {
+        try {
+            new BigDecimal(text.trim());
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private String pendingInteractionKey(String userId, String chatId) {
+        return FeishuRedisKey.PENDING_INTERACTION.key(compositeKey(userId, chatId));
+    }
+
+    private static String compositeKey(Object left, String right) {
+        return left + KEY_SEPARATOR + right;
+    }
+
+    private void savePendingInteraction(PendingInteraction pending) {
+        if (pending == null || redissonClient == null
+                || !StringUtils.hasText(pending.userId()) || !StringUtils.hasText(pending.chatId())) {
+            return;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    pendingInteractionKey(pending.userId(), pending.chatId()), StringCodec.INSTANCE);
+            if (bucket != null) {
+                bucket.set(objectMapper.writeValueAsString(pending), FeishuRedisKey.PENDING_INTERACTION.getTtl());
+            }
+        } catch (Exception e) {
+            log.warn("写入挂起交互上下文失败, userId={}, chatId={}, err={}",
+                    pending.userId(), pending.chatId(), e.getMessage());
+        }
+    }
+
+    private PendingInteraction loadPendingInteraction(String userId, String chatId) {
+        if (!StringUtils.hasText(userId) || !StringUtils.hasText(chatId) || redissonClient == null) {
+            return null;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    pendingInteractionKey(userId, chatId), StringCodec.INSTANCE);
+            if (bucket == null) {
+                return null;
+            }
+            String raw = bucket.get();
+            return StringUtils.hasText(raw) ? objectMapper.readValue(raw, PendingInteraction.class) : null;
+        } catch (Exception e) {
+            log.warn("读取挂起交互上下文失败, userId={}, chatId={}, err={}", userId, chatId, e.getMessage());
+            return null;
+        }
+    }
+
+    private PendingInteraction consumePendingInteraction(String userId,
+                                                         String chatId,
+                                                         String expectedInteractionId,
+                                                         PendingHitlPrompt.Kind expectedKind) {
+        if (!StringUtils.hasText(userId) || !StringUtils.hasText(chatId) || redissonClient == null) {
+            return null;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    pendingInteractionKey(userId, chatId), StringCodec.INSTANCE);
+            if (bucket == null) {
+                return null;
+            }
+            String raw = bucket.get();
+            if (!StringUtils.hasText(raw)) {
+                return null;
+            }
+            PendingInteraction pending = objectMapper.readValue(raw, PendingInteraction.class);
+            if (!userId.equals(pending.userId())
+                    || (expectedKind != null && pending.kind() != expectedKind)
+                    || (StringUtils.hasText(expectedInteractionId)
+                    && !expectedInteractionId.equals(pending.interactionId()))) {
+                return null;
+            }
+            return bucket.compareAndSet(raw, null) ? pending : null;
+        } catch (Exception e) {
+            log.warn("消费挂起交互上下文失败, userId={}, chatId={}, err={}", userId, chatId, e.getMessage());
+            return null;
+        }
+    }
+
+    private void deletePendingInteraction(String userId, String chatId) {
+        if (!StringUtils.hasText(userId) || !StringUtils.hasText(chatId) || redissonClient == null) {
+            return;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(
+                    pendingInteractionKey(userId, chatId), StringCodec.INSTANCE);
+            if (bucket != null) {
+                bucket.delete();
+            }
+        } catch (Exception e) {
+            log.warn("清理挂起交互上下文失败, userId={}, chatId={}, err={}", userId, chatId, e.getMessage());
         }
     }
 
     private FeishuContactInfo fetchFeishuContact(String openId) {
         try {
             GetUserReq req = GetUserReq.newBuilder()
-                    .userIdType("open_id")
+                    .userIdType(FEISHU_USER_ID_TYPE_OPEN_ID)
                     .userId(openId)
                     .build();
             GetUserResp resp = apiClient.contact().v3().user().get(req);
@@ -574,6 +1168,6 @@ public class FeiShuChannel implements Channel {
         }
         RBucket<String> bucket = redissonClient.getBucket(redisKey.key(id));
         Duration ttl = redisKey.getTtl();
-        return !bucket.setIfAbsent("1", ttl);
+        return !bucket.setIfAbsent(DEDUP_MARKER, ttl);
     }
 }

@@ -83,7 +83,7 @@ public class TrainQueryGuardMiddleware implements MiddlewareBase {
         boolean hasTicketQuery = input.toolCalls().stream()
                 .anyMatch(call -> TICKET_TOOLS.contains(call.getName()));
         if (!hasTicketQuery) {
-            return next.apply(input).doOnNext(guardSupport::recordToolOutcomeAsync);
+            return guardSupport.observeCalls(() -> next.apply(input));
         }
 
         // 3. 含查票工具时切到弹性线程池做参数校验 + Redis 防抖，避免阻塞响应式事件线程

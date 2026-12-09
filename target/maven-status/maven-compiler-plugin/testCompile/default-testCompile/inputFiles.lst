@@ -1,7 +1,10 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/GetOfferSspApplicationTests.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/channels/FeishuCardRendererTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/channels/FeishuConversationTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/channels/FeishuHitlFlowTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/channels/HitlCardBuilderTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/channels/TravelOrderCardFlowTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/AgentGatewayConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/AppleDecisionPropertiesTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/SubAgentConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/TrainMcpConfigTest.java
@@ -17,6 +20,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/service/impl/TravelBookingOrderServiceImplTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/service/impl/TravelItineraryPlanServiceImplTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/service/impl/UserAccountServiceImplTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/AskUserToolTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/ItineraryPlanToolsTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/TravelBookingAndPolicyToolsTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/TravelOrderToolsTest.java
