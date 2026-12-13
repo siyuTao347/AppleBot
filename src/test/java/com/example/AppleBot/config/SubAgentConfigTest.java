@@ -13,6 +13,7 @@ import com.example.AppleBot.tools.AskUserTool;
 import com.example.AppleBot.tools.TravelBookingTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
 import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
@@ -105,7 +106,8 @@ class SubAgentConfigTest {
                 model,
                 new InMemoryAgentStateStore(),
                 new TravelOrderGuardMiddleware(),
-                List.of(bookingPlugin, infoPlugin));
+                List.of(bookingPlugin, infoPlugin),
+                new PromptInjectionGuardMiddleware());
 
         SubagentSpec bookingSpec = config.bookingSubAgent(new TravelBookingTools(null));
         Agent bookingAgent = bookingSpec.factory().apply("s-booking");
@@ -182,7 +184,8 @@ class SubAgentConfigTest {
                 stubModel,
                 new InMemoryAgentStateStore(),
                 new TravelOrderGuardMiddleware(),
-                List.of(mcpPlugin));
+                List.of(mcpPlugin),
+                new PromptInjectionGuardMiddleware());
 
         HarnessAgent bookingAgent = assertInstanceOf(
                 HarnessAgent.class,
@@ -286,7 +289,8 @@ class SubAgentConfigTest {
                 stubModel,
                 new InMemoryAgentStateStore(),
                 new TravelOrderGuardMiddleware(),
-                List.of(trainPlugin, flightPlugin));
+                List.of(trainPlugin, flightPlugin),
+                new PromptInjectionGuardMiddleware());
 
         HarnessAgent bookingAgent = assertInstanceOf(
                 HarnessAgent.class,
@@ -371,7 +375,8 @@ class SubAgentConfigTest {
                 null,
                 new FlightQueryGuardMiddleware(mock(RedissonClient.class)),
                 null,
-                List.of(flightPlugin));
+                List.of(flightPlugin),
+                new PromptInjectionGuardMiddleware());
 
         HarnessAgent bookingAgent = assertInstanceOf(
                 HarnessAgent.class,
@@ -448,7 +453,8 @@ class SubAgentConfigTest {
                 stubModel,
                 new InMemoryAgentStateStore(),
                 new TravelOrderGuardMiddleware(),
-                List.of(staysPlugin));
+                List.of(staysPlugin),
+                new PromptInjectionGuardMiddleware());
 
         HarnessAgent bookingAgent = assertInstanceOf(
                 HarnessAgent.class,
@@ -530,7 +536,8 @@ class SubAgentConfigTest {
                 null,
                 null,
                 new StaysQueryGuardMiddleware(mock(RedissonClient.class)),
-                List.of(staysPlugin));
+                List.of(staysPlugin),
+                new PromptInjectionGuardMiddleware());
 
         HarnessAgent bookingAgent = assertInstanceOf(
                 HarnessAgent.class,
@@ -612,7 +619,8 @@ class SubAgentConfigTest {
                 null,
                 null,
                 List.of(),
-                new AskUserTool());
+                new AskUserTool(),
+                new PromptInjectionGuardMiddleware());
         HarnessAgent bookingAgent = assertInstanceOf(
                 HarnessAgent.class,
                 config.bookingSubAgent(new TravelBookingTools(bookingService)).factory().apply("s-ask-perm"));
@@ -698,7 +706,8 @@ class SubAgentConfigTest {
                         null,
                         null,
                         List.of(),
-                        new AskUserTool())
+                        new AskUserTool(),
+                        new PromptInjectionGuardMiddleware())
                         .bookingSubAgent(new TravelBookingTools(bookingService))
                         .factory()
                         .apply("s-perm-cancel"));

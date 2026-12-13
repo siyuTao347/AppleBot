@@ -33,6 +33,7 @@ com/example/AppleBot/intention/component/IntentVectorMatcher$ScoredIntent.class
 com/example/AppleBot/config/SubAgentConfig.class
 com/example/AppleBot/config/mcpConfig/McpConfigSupport.class
 com/example/AppleBot/channels/FeishuCardRenderer.class
+com/example/AppleBot/tools/middleware/travelHook/PromptInjectionGuardMiddleware.class
 com/example/AppleBot/mapper/ChatTurnMapper.class
 com/example/AppleBot/intention/component/IntentVectorMatcher$SeedItem.class
 com/example/AppleBot/enums/ItineraryPlanReviewStatus.class

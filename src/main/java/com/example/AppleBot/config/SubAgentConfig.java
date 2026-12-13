@@ -4,10 +4,7 @@ import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
 import com.example.AppleBot.tools.*;
-import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
-import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddleware;
-import com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddleware;
-import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.*;
 import com.example.AppleBot.tools.spi.BookingProviderGateway;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import com.example.AppleBot.tools.spi.TravelPolicyProvider;
@@ -28,6 +25,9 @@ import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
+import static com.example.AppleBot.config.AgentGatewayConfig.SUBAGENT_SECURITY_GUARD;
+
+
 @Configuration
 public class SubAgentConfig {
 
@@ -39,13 +39,14 @@ public class SubAgentConfig {
     private final StaysQueryGuardMiddleware staysQueryGuardMiddleware;
     private final List<SubagentToolkitPlugin> toolkitPlugins;
     private final AskUserTool askUserTool;
-
+    private final PromptInjectionGuardMiddleware promptInjectionGuardMiddleware;
     public SubAgentConfig(
             Model model,
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
-            List<SubagentToolkitPlugin> toolkitPlugins) {
-        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null);
+            List<SubagentToolkitPlugin> toolkitPlugins,
+            PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
+        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null, promptInjectionGuardMiddleware);
     }
 
     public SubAgentConfig(
@@ -55,10 +56,10 @@ public class SubAgentConfig {
             TrainQueryGuardMiddleware trainQueryGuardMiddleware,
             FlightQueryGuardMiddleware flightQueryGuardMiddleware,
             StaysQueryGuardMiddleware staysQueryGuardMiddleware,
-            List<SubagentToolkitPlugin> toolkitPlugins) {
+            List<SubagentToolkitPlugin> toolkitPlugins, PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
         this(model, agentStateStore, travelOrderGuardMiddleware,
                 trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
-                toolkitPlugins, null);
+                toolkitPlugins, null, promptInjectionGuardMiddleware);
     }
 
     @Autowired
@@ -70,7 +71,8 @@ public class SubAgentConfig {
             @Autowired(required = false) FlightQueryGuardMiddleware flightQueryGuardMiddleware,
             @Autowired(required = false) StaysQueryGuardMiddleware staysQueryGuardMiddleware,
             @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins,
-            @Autowired(required = false) AskUserTool askUserTool) {
+            @Autowired(required = false) AskUserTool askUserTool,
+            @Autowired(required = false) PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
@@ -79,6 +81,7 @@ public class SubAgentConfig {
         this.staysQueryGuardMiddleware = staysQueryGuardMiddleware;
         this.toolkitPlugins = toolkitPlugins == null ? List.of() : List.copyOf(toolkitPlugins);
         this.askUserTool = askUserTool;
+        this.promptInjectionGuardMiddleware = promptInjectionGuardMiddleware;
     }
 
     @Bean
@@ -243,7 +246,7 @@ public class SubAgentConfig {
                 BotAgentEnum.CONSULT_TRAVEL,
                 "负责企业差旅政策、住宿交通标准、补贴与报销规范咨询，以及已挂载的外部信息查询与知识库检索",
                 sessionId -> {
-                    return ReActAgent.builder()
+                    ReActAgent.Builder builder = ReActAgent.builder()
                             .name(BotAgentEnum.CONSULT_TRAVEL.getAgentId())
                             .sysPrompt("""
                                     # 角色定位
@@ -258,14 +261,18 @@ public class SubAgentConfig {
 
                                     # 边界与真实性约束
                                     - 严禁凭记忆编造未查证的公司报销上限、特批流程、实时票价或酒店房态。
-                                    - 若当前未接入所需的实时外部工具或未命中对应政策条款，须如实说明能力边界，并给出清晰的核实建议。""")
+                                    - 若当前未接入所需的实时外部工具或未命中对应政策条款，须如实说明能力边界，并给出清晰的核实建议。"""
+                                    + SUBAGENT_SECURITY_GUARD)
                             .model(model)
                             .toolkit(buildToolkit(BotAgentEnum.CONSULT_TRAVEL, travelPolicyTools))
                             .stateStore(agentStateStore)
                             .conflictPolicy(ConflictPolicy.FAIL)
                             .middleware(travelOrderGuardMiddleware)
-                            .maxRetries(2)
-                            .build();
+                            .maxRetries(2);
+                    if (promptInjectionGuardMiddleware != null) {
+                        builder.middleware(promptInjectionGuardMiddleware);
+                    }
+                    return builder.build();
                 });
     }
 
@@ -275,10 +282,10 @@ public class SubAgentConfig {
         if (askUserTool != null) {
             toolkit.registerTool(askUserTool);
         }
-        return HarnessAgent.builder()
+        HarnessAgent.Builder builder = HarnessAgent.builder()
                 .agentId(agentEnum.getAgentId())
                 .name(agentEnum.getAgentId())
-                .sysPrompt(sysPrompt)
+                .sysPrompt(sysPrompt + SUBAGENT_SECURITY_GUARD)
                 .model(model)
                 .toolkit(toolkit)
                 .stateStore(agentStateStore)
@@ -291,6 +298,10 @@ public class SubAgentConfig {
                 .enablePendingToolRecovery(true)
                 .disableWorkspaceContext()
                 .disableTranscript();
+        if (promptInjectionGuardMiddleware != null) {
+            builder.middleware(promptInjectionGuardMiddleware);
+        }
+        return builder;
     }
 
     private Toolkit buildToolkit(BotAgentEnum agentEnum, Object... tools) {
