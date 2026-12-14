@@ -1,9 +1,17 @@
 package com.example.AppleBot.channels;
 
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.example.AppleBot.config.AppleBotProperties;
 import com.example.AppleBot.entity.pojo.UserAccount;
 import com.example.AppleBot.entity.pojo.ChatSession;
 import com.example.AppleBot.entity.pojo.ChatTurn;
+import com.example.AppleBot.entity.pojo.UserGoldenProfile;
+import com.example.AppleBot.entity.pojo.UserMemoryNote;
+import com.example.AppleBot.mapper.UserGoldenProfileMapper;
+import com.example.AppleBot.mapper.UserMemoryNoteMapper;
+import com.example.AppleBot.memory.DreamingScheduler;
+import com.example.AppleBot.memory.GoldenProfileCache;
+import com.example.AppleBot.memory.MemorySafetyFilter;
 import com.example.AppleBot.entity.record.ActiveTurn;
 import com.example.AppleBot.entity.record.ChatTurnContext;
 import com.example.AppleBot.entity.record.PendingHitlPrompt;
@@ -66,7 +74,9 @@ import org.redisson.api.RBucket;
 import org.redisson.api.RTopic;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -102,6 +112,18 @@ public class FeiShuChannel implements Channel {
     private ConversationService conversationService;
     @Resource
     private AgentStateStore agentStateStore;
+    @Autowired(required = false)
+    private UserMemoryNoteMapper userMemoryNoteMapper;
+    @Autowired(required = false)
+    private UserGoldenProfileMapper userGoldenProfileMapper;
+    @Autowired(required = false)
+    private MemorySafetyFilter memorySafetyFilter;
+    @Autowired(required = false)
+    private GoldenProfileCache goldenProfileCache;
+    @Autowired(required = false)
+    private DreamingScheduler dreamingScheduler;
+    @Autowired(required = false)
+    private TransactionTemplate transactionTemplate;
     public static final String CHANNEL_ID = BotChannelEnum.FEISHU.getChannelId();
     private static final String GATEWAY_SESSION_PREFIX = "gw-";
     private static final String CARD_EVENT_SOURCE_PREFIX = "card:";
@@ -635,7 +657,23 @@ public class FeiShuChannel implements Channel {
             replyTextMessage(messageId, reply);
             return true;
         }
+        if (FeishuCommand.SHOW_PREFS.matches(text)) {
+            replyTextMessage(messageId, buildUserPrefsReply(userId));
+            return true;
+        }
         String[] parts = text.split(WHITESPACE_REGEX, 2);
+        if (FeishuCommand.SET_PREF.matches(parts[0])) {
+            if (parts.length < 2 || parts[1].isBlank()) {
+                replyTextMessage(messageId, FeishuCommand.SET_PREF.getReplyText());
+            } else {
+                replyTextMessage(messageId, handleExplicitSetPref(userId, parts[1].trim()));
+            }
+            return true;
+        }
+        if (FeishuCommand.FORGET_PREFS.matches(text)) {
+            replyTextMessage(messageId, handleForgetPrefs(userId));
+            return true;
+        }
         if (FeishuCommand.RESUME_SESSION.matches(parts[0])) {
             if (parts.length < 2 || parts[1].isBlank()) {
                 replyTextMessage(messageId, FeishuCommand.RESUME_SESSION.getReplyText());
@@ -652,6 +690,87 @@ public class FeiShuChannel implements Channel {
             return true;
         }
         return false;
+    }
+
+    private String buildUserPrefsReply(Long userId) {
+        UserGoldenProfile profile = userGoldenProfileMapper != null
+                ? userGoldenProfileMapper.selectById(userId)
+                : null;
+        List<String> pending = userMemoryNoteMapper != null
+                ? userMemoryNoteMapper.selectRecentPendingContents(userId, 5)
+                : List.of();
+        boolean hasSummary = profile != null && StringUtils.hasText(profile.getSummaryText());
+        if (!hasSummary && pending.isEmpty()) {
+            return FeishuCommand.SHOW_PREFS.getReplyText();
+        }
+        StringBuilder reply = new StringBuilder();
+        if (hasSummary) {
+            reply.append("【已生效的长期差旅偏好】\n").append(profile.getSummaryText());
+        }
+        if (!pending.isEmpty()) {
+            if (!reply.isEmpty()) {
+                reply.append(DOUBLE_NEWLINE);
+            }
+            reply.append("【整理中的最新偏好（").append(pending.size()).append(" 条）】\n- ")
+                    .append(String.join("\n- ", pending));
+        }
+        reply.append("\n\n可使用 `/pref 偏好内容` 覆盖更新，或 `/forget` 一键清空。");
+        return reply.toString();
+    }
+
+    private String handleExplicitSetPref(Long userId, String rawPref) {
+        if (memorySafetyFilter == null || userMemoryNoteMapper == null || dreamingScheduler == null) {
+            return FeishuReplyText.PROCESS_ERROR.getText();
+        }
+        MemorySafetyFilter.FilterResult filtered = memorySafetyFilter.sanitizeAndCheck(rawPref);
+        if (!filtered.accepted()) {
+            return "未记录该偏好：" + filtered.rejectReason();
+        }
+        // 先自动提交落库，再异步提交整理，保证不占用会话锁等待窗口且先库后队列
+        UserMemoryNote note = UserMemoryNote.builder()
+                .userId(userId)
+                .content(filtered.cleanText())
+                .source("USER_EXPLICIT")
+                .status("PENDING")
+                .processed(0)
+                .build();
+        userMemoryNoteMapper.insert(note);
+        dreamingScheduler.submitExplicitAsyncDream(userId);
+        return "已记下您的显式差旅偏好（高优先级），后台正在整理更新画像：\n" + filtered.cleanText();
+    }
+
+    private String handleForgetPrefs(Long userId) {
+        if (userMemoryNoteMapper == null || userGoldenProfileMapper == null) {
+            return FeishuReplyText.PROCESS_ERROR.getText();
+        }
+        Runnable forgetAction = () -> {
+            Runnable dbDelete = () -> {
+                userMemoryNoteMapper.delete(Wrappers.<UserMemoryNote>lambdaQuery()
+                        .eq(UserMemoryNote::getUserId, userId));
+                userGoldenProfileMapper.deleteById(userId);
+            };
+            if (transactionTemplate != null) {
+                transactionTemplate.executeWithoutResult(status -> dbDelete.run());
+            } else {
+                dbDelete.run();
+            }
+            if (goldenProfileCache != null) {
+                goldenProfileCache.evict(userId);
+            }
+            if (dreamingScheduler != null) {
+                dreamingScheduler.cancelPendingDream(userId);
+            }
+        };
+        try {
+            if (dreamingScheduler != null) {
+                dreamingScheduler.runWithUserLockOrThrow(userId, forgetAction);
+            } else {
+                forgetAction.run();
+            }
+            return FeishuCommand.FORGET_PREFS.getReplyText();
+        } catch (IllegalStateException busy) {
+            return "记忆整理进行中，请几秒后再发送 /forget 重试。";
+        }
     }
 
     private void processTurn(ChatSession session, ChatTurn turn, String replyToMessageId) throws Exception {

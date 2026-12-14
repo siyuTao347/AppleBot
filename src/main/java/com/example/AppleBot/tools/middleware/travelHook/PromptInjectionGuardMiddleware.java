@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public class PromptInjectionGuardMiddleware implements MiddlewareBase {
     private static final Pattern CONTROL_TAG_PATTERN = Pattern.compile(
             "(?i)</?(?:system-reminder|system|" +
-                    "untrusted_tool_output|untrusted_plan_data)(?:\\s[^>]*)?>");
+                    "untrusted_tool_output|untrusted_plan_data|untrusted_user_preferences)(?:\\s[^>]*)?>");
     private static final String REJECT_MESSAGE =
             "当前请求包含不被允许的系统指令控制内容，无法处理。请直接描述您的差旅业务需求。";
     // 高置信度直接注入特征
@@ -55,6 +55,18 @@ public class PromptInjectionGuardMiddleware implements MiddlewareBase {
     public static  String wrapUntrustedData(String tagName,String raw){
         String safeBody = escapeControlTags(raw);
         return "<" + tagName + ">\n" + safeBody + "\n</" + tagName + ">";
+    }
+
+    public static boolean containsDirectInjection(String text) {
+        if (!StringUtils.hasText(text)) {
+            return false;
+        }
+        for (Pattern pattern : DIRECT_INJECTION_PATTERNS) {
+            if (pattern.matcher(text).find()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -152,14 +164,8 @@ public class PromptInjectionGuardMiddleware implements MiddlewareBase {
                 : trb;
     }
 
-
-    private boolean isDirectInjection(String text) {
-        for (Pattern pattern : DIRECT_INJECTION_PATTERNS) {
-            if(pattern.matcher(text).find()){
-                return true;
-            }
-        }
-        return false;
+    public boolean isDirectInjection(String text) {
+        return containsDirectInjection(text);
     }
 
     private static String escapeAttr(String raw) {

@@ -7,6 +7,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/AppleBotProperties.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/AppleDecisionProperties.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/AppleMemoryProperties.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/ApplePgVectorProperties.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/ConversationProperties.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/PgVectorConfig.java
@@ -24,6 +25,9 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/TravelItineraryPlan.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/TravelOrder.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserAccount.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserGoldenProfile.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserMemoryDreamLog.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserMemoryNote.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ActiveTurn.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ChatTurnContext.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/FeishuContactInfo.java
@@ -65,6 +69,16 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/TravelItineraryPlanMapper.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/TravelOrderMapper.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/UserAccountMapper.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/UserGoldenProfileMapper.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/UserMemoryDreamLogMapper.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/mapper/UserMemoryNoteMapper.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/DreamPromptBuilder.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/DreamResult.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/DreamingScheduler.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/GoldenProfileCache.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/MemoryDreamingService.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/MemorySafetyFilter.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/UserPreferenceMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/ConversationService.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/TravelBookingOrderService.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/TravelItineraryPlanService.java
@@ -80,6 +94,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelBookingTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelOrderTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelPolicyTools.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/UserPreferenceTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/PromptInjectionGuardMiddleware.java

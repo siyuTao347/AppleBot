@@ -15,6 +15,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/IntentVectorMatcherTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/MultiIntentPlanFactoryTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/memory/LongMemoryTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/poc/Phase1PocTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/service/impl/ConversationServiceImplTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/service/impl/TravelBookingOrderServiceImplTest.java

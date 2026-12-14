@@ -13,10 +13,12 @@ public enum FeishuRedisKey {
     DEDUP_MESSAGE("feishu:dedup:msg:", Duration.ofMinutes(10)),
     CONVERSATION_LOCK("applebot:lock:conversation:", null),
     USER_BIND_LOCK("applebot:lock:bind:", null),
+    LTM_GOLDEN_PROFILE("applebot:ltm:golden:", Duration.ofMinutes(30)),
+    LTM_DREAM_DEBOUNCE("applebot:ltm:dream:debounce", null),
+    LTM_DREAM_LOCK("applebot:ltm:dream:lock:", Duration.ofSeconds(60)),
     ACTIVE_TURN("applebot:turn:active:", Duration.ofMinutes(15)),
     PENDING_INTERACTION("applebot:hitl:pending:", Duration.ofMinutes(30)),
     TURN_INTERRUPT_TOPIC("applebot:turn:interrupt", null);
-
     private final String prefix;
     private final Duration ttl;
 

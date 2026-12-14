@@ -17,6 +17,7 @@ com/example/AppleBot/config/SubAgentConfigTest$14.class
 com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.class
 com/example/AppleBot/config/mcpConfig/FlightMcpConfigTest.class
 com/example/AppleBot/tools/ItineraryPlanToolsTest.class
+com/example/AppleBot/memory/LongMemoryTest.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactoryTest.class
 com/example/AppleBot/tools/TravelOrderToolsTest.class
 com/example/AppleBot/config/SubAgentConfigTest$5.class
@@ -29,6 +30,7 @@ com/example/AppleBot/tools/TravelBookingAndPolicyToolsTest.class
 com/example/AppleBot/tools/review/ObjectiveReviewEngineTest.class
 com/example/AppleBot/service/impl/TravelBookingOrderServiceImplTest.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionRedTeamTest$1.class
+com/example/AppleBot/memory/LongMemoryTest$1.class
 com/example/AppleBot/tools/middleware/travelHook/StaysQueryGuardMiddlewareTest.class
 com/example/AppleBot/config/SubAgentConfigTest$8.class
 com/example/AppleBot/intention/component/IntentDecisionMatcherTest.class

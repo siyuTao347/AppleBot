@@ -1,0 +1,27 @@
+-------------------------------------------------------------------------------
+Test set: com.example.AppleBot.GetOfferSspApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 26.92 s <<< FAILURE! -- in com.example.AppleBot.GetOfferSspApplicationTests
+com.example.AppleBot.GetOfferSspApplicationTests.contextLoads -- Time elapsed: 0.007 s <<< ERROR!
+java.lang.IllegalArgumentException: 缺少业务会话，拒绝使用隐式会话历史
+	at org.springframework.util.Assert.notNull(Assert.java:182)
+	at com.example.AppleBot.conversation.ConversationHistoryMiddleware.lambda$onAgent$3(ConversationHistoryMiddleware.java:44)
+	at reactor.core.publisher.FluxDefer.subscribe(FluxDefer.java:47)
+	at reactor.core.publisher.MonoFromFluxOperator.subscribe(MonoFromFluxOperator.java:81)
+	at reactor.core.publisher.MonoUsing.subscribe(MonoUsing.java:109)
+	at reactor.core.publisher.InternalMonoOperator.subscribe(InternalMonoOperator.java:75)
+	at reactor.core.publisher.MonoDefer.subscribe(MonoDefer.java:54)
+	at reactor.core.publisher.Mono.subscribe(Mono.java:4569)
+	at reactor.core.publisher.MonoSubscribeOn$SubscribeOnSubscriber.run(MonoSubscribeOn.java:127)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:90)
+	at reactor.core.scheduler.WorkerTask.call(WorkerTask.java:37)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+	Suppressed: java.lang.Exception: #block terminated with an error
+		at reactor.core.publisher.BlockingSingleSubscriber.blockingGet(BlockingSingleSubscriber.java:104)
+		at reactor.core.publisher.Mono.block(Mono.java:1773)
+		at com.example.AppleBot.GetOfferSspApplicationTests.contextLoads(GetOfferSspApplicationTests.java:29)
+

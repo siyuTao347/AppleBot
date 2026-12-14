@@ -2,6 +2,7 @@ package com.example.AppleBot.config;
 
 import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
+import com.example.AppleBot.memory.UserPreferenceMiddleware;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
 import com.example.AppleBot.tools.*;
 import com.example.AppleBot.tools.middleware.travelHook.*;
@@ -40,13 +41,14 @@ public class SubAgentConfig {
     private final List<SubagentToolkitPlugin> toolkitPlugins;
     private final AskUserTool askUserTool;
     private final PromptInjectionGuardMiddleware promptInjectionGuardMiddleware;
+    private final UserPreferenceMiddleware userPreferenceMiddleware;
     public SubAgentConfig(
             Model model,
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
             List<SubagentToolkitPlugin> toolkitPlugins,
             PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
-        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null, promptInjectionGuardMiddleware);
+        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null, promptInjectionGuardMiddleware, null);
     }
 
     public SubAgentConfig(
@@ -59,7 +61,22 @@ public class SubAgentConfig {
             List<SubagentToolkitPlugin> toolkitPlugins, PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
         this(model, agentStateStore, travelOrderGuardMiddleware,
                 trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
-                toolkitPlugins, null, promptInjectionGuardMiddleware);
+                toolkitPlugins, null, promptInjectionGuardMiddleware, null);
+    }
+
+    public SubAgentConfig(
+            Model model,
+            AgentStateStore agentStateStore,
+            TravelOrderGuardMiddleware travelOrderGuardMiddleware,
+            TrainQueryGuardMiddleware trainQueryGuardMiddleware,
+            FlightQueryGuardMiddleware flightQueryGuardMiddleware,
+            StaysQueryGuardMiddleware staysQueryGuardMiddleware,
+            List<SubagentToolkitPlugin> toolkitPlugins,
+            AskUserTool askUserTool,
+            PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
+        this(model, agentStateStore, travelOrderGuardMiddleware,
+                trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
+                toolkitPlugins, askUserTool, promptInjectionGuardMiddleware, null);
     }
 
     @Autowired
@@ -72,7 +89,8 @@ public class SubAgentConfig {
             @Autowired(required = false) StaysQueryGuardMiddleware staysQueryGuardMiddleware,
             @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins,
             @Autowired(required = false) AskUserTool askUserTool,
-            @Autowired(required = false) PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
+            @Autowired(required = false) PromptInjectionGuardMiddleware promptInjectionGuardMiddleware,
+            @Autowired(required = false) UserPreferenceMiddleware userPreferenceMiddleware) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
@@ -82,6 +100,7 @@ public class SubAgentConfig {
         this.toolkitPlugins = toolkitPlugins == null ? List.of() : List.copyOf(toolkitPlugins);
         this.askUserTool = askUserTool;
         this.promptInjectionGuardMiddleware = promptInjectionGuardMiddleware;
+        this.userPreferenceMiddleware = userPreferenceMiddleware;
     }
 
     @Bean
@@ -145,9 +164,10 @@ public class SubAgentConfig {
         return new SubagentSpec(
                 BotAgentEnum.PLAN_TRAVEL,
                 "负责基于已有差旅单制定行程规划方案、方案比价、并行审核及最终方案选定",
-                sessionId -> baseSubagentBuilder(
-                        BotAgentEnum.PLAN_TRAVEL,
-                        """
+                sessionId -> {
+                    HarnessAgent.Builder builder = baseSubagentBuilder(
+                            BotAgentEnum.PLAN_TRAVEL,
+                            """
                                 # 角色定位
                                 你是企业差旅行程规划助手（planTravelAgent），负责基于已关联的差旅申请单设计出行方案、完成并行审核并协助锁定最终方案。
 
@@ -169,8 +189,13 @@ public class SubAgentConfig {
                                 # 边界与规范
                                 - 严禁跳审直选或推荐未通过（PENDING / REJECTED）的方案。
                                 - 若无真实实时票价查询工具，须在汇总中明确标明费用为预估金额，禁止将预估费用表述为实时锁定报价。""",
-                        itineraryPlanTools
-                ).middleware(travelOrderGuardMiddleware).build());
+                            itineraryPlanTools
+                    ).middleware(travelOrderGuardMiddleware);
+                    if (userPreferenceMiddleware != null) {
+                        builder.middleware(userPreferenceMiddleware);
+                    }
+                    return builder.build();
+                });
     }
 
     @Bean
@@ -235,6 +260,9 @@ public class SubAgentConfig {
                     }
                     if (staysQueryGuardMiddleware != null) {
                         builder.middleware(staysQueryGuardMiddleware);
+                    }
+                    if (userPreferenceMiddleware != null) {
+                        builder.middleware(userPreferenceMiddleware);
                     }
                     return builder.build();
                 });
