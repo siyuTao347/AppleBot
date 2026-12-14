@@ -735,6 +735,9 @@ public class FeiShuChannel implements Channel {
                 .processed(0)
                 .build();
         userMemoryNoteMapper.insert(note);
+        if (goldenProfileCache != null) {
+            goldenProfileCache.evict(userId);
+        }
         dreamingScheduler.submitExplicitAsyncDream(userId);
         return "已记下您的显式差旅偏好（高优先级），后台正在整理更新画像：\n" + filtered.cleanText();
     }

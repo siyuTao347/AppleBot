@@ -24,6 +24,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -112,18 +113,30 @@ public class UserPreferenceMiddleware implements MiddlewareBase {
             return cached.get(); // 空串命中也直接返回，避免无偏好用户次次打穿 DB
         }
         UserGoldenProfile profile = profileMapper.selectById(userId);
-        if (profile != null && StringUtils.hasText(profile.getSummaryText())) {
-            goldenCache.put(userId, profile.getSummaryText());
-            return profile.getSummaryText();
+        String baseSummary = (profile != null && StringUtils.hasText(profile.getSummaryText()))
+                ? profile.getSummaryText()
+                : "";
+        List<String> recentPendingDesc = noteMapper.selectRecentPendingContents(userId, 5);
+        if (recentPendingDesc == null || recentPendingDesc.isEmpty()) {
+            if (StringUtils.hasText(baseSummary)) {
+                goldenCache.put(userId, baseSummary);
+                return baseSummary;
+            }
+            goldenCache.putEmptySentinel(userId);
+            return "";
         }
-        // 冷启动兜底：从未做过梦但已有刚写入的未消化笔记
-        List<String> recentPending = noteMapper.selectRecentPendingContents(userId, 5);
-        if (!recentPending.isEmpty()) {
+        // selectRecentPendingContents 按 id DESC 返回，反转为时间正序后叠加展示，确保最新改口清晰覆盖旧值
+        List<String> orderedPending = new ArrayList<>(recentPendingDesc);
+        Collections.reverse(orderedPending);
+        String pendingText = String.join("；", orderedPending);
+        if (!StringUtils.hasText(baseSummary)) {
             dreamingScheduler.triggerImmediateDream(userId);
-            return "近期记录的偏好（整理中）：" + String.join("；", recentPending);
+            return "近期记录的偏好（整理中）：" + pendingText;
         }
-        goldenCache.putEmptySentinel(userId);
-        return "";
+        // shortcut: 防抖期回源 2 次轻量 DB 查询且不提前取消防抖窗口，高 QPS 老用户可加 Redis pending 计数优化
+        return "【历史黄金画像】：" + baseSummary
+                + "\n【近期最新补充偏好（整理中，按时间从早到晚排序；如与上方历史画像冲突，必须严格以此为准，忽略历史旧值）】：\n"
+                + pendingText;
     }
 
     private boolean alreadyInjected(List<Msg> messages) {

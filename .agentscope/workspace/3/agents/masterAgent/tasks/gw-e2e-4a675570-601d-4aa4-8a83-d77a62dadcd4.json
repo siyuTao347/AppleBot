@@ -1,0 +1,17 @@
+{
+  "task_e2e07ec6-5fce-49de-9995-fe2747d2c10f" : {
+    "taskId" : "task_e2e07ec6-5fce-49de-9995-fe2747d2c10f",
+    "subAgentId" : "consultAgent",
+    "parentAgentId" : "masterAgent",
+    "parentSessionId" : "gw-e2e-4a675570-601d-4aa4-8a83-d77a62dadcd4",
+    "status" : "RUNNING",
+    "cancelRequested" : false,
+    "createdAt" : "2026-12-14T08:55:54.728426Z",
+    "lastCheckedAt" : "2026-12-14T08:55:54.728426Z",
+    "lastUpdatedAt" : "2026-12-14T08:56:46.951498Z",
+    "awaitingConfirm" : false,
+    "lastEventSeq" : 0,
+    "delivered" : false,
+    "agentProtocolTransport" : false
+  }
+}

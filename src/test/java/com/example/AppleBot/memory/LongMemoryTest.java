@@ -149,6 +149,27 @@ class LongMemoryTest {
         }).blockLast();
         assertEquals(2, captured2.get().messages().size());
         verifyNoInteractions(profileMapper);
+
+        // 老用户已有旧画像 + 防抖期内写入 PENDING 新改口笔记：叠加输出、时间正序、不回填旧缓存且不打断 300s 防抖
+        RuntimeContext ctx3 = RuntimeContext.builder().userId("3").sessionId("s3").build();
+        when(cache.get(3L)).thenReturn(Optional.empty());
+        when(profileMapper.selectById(3L)).thenReturn(UserGoldenProfile.builder()
+                .userId(3L).summaryText("航班：只要夜间航班；住宿：首选全季").build());
+        when(noteMapper.selectRecentPendingContents(3L, 5))
+                .thenReturn(List.of("最终补充：酒店改亚朵", "不要夜间航班"));
+        AtomicReference<ReasoningInput> captured3 = new AtomicReference<>();
+        middleware.onReasoning(agent, ctx3, input, nextIn -> {
+            captured3.set(nextIn);
+            return Flux.empty();
+        }).blockLast();
+        List<Msg> msgs3 = captured3.get().messages();
+        assertEquals(3, msgs3.size());
+        String overlayText = msgs3.get(1).getTextContent();
+        assertTrue(overlayText.contains("只要夜间航班"));
+        assertTrue(overlayText.contains("不要夜间航班；最终补充：酒店改亚朵"));
+        assertTrue(overlayText.contains("必须严格以此为准"));
+        verify(cache, never()).put(eq(3L), anyString());
+        verify(scheduler, never()).triggerImmediateDream(3L);
     }
 
     @Test
@@ -243,6 +264,15 @@ class LongMemoryTest {
         verify(noteMapper).markProcessed(eq(102L), eq("ACTIVE"), any());
         verify(logMapper).insert(any(UserMemoryDreamLog.class));
         verify(cache).put(1L, "交通：中长途优先东航，短途高铁一等座。");
+
+        // 事务提交期间若并发落入新的未消化笔记，Dreaming 不得用旧结果回写缓存，必须 evict 等待下一批合并
+        when(noteMapper.countUnprocessedByUserId(1L)).thenReturn(1);
+        when(profileMapper.selectById(1L)).thenReturn(
+                UserGoldenProfile.builder().userId(1L).version(1).summaryText("旧画像").build());
+        when(profileMapper.updateSummaryWithVersion(eq(1L), anyString(), eq(1), any())).thenReturn(1);
+        service.consolidateUserMemory(1L, "DEBOUNCE_ASYNC");
+        verify(cache).evict(1L);
+        verify(cache, times(1)).put(anyLong(), anyString());
     }
 
     @Test
@@ -292,18 +322,31 @@ class LongMemoryTest {
         when(noteMapper.selectRecentPendingContents(1L, 5)).thenReturn(List.of("高铁一等座"));
         ReflectionTestUtils.invokeMethod(channel, "handleAsync", "chat1", "ou1", "m1", "/prefs");
 
-        // /pref 写高优笔记并异步提交做梦
+        // /pref 写高优笔记、主动失效旧缓存并异步提交做梦
         ReflectionTestUtils.invokeMethod(channel, "handleAsync", "chat1", "ou1", "m2", "/pref 避开红眼航班");
         verify(noteMapper).insert(argThat((UserMemoryNote n) ->
                 "USER_EXPLICIT".equals(n.getSource()) && "避开红眼航班".equals(n.getContent())));
+        verify(cache, times(1)).evict(1L);
 
         // /forget 持锁删库 + 删缓存 + 删防抖队列
         ReflectionTestUtils.invokeMethod(channel, "handleAsync", "chat1", "ou1", "m3", "/forget");
         verify(profileMapper).deleteById(1L);
-        verify(cache).evict(1L);
+        verify(cache, times(2)).evict(1L);
         verify(debounceQueue).remove("1");
         verifyNoInteractions(gateway);
         verify(apiClient.im().v1().message(), times(3)).reply(any(ReplyMessageReq.class));
+
+        // 在线工具写入 PENDING 笔记后亦须主动 evict 缓存，防止防抖期间命中过期画像
+        UserMemoryNoteMapper toolNoteMapper = mock(UserMemoryNoteMapper.class);
+        DreamingScheduler toolScheduler = mock(DreamingScheduler.class);
+        GoldenProfileCache toolCache = mock(GoldenProfileCache.class);
+        UserPreferenceTools writeTools = new UserPreferenceTools(toolNoteMapper, new MemorySafetyFilter(), toolScheduler);
+        ReflectionTestUtils.setField(writeTools, "goldenCache", toolCache);
+        RuntimeContext toolCtx = RuntimeContext.builder().userId("9").sessionId("s9").build();
+        String toolReply = writeTools.recordTravelPreference(toolCtx, "绝对不要夜间航班");
+        assertTrue(toolReply.contains("已记下"));
+        verify(toolCache).evict(9L);
+        verify(toolScheduler).scheduleDebouncedDream(9L);
     }
 
     @Test

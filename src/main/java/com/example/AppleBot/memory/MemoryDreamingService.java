@@ -126,9 +126,12 @@ public class MemoryDreamingService {
             return updated;
         });
         if (saved != null) {
-            if(StringUtils.hasText(saved.getSummaryText())){
+            if (noteMapper.countUnprocessedByUserId(userId) > 0) {
+                // 提交前若又写入新碎片，失效缓存使读端继续叠加最新 PENDING 笔记，避免旧整理结果掩盖新改口
+                goldenCache.evict(userId);
+            } else if (StringUtils.hasText(saved.getSummaryText())) {
                 goldenCache.put(userId, saved.getSummaryText());
-            }else{
+            } else {
                 goldenCache.putEmptySentinel(userId);
             }
         }
