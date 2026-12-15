@@ -25,6 +25,8 @@ import org.springframework.util.StringUtils;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -36,6 +38,7 @@ import java.util.stream.Collectors;
 @Component
 public class MemoryDreamingService {
     private static final int BATCH_SIZE = 50;
+    private static final int ACTIVE_LEDGER_LIMIT = 50;
 
     public record ConsolidateOutcome(UserGoldenProfile profile, boolean hasMorePending) {}
 
@@ -90,28 +93,65 @@ public class MemoryDreamingService {
             return new ConsolidateOutcome(profileMapper.selectById(userId), false);
         }
 
-        //获取当前笔记
+        // 获取历史黄金画像与当前仍生效的 ACTIVE 一手原始笔记账本
         UserGoldenProfile current = profileMapper.selectById(userId);
-        String beforeSummary = current !=null ? current.getSummaryText() : "";
+        String beforeSummary = current != null ? current.getSummaryText() : "";
         int expectedVersion = current != null ? current.getVersion() : 0;
+        List<UserMemoryNote> existingActiveNotes = noteMapper.selectActiveByUserId(userId, ACTIVE_LEDGER_LIMIT);
+        List<UserMemoryNote> safeActiveNotes = existingActiveNotes != null ? existingActiveNotes : List.of();
 
-        // 提纯
-        String userPrompt = DreamPromptBuilder.buildUserPrompt(beforeSummary, pendingNotes);
-        DreamResult result = callDreamModel(DreamPromptBuilder.SYSTEM_PROMPT,userPrompt);
+        // 基于 ACTIVE 原始账本 + 新增 PENDING 碎片提纯渲染（含一次对账自检纠偏）
+        String userPrompt = DreamPromptBuilder.buildUserPrompt(safeActiveNotes, beforeSummary, pendingNotes);
+        DreamResult initialResult = callDreamModel(DreamPromptBuilder.SYSTEM_PROMPT, userPrompt);
+        List<String> anomalies = findLedgerAnomalies(safeActiveNotes, pendingNotes, initialResult);
+        DreamResult result;
+        if (!anomalies.isEmpty()) {
+            log.warn("[Dreaming] 首次对账检测到异常，发起纠偏重试 userId={}, issues={}", userId, anomalies);
+            String retryPrompt = userPrompt + "\n【系统对账校验纠偏（务必修正以下遗漏或误淘汰后重新输出完整 JSON）】\n- "
+                    + String.join("\n- ", anomalies);
+            result = callDreamModel(DreamPromptBuilder.SYSTEM_PROMPT, retryPrompt);
+        } else {
+            result = initialResult;
+        }
+        final DreamResult finalResult = result;
 
-        //安全净化
-        String cleanSummary = safetyFilter.sanitizeSummaryForStorage(result.summaryText(), props.getMaxSummaryChars());
-        //MySQL 本地事务原子提交：乐观锁更新画像 + 标记笔记状态 + 写审计日志
+        // 安全净化
+        Set<Long> activeIds = Set.copyOf(result.activeNoteIds());
+        Set<Long> supersededIds = Set.copyOf(result.supersededNoteIds());
+        Set<Long> noiseIds = Set.copyOf(result.noiseNoteIds());
+        boolean hasNewActive = pendingNotes.stream()
+                .anyMatch(n -> activeIds.contains(n.getId()) && !noiseIds.contains(n.getId()));
+        List<UserMemoryNote> newActivePending = hasNewActive
+                ? pendingNotes.stream().filter(n -> activeIds.contains(n.getId()) && !noiseIds.contains(n.getId())).toList()
+                : List.of();
+        List<DreamResult.ConflictResolution> conflicts = result.conflictResolutions();
+        // 纯噪音/无新增有效偏好批次冻结守卫：避免无冲突的闲聊批误改既有 summary 或误退役老 ACTIVE 笔记
+        String cleanSummary = (!hasNewActive && StringUtils.hasText(beforeSummary))
+                ? beforeSummary
+                : safetyFilter.sanitizeSummaryForStorage(result.summaryText(), props.getMaxSummaryChars());
+        int[] retiredCount = {0};
+
         UserGoldenProfile saved = transactionTemplate.execute(status -> {
-            UserGoldenProfile updated = upsertProfileWithOptimisticLock(userId, cleanSummary, expectedVersion);
+            UserGoldenProfile updated = (!hasNewActive && current != null && StringUtils.hasText(beforeSummary))
+                    ? current
+                    : upsertProfileWithOptimisticLock(userId, cleanSummary, expectedVersion);
 
-            Set<Long> activeIds = Set.copyOf(result.activeNoteIds());
-            Set<Long> noiseIds = Set.copyOf(result.noiseNoteIds());
             LocalDateTime now = LocalDateTime.now();
             for (UserMemoryNote note : pendingNotes) {
-                String finalStatus = noiseIds.contains(note.getId()) ? "NOISE"
-                        : (activeIds.contains(note.getId()) ? "ACTIVE" : "SUPERSEDED");
+                String finalStatus = resolvePendingStatus(note.getId(), activeIds, supersededIds, noiseIds);
                 noteMapper.markProcessed(note.getId(), finalStatus, now);
+            }
+            if (hasNewActive) {
+                for (UserMemoryNote prevActive : safeActiveNotes) {
+                    String nextStatus = resolveExistingActiveStatus(
+                            prevActive, activeIds, supersededIds, noiseIds, newActivePending, conflicts);
+                    if (!"ACTIVE".equals(nextStatus)) {
+                        noteMapper.updateProcessedStatus(prevActive.getId(), nextStatus);
+                        retiredCount[0]++;
+                    }
+                }
+            } else if (!supersededIds.isEmpty()) {
+                log.info("[Dreaming] 本批无新增 ACTIVE 偏好，冻结既有活跃账本({}条)与摘要不变", safeActiveNotes.size());
             }
 
             dreamLogMapper.insert(UserMemoryDreamLog.builder()
@@ -120,7 +160,7 @@ public class MemoryDreamingService {
                     .consumedNoteIds(writeJson(pendingNotes.stream().map(UserMemoryNote::getId).toList()))
                     .beforeSummary(beforeSummary)
                     .afterSummary(cleanSummary)
-                    .conflictNotes(writeJson(result.conflictResolutions()))
+                    .conflictNotes(writeJson(finalResult.conflictResolutions()))
                     .costMs((int) (System.currentTimeMillis() - startMs))
                     .build());
             return updated;
@@ -136,9 +176,130 @@ public class MemoryDreamingService {
             }
         }
         boolean hasMore = pendingNotes.size() >= BATCH_SIZE;
-        log.info("[Dreaming] 完成 userId={}, trigger={}, 消化={}条, 耗时={}ms, hasMore={}",
-                userId, triggerType, pendingNotes.size(), System.currentTimeMillis() - startMs, hasMore);
+        log.info("[Dreaming] 完成 userId={}, trigger={}, 既有活跃={}条, 新增消化={}条, 退役旧活跃={}条, 耗时={}ms, hasMore={}",
+                userId, triggerType, safeActiveNotes.size(), pendingNotes.size(), retiredCount[0],
+                System.currentTimeMillis() - startMs, hasMore);
         return new ConsolidateOutcome(saved, hasMore);
+    }
+
+    private String resolvePendingStatus(Long noteId, Set<Long> activeIds, Set<Long> supersededIds, Set<Long> noiseIds) {
+        if (noiseIds.contains(noteId)) {
+            return "NOISE";
+        }
+        if (activeIds.contains(noteId)) {
+            return "ACTIVE";
+        }
+        if (!supersededIds.contains(noteId)) {
+            log.warn("[Dreaming] 对账守卫发现未分类新增笔记，按 SUPERSEDED 保底归档 noteId={}", noteId);
+        }
+        return "SUPERSEDED";
+    }
+
+    private String resolveExistingActiveStatus(UserMemoryNote prevActive,
+                                             Set<Long> activeIds,
+                                             Set<Long> supersededIds,
+                                             Set<Long> noiseIds,
+                                             List<UserMemoryNote> newActivePending,
+                                             List<DreamResult.ConflictResolution> conflicts) {
+        Long noteId = prevActive.getId();
+        if (supersededIds.contains(noteId)) {
+            if (!hasConflictJustification(prevActive, newActivePending, conflicts)) {
+                log.warn("[Dreaming] 对账守卫拦截无依据的跨维误淘汰，强制保留为 ACTIVE noteId={}, content={}",
+                        noteId, prevActive.getContent());
+                return "ACTIVE";
+            }
+            return "SUPERSEDED";
+        }
+        if (noiseIds.contains(noteId)) {
+            return "NOISE";
+        }
+        if (!activeIds.contains(noteId)) {
+            // 代码级防静默消失守卫：未被明确覆盖或标噪的既有 ACTIVE 笔记必须保留在活跃账本
+            log.warn("[Dreaming] 对账守卫拦截历史 ACTIVE 笔记静默遗漏，强制保留为 ACTIVE noteId={}", noteId);
+        }
+        return "ACTIVE";
+    }
+
+    private List<String> findLedgerAnomalies(List<UserMemoryNote> safeActiveNotes,
+                                             List<UserMemoryNote> pendingNotes,
+                                             DreamResult result) {
+        if (safeActiveNotes.isEmpty()) {
+            return List.of();
+        }
+        Set<Long> activeIds = Set.copyOf(result.activeNoteIds());
+        Set<Long> supersededIds = Set.copyOf(result.supersededNoteIds());
+        Set<Long> noiseIds = Set.copyOf(result.noiseNoteIds());
+        List<UserMemoryNote> newActivePending = pendingNotes.stream()
+                .filter(n -> activeIds.contains(n.getId()) && !noiseIds.contains(n.getId()))
+                .toList();
+        if (newActivePending.isEmpty()) {
+            return List.of(); // 纯噪音批由冻结守卫直接处理，无需浪费纠偏重调
+        }
+
+        List<String> issues = new ArrayList<>();
+        List<UserMemoryNote> expectedKept = new ArrayList<>();
+        for (UserMemoryNote prev : safeActiveNotes) {
+            Long id = prev.getId();
+            if (!activeIds.contains(id) && !supersededIds.contains(id) && !noiseIds.contains(id)) {
+                issues.add("漏分类既有 ACTIVE 笔记 id=" + id + "（" + prev.getContent() + "）");
+                expectedKept.add(prev);
+            } else if ((supersededIds.contains(id) || noiseIds.contains(id))
+                    && !hasConflictJustification(prev, newActivePending, result.conflictResolutions())) {
+                issues.add("误淘汰与本轮无关的既有 ACTIVE 笔记 id=" + id + "（" + prev.getContent() + "），必须改回 active_note_ids");
+                expectedKept.add(prev);
+            } else if (activeIds.contains(id)) {
+                expectedKept.add(prev);
+            }
+        }
+        String summary = result.summaryText() == null ? "" : result.summaryText();
+        for (UserMemoryNote kept : expectedKept) {
+            String c = kept.getContent() == null ? "" : kept.getContent();
+            if ((c.contains("过敏") && !summary.contains("过敏"))
+                    || (c.contains("红眼") && !summary.contains("红眼"))) {
+                issues.add("summary_text 遗漏了仍生效的高优先级约束（" + c + "）");
+            }
+        }
+        return issues;
+    }
+
+    private boolean hasConflictJustification(UserMemoryNote prevActive,
+                                             List<UserMemoryNote> newActivePending,
+                                             List<DreamResult.ConflictResolution> conflicts) {
+        Set<String> candidateTextBigrams = new HashSet<>();
+        for (UserMemoryNote n : newActivePending) {
+            candidateTextBigrams.addAll(cjkBigrams(n.getContent()));
+        }
+        if (conflicts != null) {
+            for (DreamResult.ConflictResolution c : conflicts) {
+                candidateTextBigrams.addAll(cjkBigrams(c.dimension()));
+                candidateTextBigrams.addAll(cjkBigrams(c.oldValue()));
+                candidateTextBigrams.addAll(cjkBigrams(c.newValue()));
+            }
+        }
+        for (String bg : cjkBigrams(prevActive.getContent())) {
+            if (candidateTextBigrams.contains(bg)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Set<String> cjkBigrams(String text) {
+        Set<String> set = new HashSet<>();
+        if (!StringUtils.hasText(text)) {
+            return set;
+        }
+        StringBuilder letters = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (Character.UnicodeScript.of(ch) == Character.UnicodeScript.HAN) {
+                letters.append(ch);
+            }
+        }
+        for (int i = 0; i + 1 < letters.length(); i++) {
+            set.add(letters.substring(i, i + 2));
+        }
+        return set;
     }
 
     private String writeJson(Object value) {
@@ -179,7 +340,7 @@ public class MemoryDreamingService {
                 .cast(TextBlock.class)
                 .mapNotNull(TextBlock::getText)
                 .collect(Collectors.joining())
-                .timeout(Duration.ofSeconds(20))
+                .timeout(Duration.ofSeconds(45))
                 .block();
         return parseDreamResult(raw);
     }

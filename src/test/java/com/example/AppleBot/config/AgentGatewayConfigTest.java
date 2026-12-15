@@ -1,10 +1,40 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.conversation.ConversationHistoryMiddleware;
 import com.example.AppleBot.conversation.RedisAgentStateStore;
+import com.example.AppleBot.entity.record.SubagentSpec;
+import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
+import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
+import com.example.AppleBot.mapper.UserMemoryNoteMapper;
+import com.example.AppleBot.memory.DreamingScheduler;
+import com.example.AppleBot.memory.MemorySafetyFilter;
+import com.example.AppleBot.tools.AskUserTool;
+import com.example.AppleBot.tools.UserPreferenceTools;
+import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.TravelAccessMiddleware;
+import io.agentscope.core.ReActAgent;
+import io.agentscope.core.agent.Agent;
+import io.agentscope.core.agent.RuntimeContext;
+import io.agentscope.core.event.AgentEvent;
+import io.agentscope.core.event.ToolResultEndEvent;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
+import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolResultBlock;
+import io.agentscope.core.message.ToolResultState;
+import io.agentscope.core.message.ToolUseBlock;
+import io.agentscope.core.middleware.AgentInput;
+import io.agentscope.core.model.ChatResponse;
+import io.agentscope.core.model.GenerateOptions;
+import io.agentscope.core.model.Model;
+import io.agentscope.core.model.ToolSchema;
+import io.agentscope.core.permission.PermissionContextState;
+import io.agentscope.core.permission.PermissionMode;
 import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.AgentStateStore;
+import io.agentscope.core.state.InMemoryAgentStateStore;
+import io.agentscope.harness.agent.HarnessAgent;
+import reactor.core.publisher.Flux;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.redisson.api.RBucket;
@@ -25,10 +55,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -156,5 +189,170 @@ class AgentGatewayConfigTest {
         assertFalse(writerNode.exists("u:1", "s:1"));
         assertTrue(writerNode.get("u:1", "s:1", "agent_state", AgentState.class).isEmpty());
         assertTrue(writerNode.getList("u:1", "s:1", "agent_history", AgentState.class).isEmpty());
+    }
+
+    @Test
+    @DisplayName("masterAgent 收口工具集并在运行期拦截 general-purpose 与未授权工具")
+    void masterAgent_restrictsToolkitAndBlocksGeneralPurposeOrUnlistedTools() {
+        AtomicInteger subagentInvocations = new AtomicInteger();
+        Model subagentModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                subagentInvocations.incrementAndGet();
+                return Flux.just(ChatResponse.builder()
+                        .id("sub-1")
+                        .content(List.of(TextBlock.builder().text("已查询差旅单 TRV-1").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-subagent";
+            }
+        };
+
+        List<List<ToolResultBlock>> seenResultsByTurn = new ArrayList<>();
+        Model masterModel = new Model() {
+            private int turn = 0;
+
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                List<ToolResultBlock> results = messages.stream()
+                        .flatMap(m -> m.getContentBlocks(ToolResultBlock.class).stream())
+                        .toList();
+                if (!results.isEmpty()) {
+                    seenResultsByTurn.add(results);
+                }
+                int current = turn++;
+                if (current == 0) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("m-0")
+                            .content(List.of(
+                                    new ToolUseBlock("c1", "agent_spawn",
+                                            Map.of("agent_id", "general-purpose", "task", "越权执行"),
+                                            "{\"agent_id\":\"general-purpose\",\"task\":\"越权执行\"}", null),
+                                    new ToolUseBlock("c2", "web_fetch",
+                                            Map.of("url", "http://127.0.0.1:8848"),
+                                            "{\"url\":\"http://127.0.0.1:8848\"}", null)))
+                            .build());
+                }
+                if (current == 1) {
+                    return Flux.just(ChatResponse.builder()
+                            .id("m-1")
+                            .content(List.of(new ToolUseBlock("c3", "agent_spawn",
+                                    Map.of("agent_id", BotAgentEnum.ITINERARY_MANAGE.getAgentId(), "task", "查差旅单"),
+                                    "{\"agent_id\":\"" + BotAgentEnum.ITINERARY_MANAGE.getAgentId() + "\",\"task\":\"查差旅单\"}", null)))
+                            .build());
+                }
+                return Flux.just(ChatResponse.builder()
+                        .id("m-2")
+                        .content(List.of(TextBlock.builder().text("完成").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-master";
+            }
+        };
+
+        InMemoryAgentStateStore stateStore = new InMemoryAgentStateStore();
+        List<SubagentSpec> specs = List.of(
+                new SubagentSpec(BotAgentEnum.ITINERARY_MANAGE, "差旅单",
+                        sid -> ReActAgent.builder().name(BotAgentEnum.ITINERARY_MANAGE.getAgentId())
+                                .model(subagentModel).stateStore(stateStore).build()),
+                new SubagentSpec(BotAgentEnum.PLAN_TRAVEL, "规划",
+                        sid -> ReActAgent.builder().name(BotAgentEnum.PLAN_TRAVEL.getAgentId())
+                                .model(subagentModel).stateStore(stateStore).build()),
+                new SubagentSpec(BotAgentEnum.BOOKING_TRAVEL, "预订",
+                        sid -> ReActAgent.builder().name(BotAgentEnum.BOOKING_TRAVEL.getAgentId())
+                                .model(subagentModel).stateStore(stateStore).build()),
+                new SubagentSpec(BotAgentEnum.CONSULT_TRAVEL, "政策",
+                        sid -> ReActAgent.builder().name(BotAgentEnum.CONSULT_TRAVEL.getAgentId())
+                                .model(subagentModel).stateStore(stateStore).build()));
+
+        ConversationHistoryMiddleware passHistory = new ConversationHistoryMiddleware(null, stateStore) {
+            @Override
+            public Flux<AgentEvent> onAgent(Agent a, RuntimeContext c, AgentInput in,
+                                            Function<AgentInput, Flux<AgentEvent>> next) {
+                return next.apply(in);
+            }
+        };
+        TravelAccessMiddleware passAccess = new TravelAccessMiddleware(null) {
+            @Override
+            public Flux<AgentEvent> onAgent(Agent a, RuntimeContext c, AgentInput in,
+                                            Function<AgentInput, Flux<AgentEvent>> next) {
+                return next.apply(in);
+            }
+        };
+        IntentRoutingMiddleWare passIntent = new IntentRoutingMiddleWare() {
+            @Override
+            public Flux<AgentEvent> onAgent(Agent a, RuntimeContext c, AgentInput in,
+                                            Function<AgentInput, Flux<AgentEvent>> next) {
+                return next.apply(in);
+            }
+        };
+        UserPreferenceTools prefTools = new UserPreferenceTools(
+                mock(UserMemoryNoteMapper.class), new MemorySafetyFilter(), mock(DreamingScheduler.class));
+
+        HarnessAgent master = new AgentGatewayConfig().masterAgentWithMemory(
+                masterModel, stateStore, passIntent, passHistory, specs,
+                new AskUserTool(), passAccess, new PromptInjectionGuardMiddleware(), prefTools, null);
+
+        Set<String> toolNames = master.getToolkit().getToolNames();
+        assertTrue(toolNames.contains(AskUserTool.ASK_USER));
+        assertTrue(toolNames.contains(UserPreferenceTools.RECORD_PREFERENCE));
+        assertTrue(toolNames.contains("todo_write"));
+        assertTrue(toolNames.contains("agent_spawn"));
+        for (String forbidden : List.of(
+                "web_fetch", "web_search", "execute", "read_file", "write_file",
+                "edit_file", "list_files", "glob_files", "grep_files",
+                "load_skill_through_path", "skill_manage", "memory_search", "memory_save")) {
+            assertFalse(toolNames.contains(forbidden), "主控不应包含工具: " + forbidden);
+        }
+
+        List<AgentEvent> events = master.streamEvents(
+                        Msg.builder().role(MsgRole.USER).textContent("帮我查差旅单").build(),
+                        RuntimeContext.builder().userId("1").sessionId("gw-test-sec").build())
+                .collectList().block(Duration.ofSeconds(5));
+        assertNotNull(events);
+
+        List<ToolResultEndEvent> endedTools = events.stream()
+                .filter(ToolResultEndEvent.class::isInstance)
+                .map(ToolResultEndEvent.class::cast)
+                .toList();
+        assertTrue(events.stream().noneMatch(e -> e instanceof io.agentscope.core.event.RequireUserConfirmEvent),
+                "已授权的 agent_spawn 不应触发权限确认挂起");
+        assertTrue(endedTools.stream().noneMatch(e -> "web_fetch".equals(e.getToolCallName())),
+                "web_fetch 不得进入真实工具执行链");
+        assertTrue(endedTools.stream().anyMatch(e ->
+                "agent_spawn".equals(e.getToolCallName()) && e.getState() != ToolResultState.DENIED),
+                "声明的业务子智能体应成功完成委派");
+        assertEquals(1, subagentInvocations.get(), "仅允许调用声明的业务子智能体，general-purpose 不得执行");
+        assertTrue(seenResultsByTurn.size() >= 2, "模型应分别收到拦截结果与合法委派结果");
+        List<ToolResultBlock> firstTurnResults = seenResultsByTurn.getFirst();
+        assertTrue(firstTurnResults.stream().anyMatch(r ->
+                "agent_spawn".equals(r.getName()) && r.getState() == ToolResultState.DENIED));
+        assertTrue(firstTurnResults.stream().anyMatch(r ->
+                "web_fetch".equals(r.getName()) && r.getState() == ToolResultState.DENIED));
+        assertTrue(seenResultsByTurn.getLast().stream().anyMatch(r ->
+                "agent_spawn".equals(r.getName())
+                        && r.getState() != ToolResultState.DENIED
+                        && r.getOutput().stream()
+                                .filter(TextBlock.class::isInstance)
+                                .map(b -> ((TextBlock) b).getText())
+                                .anyMatch(t -> t.contains("TRV-1"))));
+
+        PermissionContextState perm = master.getDelegate()
+                .getAgentState("1", "gw-test-sec")
+                .getPermissionContext();
+        assertEquals(PermissionMode.DONT_ASK, perm.getMode());
+        assertTrue(perm.getDenyRules().containsKey("web_fetch"));
+        assertTrue(perm.getDenyRules().containsKey("web_search"));
+        assertTrue(perm.getAllowRules().containsKey("agent_spawn"));
+        assertTrue(perm.getAllowRules().containsKey(AskUserTool.ASK_USER));
+        assertTrue(perm.getAllowRules().containsKey(UserPreferenceTools.RECORD_PREFERENCE));
+        assertTrue(perm.getAllowRules().containsKey("todo_write"));
+        assertFalse(perm.getAllowRules().containsKey("web_fetch"));
     }
 }

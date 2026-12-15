@@ -104,6 +104,7 @@ com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class
 com/example/AppleBot/entity/pojo/UserAccount$UserAccountBuilder.class
 com/example/AppleBot/entity/record/IntentRouteResult.class
+com/example/AppleBot/tools/middleware/travelHook/MasterToolGuardMiddleware.class
 com/example/AppleBot/config/AppleDecisionProperties.class
 com/example/AppleBot/tools/spi/SubagentToolkitPlugin.class
 com/example/AppleBot/tools/middleware/travelHook/TrainQueryGuardMiddleware.class

@@ -10,7 +10,9 @@ import com.example.AppleBot.enums.agentEnums.UserAgentStatus;
 import com.example.AppleBot.service.TravelBookingOrderService;
 import com.example.AppleBot.service.UserAccountService;
 import com.example.AppleBot.tools.AskUserTool;
+import com.example.AppleBot.tools.ItineraryPlanTools;
 import com.example.AppleBot.tools.TravelBookingTools;
+import com.example.AppleBot.tools.TravelOrderTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
 import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
@@ -55,6 +57,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -734,6 +737,59 @@ class SubAgentConfigTest {
         assertNotNull(rejectReply);
         assertEquals(GenerateReason.MODEL_STOP, rejectReply.getGenerateReason());
         verify(bookingService, never()).cancelBooking(anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("Harness 子智能体剔除 web_fetch/web_search/load_skill_through_path 等高危与无关工具")
+    void harnessSubagents_excludeWebAndSkillToolsAndDenyWebFetch() {
+        Model stubModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                return Flux.just(ChatResponse.builder()
+                        .id("sub-sec-0")
+                        .content(List.of(TextBlock.builder().text("ok").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-sub-sec";
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                stubModel,
+                new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(),
+                List.of(),
+                new PromptInjectionGuardMiddleware());
+
+        List<HarnessAgent> harnessAgents = List.of(
+                assertInstanceOf(HarnessAgent.class,
+                        config.travelOrderSubAgent(new TravelOrderTools()).factory().apply("s-order")),
+                assertInstanceOf(HarnessAgent.class,
+                        config.itineraryPlanSubAgent(mock(ItineraryPlanTools.class)).factory().apply("s-plan")),
+                assertInstanceOf(HarnessAgent.class,
+                        config.bookingSubAgent(new TravelBookingTools(null)).factory().apply("s-book"))
+        );
+
+        List<String> forbidden = List.of(
+                "web_fetch", "web_search", "load_skill_through_path",
+                "execute", "read_file", "write_file", "edit_file",
+                "agent_spawn", "skill_manage", "memory_search");
+        for (HarnessAgent sub : harnessAgents) {
+            Set<String> names = sub.getToolkit().getToolNames();
+            for (String tool : forbidden) {
+                assertFalse(names.contains(tool), sub.getName() + " 不应包含工具: " + tool);
+            }
+        }
+        HarnessAgent bookingAgent = harnessAgents.getLast();
+        var bookingDenyRules = bookingAgent.getDelegate()
+                .getAgentState("1", "s-book")
+                .getPermissionContext()
+                .getDenyRules();
+        assertTrue(bookingDenyRules.containsKey("web_fetch"));
+        assertTrue(bookingDenyRules.containsKey("web_search"));
     }
 
     static class CustomBookingPluginTool {

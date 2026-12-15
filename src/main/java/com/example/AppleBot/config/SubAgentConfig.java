@@ -19,6 +19,7 @@ import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.ConflictPolicy;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.harness.agent.HarnessAgent;
+import io.agentscope.harness.agent.tools.ToolsConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -250,6 +251,10 @@ public class SubAgentConfig {
                                              "booking-policy"))
                              .addAskRule(TravelBookingTools.CANCEL_BOOKING,new PermissionRule(TravelBookingTools.CANCEL_BOOKING,null,
                                      PermissionBehavior.ASK,"booking-policy"))
+                             .addDenyRule("web_fetch", new PermissionRule("web_fetch", null,
+                                     PermissionBehavior.DENY, "booking-policy"))
+                             .addDenyRule("web_search", new PermissionRule("web_search", null,
+                                     PermissionBehavior.DENY, "booking-policy"))
                              .build());
                     // 挂载 12306、机票与酒店 MCP 分布式校验中间件（参数/差标校验、并发拦截、Redis 防抖限流与熔断）
                     if (trainQueryGuardMiddleware != null) {
@@ -310,6 +315,8 @@ public class SubAgentConfig {
         if (askUserTool != null) {
             toolkit.registerTool(askUserTool);
         }
+        ToolsConfig subagentToolsConfig = new ToolsConfig();
+        subagentToolsConfig.setDeny(List.of("web_fetch", "web_search"));
         HarnessAgent.Builder builder = HarnessAgent.builder()
                 .agentId(agentEnum.getAgentId())
                 .name(agentEnum.getAgentId())
@@ -325,6 +332,12 @@ public class SubAgentConfig {
                 .disableMemoryHooks()
                 .enablePendingToolRecovery(true)
                 .disableWorkspaceContext()
+                .disableDynamicSubagents()
+                .disableDynamicSkills()
+                .disableDefaultWorkspaceSkills()
+                .skillsEnabled(false)
+                .disableAtPathExpansion()
+                .toolsConfig(subagentToolsConfig)
                 .disableTranscript();
         if (promptInjectionGuardMiddleware != null) {
             builder.middleware(promptInjectionGuardMiddleware);

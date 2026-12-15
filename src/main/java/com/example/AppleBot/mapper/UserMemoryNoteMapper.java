@@ -27,6 +27,14 @@ public interface UserMemoryNoteMapper extends BaseMapper<UserMemoryNote> {
     @Update("UPDATE user_memory_note SET processed = 1, status = #{status}, processed_at = #{processedAt} WHERE id = #{id}")
     int markProcessed(@Param("id") Long id, @Param("status") String status, @Param("processedAt") LocalDateTime processedAt);
 
+    /** 查询当前生效的 ACTIVE 一手原始偏好账本（按时间正序，控制单次提示词上限） */
+    @Select("SELECT * FROM user_memory_note WHERE user_id = #{userId} AND processed = 1 AND status = 'ACTIVE' ORDER BY id ASC LIMIT #{limit}")
+    List<UserMemoryNote> selectActiveByUserId(@Param("userId") Long userId, @Param("limit") int limit);
+
+    /** 跨批状态迁移：将已被新偏好覆盖或去重淘汰的既有 ACTIVE 笔记更新为 SUPERSEDED/NOISE */
+    @Update("UPDATE user_memory_note SET status = #{status} WHERE id = #{id} AND processed = 1")
+    int updateProcessedStatus(@Param("id") Long id, @Param("status") String status);
+
     /** 兜底扫描：找出超过 15 分钟仍未消化的用户 */
     @Select("SELECT DISTINCT user_id FROM user_memory_note WHERE processed = 0 AND created_at < #{before} LIMIT #{limit}")
     List<Long> selectUsersWithStaleUnprocessed(@Param("before") LocalDateTime before, @Param("limit") int limit);

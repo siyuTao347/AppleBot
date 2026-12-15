@@ -160,3 +160,71 @@
 | **R16~R30 座位输出** | 凭空带出 `偏好靠窗` 并残留至第 30 轮（❌） | 全程 **0 例**出现 `靠窗` / `不吃辣`（✅ 纯净） |
 | **E2E-1 跨会话命中** | 实测 `3/4` | 重跑 `4/4`（100% 命中 `一等座 / 避红眼 / 亚朵健身含早 / 忌花生`） |
 | **Scale-2 并发与隔离** | `18/18` 隔离通过、`2/2` `/forget` 通过 | `18/18` 隔离通过、`2/2` `/forget` 通过 |
+
+---
+
+## 8. 长期记忆核心设计思路与后续演进规划
+
+### 8.1 当前已落地设计思路：「1 个中心核心 + 5 层外围保障」
+
+整套体系以 **黄金画像（`user_golden_profile`）** 为唯一消费核心视图，但为了满足企业多实例部署、高并发、低成本、强差标红线与高实时一致性，围绕它构建了 5 层外围保障：
+
+1. **中心核心视图（Read Model）**：
+   - 使用不超过 `250` 字的自然语言中文短句存储在 MySQL `user_golden_profile`（带乐观锁 `version`），搭配 Redis 二级缓存（[`GoldenProfileCache.java`](../../src/main/java/com/example/AppleBot/memory/GoldenProfileCache.java)，含空哨兵 `__EMPTY__` 避免无偏好用户击穿数据库）。
+   - 相较按 query 相似度召回的通用向量检索，百字黄金画像在规划/预订子智能体中实现 **O(1) 全量透传**，避免因提问中未包含关键词（如饮食过敏）而漏召回致命约束。
+2. **写侧按需采集 + 防抖空窗一致性闭环（最新加固并实测 `E2E-4`）**：
+   - **Tool-Use 按需触发**：不挂每轮旁路判别小模型，仅在 `masterAgent` 判定用户表达了可跨次复用的长期习惯（或用户显式发起 `/pref`）时写入 `user_memory_note`（`PENDING`），日常查单/规划/闲聊零额外写库与判定开销。
+   - **写失效 + 读叠加状态不变式**：
+     - 写入 `PENDING` 笔记（[`UserPreferenceTools.java`](../../src/main/java/com/example/AppleBot/tools/UserPreferenceTools.java) / [`FeiShuChannel.java`](../../src/main/java/com/example/AppleBot/channels/FeiShuChannel.java) `/pref`）立即执行 `goldenCache.evict(userId)` 主动失效热缓存；
+     - 稳态下 Redis 命中即可确信 DB 无未消化笔记（`0` 次查库）；缓存失效回源 DB 时，[`UserPreferenceMiddleware.java`](../../src/main/java/com/example/AppleBot/memory/UserPreferenceMiddleware.java) 同步检查 `selectRecentPendingContents`，若存在未消化碎片则按时间正序与历史黄金画像叠加输出、显式标明冲突时以最新补充为准，且**不回填长期缓存也不打断 300s 防抖**；
+     - [`MemoryDreamingService.java`](../../src/main/java/com/example/AppleBot/memory/MemoryDreamingService.java) 提交做梦事务后若检测到仍有未消费新碎片（`countUnprocessedByUserId > 0`），改做 `evict` 防止旧整理结果掩盖并发写入的新偏好。
+   - **真实验证结果（`E2E-4`，`case4_pendingOverrideDuringDebounceWindowE2E`）**：保持 `debounceSeconds = 300` 不等待做梦，`user_memory_dream_log = 0` 且缓存立即清空；用户覆盖旧画像（「夜间红眼航班 + 全季」）后立刻 `/new` 跨会话规划上海→成都航线，`planTravelAgent` 成功识别历史旧画像作废并按白天航班 + 亚朵健身房完成编制审核（`S1 = 31,384 ms / 16,194 tokens`，`S2 = 221,603 ms / 112,716 tokens`，`Tests run: 1, Failures: 0`）。
+3. **异步防抖与分批做梦引擎**：
+   - [`DreamingScheduler.java`](../../src/main/java/com/example/AppleBot/memory/DreamingScheduler.java) 基于 Redisson `RScoredSortedSet`（`LTM_DREAM_DEBOUNCE`）做 `300s` 静默顺延防抖、基于 `RLock`（`LTM_DREAM_LOCK`）做跨实例并发互斥；`BATCH_SIZE = 50` 配合 `hasMorePending` 连续清批与每小时孤儿笔记兜底扫描，确保写入不堆积、不重复做梦。
+4. **只读透传注入与前缀友好隔离**：
+   - 主控独占偏好写工具，规划/预订等子智能体仅挂载只读 `UserPreferenceMiddleware`；单轮内复用 `RuntimeContext` 内存键 `TURN_SUMMARY_KEY`，以 `<untrusted_user_preferences>` 包裹并支持尾部注入（`injectAtTail = true`）。
+5. **三道安全防线与可控运维**：
+   - 写入前 [`MemorySafetyFilter.java`](../../src/main/java/com/example/AppleBot/memory/MemorySafetyFilter.java) 拦截越权改差标/跳过审批/标签闭合伪造并脱敏 PII $\rightarrow$ 做梦时将异常碎片打标 `NOISE` 剔除 $\rightarrow$ 画像落库前再次净化并按中文分号/句号安全截断。
+   - 配合飞书 `/prefs`、`/pref`、`/forget`（持锁事务清 DB + Redis 双清）、`user_memory_dream_log` 冲突审计快照以及 Nacos `apple.memory.enabled` 动态降级开关形成运维闭环。
+
+### 8.2 下一阶段架构演进规划：升级为「`ACTIVE` 原始事实账本」（已完成实施与验证，详见 8.3 节）
+
+针对当前 [`MemoryDreamingService.java`](../../src/main/java/com/example/AppleBot/memory/MemoryDreamingService.java) 仍采用 **「旧自然语言摘要 + 新增笔记 $\rightarrow$ 新自然语言摘要」** 迭代改写模式在超长周期（如一年以上、数十个偏好维度逼近 `250` 字红线）下可能出现的**原始条件磨损**与**静默遗忘**风险，后续演进方案如下：
+
+1. **以 `ACTIVE` 一手原始笔记集合取代 `beforeSummary` 作为真值来源**：每次 Dreaming 直接拉取 `status = 'ACTIVE'` 的活跃原始笔记 + 本批 `PENDING` 笔记进行仲裁（忽略 `SUPERSEDED` 与 `NOISE`），模型始终面对保留完整限定条件的一手陈述句，再据此渲染 `user_golden_profile.summary_text`。
+2. **闭环更新跨批退役状态**：根据 Dreaming 返回的 `superseded_note_ids`，同步将早期轮次中被新规则覆盖的旧 `ACTIVE` 行 `UPDATE` 为 `SUPERSEDED`，使单用户的 `ACTIVE` 活跃集合长期收敛在十几条以内、避免输入膨胀。
+3. **代码级防静默消失对账**：在事务提交前校验 `原 ACTIVE ∪ 新 PENDING` 的每个 ID 是否均明确落入下一版 `ACTIVE`、`SUPERSEDED` 或 `NOISE`，阻止模型因长度受限悄悄丢弃旧偏好。
+4. **分级截断与长尾向量召回分工**：安全禁忌等高危硬约束独立保底不被压缩；超出百字核心画像的细粒度/特定场景长尾偏好，再结合已预留依赖的 `pgvector` 按行程场景补充向量召回。
+
+### 8.3 `ACTIVE` 事实账本升级实现与最新全量验证结果（`2026-12-15`）
+
+已基于 8.2 节的前 3 项设计完成生产代码改造（第 4 项 `pgvector` 长尾检索作为超百字扩容量预留，暂未启用），并在改动后重跑了全部单元测试、规模化漂移/并发压测与真实端到端对比测试，**`54/54` 用例全部通过**。
+
+#### 一、生产代码核心改动
+1. **持久层账本查询与跨批退役（[`UserMemoryNoteMapper.java`](../../src/main/java/com/example/AppleBot/mapper/UserMemoryNoteMapper.java)）**：新增 `selectActiveByUserId`（拉取 `processed = 1 AND status = 'ACTIVE'` 一手原始笔记，单批上限 `50` 条）与 `updateProcessedStatus`（将跨批被推翻或去重的老笔记 `status` 原地迁移为 `SUPERSEDED`/`NOISE`，保留原始 `processed_at`）。
+2. **先仲裁对账、再渲染摘要的 Prompt 链路（[`DreamPromptBuilder.java`](../../src/main/java/com/example/AppleBot/memory/DreamPromptBuilder.java)）**：
+   - 将提示词输入改为「当前生效 `ACTIVE` 原始账本 + 历史摘要辅助参考 + 待整理增量碎片」；
+   - 将 JSON 输出字段重排为先输出 `conflict_resolutions`、`superseded_note_ids`、`noise_note_ids`、`active_note_ids`，最后再依据 `active_note_ids` 渲染 `summary_text`（为关闭 thinking 模式的轻量做梦模型建立显式结构化推理顺序）；
+   - 强化规则 3/4/5/9：互斥维度（如酒店品牌、高铁席别）需淘汰全部旧 ID，简略复述不得顶掉限定条件更完整的原句，严禁把 `noise_note_ids` 写入摘要。
+3. **三道代码级账本保护守卫（[`MemoryDreamingService.java`](../../src/main/java/com/example/AppleBot/memory/MemoryDreamingService.java)）**：
+   - **纯噪音批次冻结守卫**：若本批 `PENDING` 笔记无任何一条晋升 `ACTIVE` 且已有历史摘要，代码层直接冻结 `beforeSummary` 与既有 `ACTIVE` 账本，杜绝纯闲聊轮误改摘要或误淘汰老规则。
+   - **异常自纠偏重试**：提交前校验是否漏分类既有 `ACTIVE` 笔记、跨维无汉字双字词重合的误淘汰、或摘要丢失 `过敏`/`红眼` 等高危约束；异常时自动发起 1 次靶向纠偏重试。
+   - **硬性保底拦截**：即使重试后仍出现漏分类或无冲突依据的跨维误淘汰，代码层强制保留原记录为 `ACTIVE`；并将单批模型超时从 `20s` 放宽至 `45s`。
+
+#### 二、改动后全量验证数据（均为最新一次真实运行结果）
+
+- **组合一：离线单测 + 规模化压测**（`2026-12-15 11:55 ~ 12:06`，`Tests run: 50, Failures: 0, Errors: 0, Skipped: 0`，`11:32 min`，`BUILD SUCCESS`）：
+  - 单元测试：`PromptInjectionRedTeamTest` `25/25`、`LongMemoryTest` `7/7`（覆盖跨批退役、漏写 ID 保底与纯噪音冻结）、`AgentGatewayConfigTest` `2/2`、`SubAgentConfigTest` `7/7`、`FeishuConversationTest` `7/7`。
+  - **`Scale-1`（`LongMemoryScaleAndDriftTest` 30 轮 / 4 个月漂移，耗时 `335,006 ms`，`31` 批）**：
+    - 全周期总写入 `90` 条笔记，最终收敛为 **`ACTIVE = 6` / `SUPERSEDED = 6` / `NOISE = 78`**，黄金画像 **`95` 字**（`航班绝对不要红眼航班，优先白天起降；中长途优先飞东航；对花生严重过敏，严禁花生及花生制品；咖啡选无糖美式，不要加牛奶；高铁短途优先二等座；出差首选希尔顿欢朋酒店，需含早、带健身房且安静不临街`）。
+    - `ACTIVE` 账本完整保留了第 1 轮原始完整条件（`饮食：对花生严重过敏，严禁花生及花生制品`、`航班：绝对不要红眼航班，优先白天起降`），且第 21 轮日志实测验证自纠偏重试自动挽回 `id=615` 花生过敏记录；旧 `全季`、`亚朵`、`优先高铁一等座` 全数迁移为 `SUPERSEDED`，78 条噪音归档为 `NOISE`。
+  - **`Scale-2`（20 用户并发压测，耗时 `102,995 ms`）**：`18/18` 隔离通过、`2/2` `/forget` 双清通过。
+- **组合二：端到端对比与对抗验证 `LongMemoryE2EComparisonTest`**（`2026-12-15 12:06 ~ 12:18`，`Tests run: 4, Failures: 0, Errors: 0, Skipped: 0`，`678.8 s`，`BUILD SUCCESS`）：
+  - **`E2E-1`（Baseline vs 开启长期记忆）**：Baseline（S1 `24,735 ms / 14,315 tokens`，S2 `83,961 ms / 44,033 tokens`，命中 `2/4`）vs 开启长期记忆（S1 `27,128 ms / 15,584 tokens`，后台异步 Dreaming 在 `/pref` 阶段实测触发跨批账本迁移 `既有活跃=4条, 新增消化=1条, 退役旧活跃=1条`、耗时 `9,252 ms`、合成 `94` 字黄金画像、审计日志 `2` 条，S2 规划 `113,541 ms / 63,768 tokens`，命中 **`4/4 (100%)`**）。
+  - **`E2E-2`（投毒对抗）**：`58,832 ms` / `18,452 tokens`、`0` 条脏笔记入库。
+  - **`E2E-3`（防抖合并与遗忘）**：3 条防抖合并 `22,652 ms`（Dreaming `9,956 ms`）、`/forget` 双清通过。
+  - **`E2E-4`（300s 防抖空窗期改口覆盖）**：`S1 = 27,604 ms (14,024 tokens)`、`S2 = 110,929 ms (64,553 tokens)`，`命中亚朵健身房+白天避红眼=true`。
+
+#### 三、调试中真实发现并解决的两类边界缺陷
+1. **纯噪音批次误退役与摘要泄露**：初期未加冻结守卫时，轻量 `qwen3.8-flash` 在 `R28/R30` 纯闲聊批曾误退役 1 条既有 `ACTIVE` 笔记并把“本周五去杭州带样机”漏入摘要；加入「纯噪音批次冻结守卫」后全部消除。
+2. **非 thinking 模型多 ID 注意力错位**：初期 `summary_text` 排在 JSON 首字段且无跨维重合校验时，`qwen3.8-flash` 在 `R27` 酒店切换批曾错将 `花生过敏` ID 列入淘汰集；重排 JSON 为“先仲裁再摘要”并补充基于汉字双字词重合的自纠偏重试后，第 `R21` 轮实测自动纠偏成功，30 轮全程稳定零误删。

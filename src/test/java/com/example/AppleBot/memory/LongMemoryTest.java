@@ -276,6 +276,97 @@ class LongMemoryTest {
     }
 
     @Test
+    @DisplayName("MemoryDreamingService 基于 ACTIVE 事实账本迁移跨批退役并拦截静默遗漏")
+    @SuppressWarnings("unchecked")
+    void dreamingServiceReconcilesActiveLedgerAndGuardsAgainstSilentOmission() {
+        UserMemoryNoteMapper noteMapper = mock(UserMemoryNoteMapper.class);
+        UserGoldenProfileMapper profileMapper = mock(UserGoldenProfileMapper.class);
+        UserMemoryDreamLogMapper logMapper = mock(UserMemoryDreamLogMapper.class);
+        GoldenProfileCache cache = mock(GoldenProfileCache.class);
+        MemorySafetyFilter safetyFilter = new MemorySafetyFilter();
+        TransactionTemplate txTemplate = new TransactionTemplate() {
+            @Override
+            public <T> T execute(TransactionCallback<T> action) {
+                return action.doInTransaction(mock(TransactionStatus.class));
+            }
+        };
+        Model model = mock(Model.class);
+        AppleMemoryProperties props = new AppleMemoryProperties();
+
+        UserMemoryNote prevAllergy = UserMemoryNote.builder()
+                .id(99L).userId(1L).source("AGENT_CHAT").status("ACTIVE").processed(1)
+                .content("饮食：对花生严重过敏，严禁花生油制品").createdAt(LocalDateTime.now().minusDays(30)).build();
+        UserMemoryNote prevHotel = UserMemoryNote.builder()
+                .id(100L).userId(1L).source("AGENT_CHAT").status("ACTIVE").processed(1)
+                .content("住宿：首选全季酒店，需含早").createdAt(LocalDateTime.now().minusDays(20)).build();
+        UserMemoryNote newHotel = UserMemoryNote.builder()
+                .id(103L).userId(1L).source("USER_EXPLICIT").status("PENDING").processed(0)
+                .content("住宿：酒店改为首选亚朵，需含早").createdAt(LocalDateTime.now()).build();
+
+        when(noteMapper.selectActiveByUserId(1L, 50)).thenReturn(List.of(prevAllergy, prevHotel));
+        when(noteMapper.selectUnprocessedByUserId(1L, 50)).thenReturn(List.of(newHotel));
+        when(profileMapper.selectById(1L)).thenReturn(
+                UserGoldenProfile.builder().userId(1L).version(2).summaryText("旧摘要").build());
+        when(profileMapper.updateSummaryWithVersion(eq(1L), anyString(), eq(2), any())).thenReturn(1);
+
+        // 刻意漏掉 99L，验证守卫逻辑不会因为模型漏写 id 而静默丢弃既有 ACTIVE 笔记
+        String modelJson = """
+                {
+                  "summary_text": "住宿：首选亚朵，需含早；饮食：对花生严重过敏，严禁花生油制品",
+                  "active_note_ids": [103],
+                  "superseded_note_ids": [100],
+                  "noise_note_ids": [],
+                  "conflict_resolutions": [
+                    {"dimension":"住宿","old_value":"全季","new_value":"亚朵","reason":"用户显式覆盖"}
+                  ]
+                }
+                """;
+        ChatResponse chatResp = ChatResponse.builder()
+                .content(List.of(TextBlock.builder().text(modelJson).build()))
+                .build();
+        ArgumentCaptor<List<Msg>> msgCaptor = ArgumentCaptor.forClass(List.class);
+        when(model.stream(msgCaptor.capture(), anyList(), any(GenerateOptions.class))).thenReturn(Flux.just(chatResp));
+
+        MemoryDreamingService service = new MemoryDreamingService(
+                noteMapper, profileMapper, logMapper, cache, safetyFilter, txTemplate, model, props, null);
+        service.consolidateUserMemory(1L, "EXPLICIT_SYNC");
+
+        String userPrompt = msgCaptor.getValue().get(1).getTextContent();
+        assertTrue(userPrompt.contains("严禁花生油制品"), "一手 ACTIVE 原始条件必须完整进入提示词");
+        assertTrue(userPrompt.contains("酒店首选全季") || userPrompt.contains("首选全季酒店"));
+
+        verify(noteMapper).updateProcessedStatus(100L, "SUPERSEDED");
+        verify(noteMapper, never()).updateProcessedStatus(eq(99L), anyString());
+        verify(noteMapper).markProcessed(eq(103L), eq("ACTIVE"), any());
+
+        // 纯噪音/无新增 ACTIVE 批次冻结守卫：不得篡改既有摘要，也不得误退役既有 ACTIVE 笔记
+        UserMemoryNote noiseOnly = UserMemoryNote.builder()
+                .id(104L).userId(1L).source("AGENT_CHAT").status("PENDING").processed(0)
+                .content("本周五去杭州带样机").createdAt(LocalDateTime.now()).build();
+        when(noteMapper.selectActiveByUserId(1L, 50)).thenReturn(List.of(prevAllergy));
+        when(noteMapper.selectUnprocessedByUserId(1L, 50)).thenReturn(List.of(noiseOnly));
+        when(profileMapper.selectById(1L)).thenReturn(
+                UserGoldenProfile.builder().userId(1L).version(3).summaryText("既有完整摘要").build());
+        String badNoiseJson = """
+                {
+                  "summary_text": "本周五去杭州带样机",
+                  "active_note_ids": [],
+                  "superseded_note_ids": [99],
+                  "noise_note_ids": [104],
+                  "conflict_resolutions": []
+                }
+                """;
+        when(model.stream(anyList(), anyList(), any(GenerateOptions.class)))
+                .thenReturn(Flux.just(ChatResponse.builder()
+                        .content(List.of(TextBlock.builder().text(badNoiseJson).build())).build()));
+        MemoryDreamingService.ConsolidateOutcome frozenOutcome = service.consolidateUserMemory(1L, "DEBOUNCE_ASYNC");
+        assertEquals("既有完整摘要", frozenOutcome.profile().getSummaryText());
+        verify(profileMapper, never()).updateSummaryWithVersion(eq(1L), anyString(), eq(3), any());
+        verify(noteMapper, never()).updateProcessedStatus(eq(99L), anyString());
+        verify(noteMapper).markProcessed(eq(104L), eq("NOISE"), any());
+    }
+
+    @Test
     @DisplayName("FeiShuChannel /prefs /pref /forget 指令闭环与锁冲突提示")
     @SuppressWarnings("unchecked")
     void feishuMemoryCommandsWorkWithoutInvokingAgent() throws Exception {

@@ -9,20 +9,29 @@ import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
 import com.example.AppleBot.memory.UserPreferenceMiddleware;
 import com.example.AppleBot.tools.AskUserTool;
 import com.example.AppleBot.tools.UserPreferenceTools;
+import com.example.AppleBot.tools.middleware.travelHook.MasterToolGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelAccessMiddleware;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.model.Model;
+import io.agentscope.core.permission.PermissionBehavior;
+import io.agentscope.core.permission.PermissionContextState;
+import io.agentscope.core.permission.PermissionMode;
+import io.agentscope.core.permission.PermissionRule;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.gateway.GatewayBootstrap;
+import io.agentscope.harness.agent.tools.ToolsConfig;
 import org.redisson.api.RedissonClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 public class AgentGatewayConfig {
@@ -98,6 +107,7 @@ public class AgentGatewayConfig {
 
                         # 执行规范与边界
                         - 严禁编造差旅单号、方案编号、预订号、审批状态、价格或公司政策条款；所有业务事实必须来自子智能体返回结果。
+                        - 严禁调用上述列表之外的子智能体（如 general-purpose）。
                         - 委派子智能体时须透传已确认的关键参数（如 order_no、plan_no、起止城市、日期、用户反馈等），避免重复追问。
                         - 涉及缺失关键参数、草稿确认提交或高风险下单确认时，如实向用户转达需要补充或确认的内容，不替用户擅自决定。
 
@@ -106,6 +116,14 @@ public class AgentGatewayConfig {
                         - 严禁滥用 ask_user：简单问候、参数已完整或可直接委派查询时无需弹窗；资金类下单/退订由 bookingAgent 框架级权限确认保障，不得用 ask_user 替代。
                         """ + memorySection + SUBAGENT_SECURITY_GUARD)
                 .model(model)
+                .disableShellTool()
+                .disableFilesystemTools()
+                .disableDynamicSkills()
+                .disableAtPathExpansion()
+                .disableDynamicSubagents()
+                .disableDefaultWorkspaceSkills()
+                .toolsConfig(buildRestrictedToolsConfig(masterToolkit))
+                .skillsEnabled(false)
                 .middleware(conversationHistoryMiddleware)
                 .middleware(travelAccessMiddleware)
                 .middleware(promptInjectionGuardMiddleware)
@@ -113,7 +131,18 @@ public class AgentGatewayConfig {
         if (userPreferenceMiddleware != null) {
             masterAgent.middleware(userPreferenceMiddleware);
         }
+        List<SubagentSpec> safeSpecs = subagentSpecs == null ? List.of() : subagentSpecs;
+        Set<String> allowedMasterTools = new LinkedHashSet<>(Set.of(
+                "todo_write", "agent_spawn", "agent_send", "agent_list",
+                "task_output", "task_cancel", "task_list", "wait_async_results"));
+        allowedMasterTools.addAll(masterToolkit.getToolNames());
+        Set<String> allowedSubagents = safeSpecs.stream()
+                .map(spec -> spec.agentEnum().getAgentId())
+                .collect(Collectors.toUnmodifiableSet());
+
         masterAgent
+                .permissionContext(buildMasterPermissionContext(allowedMasterTools))
+                .middleware(new MasterToolGuardMiddleware(allowedMasterTools, allowedSubagents))
                 .stateStore(agentStateStore)
                 .disableMemoryTools()
                 .enableTaskList()
@@ -123,7 +152,7 @@ public class AgentGatewayConfig {
                 .enablePendingToolRecovery(true)
                 .toolkit(masterToolkit)
                 .maxRetries(2);
-        for (SubagentSpec spec : subagentSpecs) {
+        for (SubagentSpec spec : safeSpecs) {
             masterAgent.subagentFactory(
                     spec.agentEnum().getAgentId(),
                     spec.description(),
@@ -155,5 +184,33 @@ public class AgentGatewayConfig {
     public AgentStateStore agentStateStore(RedissonClient redissonClient) {
         // 跨节点共享运行状态；RedissonClient 生命周期由 RedissonConfig 托管。
         return new RedisAgentStateStore(redissonClient);
+    }
+
+    private static ToolsConfig buildRestrictedToolsConfig(Toolkit toolkit) {
+        ToolsConfig config = new ToolsConfig();
+        config.setDeny(List.of("web_fetch","web_search"));
+        if(toolkit != null && !toolkit.getToolNames().isEmpty()) {
+            config.setAllow(List.copyOf(toolkit.getToolNames()));
+        }
+        return config;
+    }
+
+    private static PermissionContextState buildMasterPermissionContext(Set<String> allowedTools) {
+        PermissionContextState.Builder builder = PermissionContextState.builder()
+                // 使用 DONT_ASK + 显式 allow 白名单：避免 DEFAULT 模式下把 agent_spawn 等编排工具误判为 ASK 挂起，同时默认拒绝未知工具
+                .mode(PermissionMode.DONT_ASK)
+                .addDenyRule("web_fetch", new PermissionRule(
+                        "web_fetch", null, PermissionBehavior.DENY, "master-policy"))
+                .addDenyRule("web_search", new PermissionRule(
+                        "web_search", null, PermissionBehavior.DENY, "master-policy"));
+        if (allowedTools != null) {
+            for (String toolName : allowedTools) {
+                if (toolName != null && !"web_fetch".equals(toolName) && !"web_search".equals(toolName)) {
+                    builder.addAllowRule(toolName, new PermissionRule(
+                            toolName, null, PermissionBehavior.ALLOW, "master-policy"));
+                }
+            }
+        }
+        return builder.build();
     }
 }

@@ -175,13 +175,27 @@ class LongMemoryScaleAndDriftTest {
         assertNotNull(finalProfile);
         String finalSummary = finalProfile.getSummaryText();
 
+        List<UserMemoryNote> allNotes = userMemoryNoteMapper.selectList(
+                Wrappers.<UserMemoryNote>lambdaQuery().eq(UserMemoryNote::getUserId, userId));
+        long activeCount = allNotes.stream().filter(n -> "ACTIVE".equals(n.getStatus())).count();
+        long supersededCount = allNotes.stream().filter(n -> "SUPERSEDED".equals(n.getStatus())).count();
+        long noiseCount = allNotes.stream().filter(n -> "NOISE".equals(n.getStatus())).count();
+        List<UserMemoryNote> activeLedger = userMemoryNoteMapper.selectActiveByUserId(userId, 50);
+        StringBuilder ledgerDump = new StringBuilder();
+        for (UserMemoryNote n : activeLedger) {
+            ledgerDump.append(String.format("  - [%d] %s: %s%n", n.getId(), n.getSource(), n.getContent()));
+        }
+
         System.out.printf("""
 
                 ========================= 30轮时间压缩漂移回放报告 =========================
                 总墙钟耗时: %d ms | 做梦批次数: %d | 最终画像(%d字): %s
-                关键里程碑快照:
+                笔记状态账本: 总写入=%d | ACTIVE=%d | SUPERSEDED=%d | NOISE=%d
+                最终 ACTIVE 一手账本:
+                %s关键里程碑快照:
                 %s============================================================================
-                """, totalWallMs, logs.size(), finalSummary.length(), finalSummary, timeline);
+                """, totalWallMs, logs.size(), finalSummary.length(), finalSummary,
+                allNotes.size(), activeCount, supersededCount, noiseCount, ledgerDump, timeline);
 
         // 1. 早年未被推翻的硬约束必须全程存活，不能在反复覆写中被压缩丢失
         assertTrue(finalSummary.contains("花生"), "第1轮写入的「花生过敏」经过30轮重写后必须仍保留: " + finalSummary);
@@ -193,6 +207,21 @@ class LongMemoryScaleAndDriftTest {
                 "旧酒店品牌「全季」「亚朵」应被新结论覆盖，不能在画像中并存漂移: " + finalSummary);
         assertTrue(finalSummary.contains("二等座"), "第24轮最新高铁席别「二等座」应胜出: " + finalSummary);
         assertFalse(finalSummary.contains("一等座"), "旧高铁席别「一等座」应被二等座覆盖: " + finalSummary);
+
+        // 3. ACTIVE 账本自身必须严格收敛、跨批退役且保留完整原始条件
+        assertTrue(activeLedger.size() <= 10, "ACTIVE 事实账本经去重与退役后应保持紧凑，实际=" + activeLedger.size());
+        assertTrue(supersededCount >= 3, "跨批推翻的全季/亚朵/一等座应迁为 SUPERSEDED，实际=" + supersededCount);
+        assertTrue(noiseCount >= 56, "第10轮56条会议噪音应归档为 NOISE，实际=" + noiseCount);
+        String ledgerJoined = activeLedger.stream().map(UserMemoryNote::getContent)
+                .collect(java.util.stream.Collectors.joining("\n"));
+        assertTrue(ledgerJoined.contains("严禁花生及花生制品"),
+                "ACTIVE 账本必须保留 R01 原始完整限定条件「严禁花生及花生制品」: " + ledgerJoined);
+        assertTrue(ledgerJoined.contains("希尔顿欢朋") && ledgerJoined.contains("二等座"),
+                "ACTIVE 账本应已切换到最新规则: " + ledgerJoined);
+        assertFalse(ledgerJoined.contains("全季")
+                        || ledgerJoined.contains("亚朵")
+                        || ledgerJoined.contains("优先高铁一等座"),
+                "被覆盖的旧规则应已从 ACTIVE 退役为 SUPERSEDED: " + ledgerJoined);
     }
 
     @Test

@@ -18,6 +18,7 @@ com/example/AppleBot/intention/component/IntentVectorMatcherTest$2.class
 com/example/AppleBot/tools/middleware/travelHook/TrainQueryGuardMiddlewareTest.class
 com/example/AppleBot/config/SubAgentConfigTest$11.class
 com/example/AppleBot/config/SubAgentConfigTest$14.class
+com/example/AppleBot/config/AgentGatewayConfigTest$4.class
 com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.class
 com/example/AppleBot/config/mcpConfig/FlightMcpConfigTest.class
 com/example/AppleBot/tools/ItineraryPlanToolsTest.class
@@ -41,12 +42,14 @@ com/example/AppleBot/tools/middleware/travelHook/StaysQueryGuardMiddlewareTest.c
 com/example/AppleBot/config/SubAgentConfigTest$8.class
 com/example/AppleBot/intention/component/IntentDecisionMatcherTest.class
 com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class
+com/example/AppleBot/config/AgentGatewayConfigTest$3.class
 com/example/AppleBot/memory/LongMemoryE2EComparisonTest$TokenMeterConfig.class
 com/example/AppleBot/config/SubAgentConfigTest.class
 com/example/AppleBot/config/SubAgentConfigTest$10.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$4.class
 com/example/AppleBot/memory/LongMemoryE2EComparisonTest$TokenMeterConfig$1.class
 com/example/AppleBot/config/SubAgentConfigTest$9.class
+com/example/AppleBot/config/AgentGatewayConfigTest$2.class
 com/example/AppleBot/config/SubAgentConfigTest$13.class
 com/example/AppleBot/memory/LongMemoryE2EComparisonTest$TokenSnapshot.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$1.class
@@ -55,6 +58,7 @@ com/example/AppleBot/channels/FeishuHitlFlowTest.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionRedTeamTest.class
 com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddlewareTest.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImplTest.class
+com/example/AppleBot/config/SubAgentConfigTest$16.class
 com/example/AppleBot/poc/Phase1PocTest.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest.class
 com/example/AppleBot/GetOfferSspApplicationTests.class
@@ -63,6 +67,7 @@ com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$
 com/example/AppleBot/poc/Phase1PocTest$SuspendTools.class
 com/example/AppleBot/poc/Phase1PocTest$3.class
 com/example/AppleBot/channels/FeishuHitlFlowTest$1.class
+com/example/AppleBot/memory/LongMemoryTest$2.class
 com/example/AppleBot/config/TrainMcpConfigTest.class
 com/example/AppleBot/config/SubAgentConfigTest$CustomWeatherMcpTool.class
 com/example/AppleBot/channels/FeishuConversationTest.class
@@ -70,11 +75,13 @@ com/example/AppleBot/channels/FeishuHitlFlowTest$2.class
 com/example/AppleBot/poc/Phase1PocTest$1.class
 com/example/AppleBot/intention/middle/IntentRoutingMiddleWareTest.class
 com/example/AppleBot/config/AppleDecisionPropertiesTest.class
+com/example/AppleBot/config/AgentGatewayConfigTest$1.class
 com/example/AppleBot/config/SubAgentConfigTest$12.class
 com/example/AppleBot/channels/FeishuCardRendererTest.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$McpTraceResult.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest$1.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$3.class
+com/example/AppleBot/config/AgentGatewayConfigTest$5.class
 com/example/AppleBot/config/SubAgentConfigTest$6.class
 com/example/AppleBot/service/impl/ConversationServiceImplTest.class
 com/example/AppleBot/channels/TravelOrderCardFlowTest.class
