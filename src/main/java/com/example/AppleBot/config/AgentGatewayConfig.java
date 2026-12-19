@@ -149,6 +149,9 @@ public class AgentGatewayConfig {
                 .disableMemoryHooks()
                 .disableTranscript()
                 .disableWorkspaceContext()
+                // 项目已禁用文件系统与 Harness 记忆且由会话中间件滑窗治理上下文，关闭默认压缩与本地落盘驱逐。
+                .disableCompaction()
+                .disableToolResultEviction()
                 .enablePendingToolRecovery(true)
                 .toolkit(masterToolkit)
                 .maxRetries(2);

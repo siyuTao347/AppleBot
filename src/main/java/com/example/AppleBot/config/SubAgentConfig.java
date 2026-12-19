@@ -338,7 +338,10 @@ public class SubAgentConfig {
                 .skillsEnabled(false)
                 .disableAtPathExpansion()
                 .toolsConfig(subagentToolsConfig)
-                .disableTranscript();
+                .disableTranscript()
+                // 子智能体为单轮隔离任务且禁用了文件系统工具，关闭默认摘要压缩与本地落盘驱逐。
+                .disableCompaction()
+                .disableToolResultEviction();
         if (promptInjectionGuardMiddleware != null) {
             builder.middleware(promptInjectionGuardMiddleware);
         }

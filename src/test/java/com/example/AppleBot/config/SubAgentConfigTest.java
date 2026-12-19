@@ -43,6 +43,8 @@ import io.agentscope.core.tool.Tool;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.core.tool.mcp.McpClientWrapper;
 import io.agentscope.harness.agent.HarnessAgent;
+import io.agentscope.harness.agent.middleware.CompactionMiddleware;
+import io.agentscope.harness.agent.middleware.ToolResultEvictionMiddleware;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -63,6 +65,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -778,6 +781,10 @@ class SubAgentConfigTest {
                 "execute", "read_file", "write_file", "edit_file",
                 "agent_spawn", "skill_manage", "memory_search");
         for (HarnessAgent sub : harnessAgents) {
+            assertNull(sub.getCompactionHook(), sub.getName() + " 应关闭默认 CompactionMiddleware");
+            assertTrue(sub.getDelegate().getMiddlewares().stream()
+                    .noneMatch(m -> m instanceof CompactionMiddleware || m instanceof ToolResultEvictionMiddleware),
+                    sub.getName() + " 不得挂载默认摘要压缩与本地落盘驱逐中间件");
             Set<String> names = sub.getToolkit().getToolNames();
             for (String tool : forbidden) {
                 assertFalse(names.contains(tool), sub.getName() + " 不应包含工具: " + tool);

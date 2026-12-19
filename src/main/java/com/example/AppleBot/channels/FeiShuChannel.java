@@ -60,6 +60,8 @@ import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.message.ToolResultBlock;
+import io.agentscope.core.message.ToolUseBlock;
+import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.gateway.Gateway;
@@ -83,6 +85,7 @@ import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -807,6 +810,10 @@ public class FeiShuChannel implements Channel {
             RenderedReply reply = new FeishuCardRenderer(apiClient, objectMapper)
                     .renderStream(replyToMessageId, turnId, events);
             conversationService.finishTurn(userId, sessionId, turnId, reply.text(), reply.status());
+            if (!BotAgentEnum.MASTER.getAgentId().equals(defaultAgentId)
+                    && reply.status() == ChatTurnStatus.COMPLETED) {
+                syncSubagentResumeToMasterState(userId, sessionId, turn.getQuestion(), reply.text());
+            }
             sendTravelOrderConfirmCards(replyToMessageId, String.valueOf(userId), reply.draftOrderNos());
             sendPendingHitlCard(replyToMessageId, String.valueOf(userId), sessionId, chatId,
                     defaultAgentId, defaultRuntimeSessionId, reply.pendingHitl());
@@ -1041,6 +1048,77 @@ public class FeiShuChannel implements Channel {
         executeTurnStream(
                 turn.getUserId(), pending.sessionId(), pending.chatId(), turn,
                 replyToMessageId, pending.targetAgentId(), pending.targetSessionId(), stream);
+    }
+
+    private void syncSubagentResumeToMasterState(Long userId,
+                                                 String sessionId,
+                                                 String question,
+                                                 String answer) {
+        if (agentStateStore == null || !StringUtils.hasText(answer)) {
+            return;
+        }
+        try {
+            String uid = String.valueOf(userId);
+            String masterRuntimeSid = resolveMasterRuntimeSessionId(userId, sessionId);
+            Optional<AgentState> masterStateOpt = agentStateStore.get(
+                    uid, masterRuntimeSid, "agent_state", AgentState.class);
+            if (masterStateOpt.isEmpty()) {
+                return; // 主控尚无 Redis 热态时，下轮冷启动会自动从 chat_turn 全量回源
+            }
+            AgentState masterState = masterStateOpt.get();
+            List<Msg> context = masterState.contextMutable();
+            closeTrailingUnansweredToolUses(context);
+            if (StringUtils.hasText(question)) {
+                context.add(Msg.builder().role(MsgRole.USER).textContent(question).build());
+            }
+            context.add(Msg.builder().role(MsgRole.ASSISTANT).textContent(answer).build());
+            agentStateStore.save(uid, masterRuntimeSid, "agent_state", masterState);
+        } catch (Exception e) {
+            log.warn("同步子智能体续跑结果至主控运行态失败, userId={}, sessionId={}, err={}",
+                    userId, sessionId, e.getMessage());
+        }
+    }
+
+    private String resolveMasterRuntimeSessionId(Long userId, String sessionId) {
+        InboundMessage probe = InboundMessage.builder(
+                        CHANNEL_ID, Peer.direct(compositeKey(userId, sessionId)), List.of())
+                .senderId(String.valueOf(userId))
+                .build();
+        RouteResult route = router.resolveRoute(config, probe);
+        return GATEWAY_SESSION_PREFIX + SessionIdUtils.deterministicHash(route.context().canonicalKey());
+    }
+
+    private static void closeTrailingUnansweredToolUses(List<Msg> context) {
+        if (context == null || context.isEmpty()) {
+            return;
+        }
+        Set<String> answeredIds = new HashSet<>();
+        int lastAssistantIdx = -1;
+        for (int i = context.size() - 1; i >= 0; i--) {
+            Msg m = context.get(i);
+            if (m == null) {
+                continue;
+            }
+            m.getContentBlocks(ToolResultBlock.class).forEach(tr -> answeredIds.add(tr.getId()));
+            if (lastAssistantIdx < 0 && m.getRole() == MsgRole.ASSISTANT) {
+                lastAssistantIdx = i;
+                break;
+            }
+        }
+        if (lastAssistantIdx < 0) {
+            return;
+        }
+        for (ToolUseBlock tu : context.get(lastAssistantIdx).getContentBlocks(ToolUseBlock.class)) {
+            if (tu.getId() != null && !answeredIds.contains(tu.getId())) {
+                context.add(Msg.builder()
+                        .role(MsgRole.TOOL)
+                        .content(new ToolResultBlock(
+                                tu.getId(),
+                                tu.getName(),
+                                List.of(TextBlock.builder().text("子智能体已通过人机协同卡片续跑完成。").build())))
+                        .build());
+            }
+        }
     }
 
     private P2CardActionTriggerResponse expiredHitlResponse() {

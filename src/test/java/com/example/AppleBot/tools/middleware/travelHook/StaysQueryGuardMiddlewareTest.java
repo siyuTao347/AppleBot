@@ -5,6 +5,10 @@ import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.ToolResultEndEvent;
 import io.agentscope.core.event.ToolResultTextDeltaEvent;
+import io.agentscope.core.message.Msg;
+import io.agentscope.core.message.MsgRole;
+import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.message.ToolResultState;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.ActingInput;
@@ -391,5 +395,55 @@ class StaysQueryGuardMiddlewareTest {
 
         verify(circuitBucket, timeout(2000)).set("1", Duration.ofSeconds(60));
         verify(failCounter, timeout(2000)).delete();
+    }
+
+    @Test
+    @DisplayName("规则 5：超长酒店 MCP 返回在 onReasoning 原地内存截断，不写本地磁盘且保留普通工具原文")
+    void oversizedMcpResult_trimmedInMemoryDuringReasoningWithoutTouchingNonMcpTools() {
+        RBucket<Object> circuitBucket = mock(RBucket.class);
+        when(redissonClient.getBucket("applebot:mcp:stays:cb:open", StringCodec.INSTANCE)).thenReturn(circuitBucket);
+        when(circuitBucket.isExists()).thenReturn(false);
+        when(reasoningNext.apply(any())).thenReturn(Flux.empty());
+
+        String bigHotelsJson = "{\"hotels\":[" + "\"item\",".repeat(5_000) + "]}";
+        String bigBookingText = "ok-".repeat(8_000);
+        Msg bigMcpMsg = Msg.builder()
+                .role(MsgRole.TOOL)
+                .content(new ToolResultBlock("t1", "search_hotels",
+                        List.of(TextBlock.builder().text(bigHotelsJson).build())))
+                .build();
+        Msg nonMcpMsg = Msg.builder()
+                .role(MsgRole.TOOL)
+                .content(new ToolResultBlock("t2", "book_travel_tool",
+                        List.of(TextBlock.builder().text(bigBookingText).build())))
+                .build();
+
+        AgentState state = context.getAgentState();
+        state.contextMutable().add(bigMcpMsg);
+        state.contextMutable().add(nonMcpMsg);
+        ReasoningInput input = new ReasoningInput(
+                List.of(bigMcpMsg, nonMcpMsg),
+                List.of(ToolSchema.builder().name("search_hotels").description("stays").build()),
+                GenerateOptions.builder().build());
+
+        assertEquals(10, middleware.order());
+        middleware.onReasoning(agent, context, input, reasoningNext)
+                .collectList()
+                .block(TEST_TIMEOUT);
+
+        ArgumentCaptor<ReasoningInput> captor = ArgumentCaptor.forClass(ReasoningInput.class);
+        verify(reasoningNext).apply(captor.capture());
+
+        String sentMcp = ((TextBlock) captor.getValue().messages().get(0)
+                .getFirstContentBlock(ToolResultBlock.class).getOutput().get(0)).getText();
+        String sentNonMcp = ((TextBlock) captor.getValue().messages().get(1)
+                .getFirstContentBlock(ToolResultBlock.class).getOutput().get(0)).getText();
+        String stateMcp = ((TextBlock) state.getContext().get(0)
+                .getFirstContentBlock(ToolResultBlock.class).getOutput().get(0)).getText();
+
+        assertTrue(sentMcp.length() <= McpQueryGuardSupport.MAX_TOOL_RESULT_CHARS + 200);
+        assertTrue(sentMcp.contains("工具结果过长"));
+        assertEquals(sentMcp, stateMcp);
+        assertEquals(bigBookingText, sentNonMcp);
     }
 }

@@ -34,6 +34,8 @@ import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.InMemoryAgentStateStore;
 import io.agentscope.harness.agent.HarnessAgent;
+import io.agentscope.harness.agent.middleware.CompactionMiddleware;
+import io.agentscope.harness.agent.middleware.ToolResultEvictionMiddleware;
 import reactor.core.publisher.Flux;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
@@ -298,6 +301,11 @@ class AgentGatewayConfigTest {
         HarnessAgent master = new AgentGatewayConfig().masterAgentWithMemory(
                 masterModel, stateStore, passIntent, passHistory, specs,
                 new AskUserTool(), passAccess, new PromptInjectionGuardMiddleware(), prefTools, null);
+
+        assertNull(master.getCompactionHook(), "主控应显式关闭默认 CompactionMiddleware");
+        assertTrue(master.getDelegate().getMiddlewares().stream()
+                .noneMatch(m -> m instanceof CompactionMiddleware || m instanceof ToolResultEvictionMiddleware),
+                "主控不得挂载默认摘要压缩与本地落盘驱逐中间件");
 
         Set<String> toolNames = master.getToolkit().getToolNames();
         assertTrue(toolNames.contains(AskUserTool.ASK_USER));

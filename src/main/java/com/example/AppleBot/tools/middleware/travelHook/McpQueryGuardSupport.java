@@ -1,14 +1,20 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
+import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
 import io.agentscope.core.event.ToolResultEndEvent;
 import io.agentscope.core.event.ToolResultTextDeltaEvent;
+import io.agentscope.core.message.ContentBlock;
+import io.agentscope.core.message.Msg;
+import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.message.ToolResultState;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.ActingInput;
 import io.agentscope.core.middleware.ReasoningInput;
 import io.agentscope.core.model.ToolSchema;
+import io.agentscope.core.state.AgentState;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RAtomicLong;
 import org.redisson.api.RBucket;
@@ -28,8 +34,10 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -55,6 +63,8 @@ final class McpQueryGuardSupport {
     }
 
     private static final int MAX_SOFT_FAILURE_SNIPPET_CHARS = 512;
+    static final int MAX_TOOL_RESULT_CHARS = 16_000;
+    private static final String TRIMMED_METADATA_KEY = "applebot.mcp_trimmed";
     // 部分 MCP 在返回限流/业务失败 JSON 时仍置 isError=false，需识别关键软错误字段以触发熔断。
     private static final Pattern SOFT_FAILURE_PATTERN = Pattern.compile(
             "\"success\"\\s*:\\s*false|TransientBatchExecuteError|HTTP\\s+429\\s+from\\s+endpoint");
@@ -115,6 +125,25 @@ final class McpQueryGuardSupport {
             Map<String, StringBuilder> snippets = new ConcurrentHashMap<>();
             return downstream.get().doOnNext(event -> recordToolOutcomeAsync(event, snippets));
         });
+    }
+
+    Flux<AgentEvent> prepareReasoningInput(
+            Agent agent,
+            RuntimeContext ctx,
+            ReasoningInput input,
+            Function<ReasoningInput, Flux<AgentEvent>> next) {
+        AgentState state = RuntimeContext.resolveAgentState(ctx, agent);
+        if (state != null) {
+            trimOversizedToolResults(state.contextMutable(), MAX_TOOL_RESULT_CHARS);
+        }
+        ReasoningInput effectiveInput = input;
+        if (input != null && input.messages() != null && !input.messages().isEmpty()) {
+            List<Msg> mutableView = new ArrayList<>(input.messages());
+            if (trimOversizedToolResults(mutableView, MAX_TOOL_RESULT_CHARS)) {
+                effectiveInput = new ReasoningInput(List.copyOf(mutableView), input.tools(), input.options());
+            }
+        }
+        return filterWhenCircuitOpen(effectiveInput, next);
     }
 
     Flux<AgentEvent> filterWhenCircuitOpen(
@@ -296,5 +325,80 @@ final class McpQueryGuardSupport {
         } catch (Exception e) {
             log.warn("更新 {} 熔断计数失败: {}", label, e.getMessage());
         }
+    }
+
+    /** 原地截断当前 MCP 超长工具结果，防止 10K–80K+ 响应撑爆上下文并规避本地磁盘驱逐。 */
+    private boolean trimOversizedToolResults(List<Msg> messages, int maxChars) {
+        if (messages == null || messages.isEmpty()) {
+            return false;
+        }
+        boolean anyChanged = false;
+        for (int i = 0; i < messages.size(); i++) {
+            Msg msg = messages.get(i);
+            if (msg == null || msg.getContent() == null || msg.getContent().isEmpty()) {
+                continue;
+            }
+            boolean msgChanged = false;
+            List<ContentBlock> newBlocks = new ArrayList<>(msg.getContent().size());
+            for (ContentBlock block : msg.getContent()) {
+                if (block instanceof ToolResultBlock tr
+                        && tr.getName() != null
+                        && guardedTools.contains(tr.getName())
+                        && !isTrimmed(tr)) {
+                    String fullText = extractToolResultText(tr);
+                    if (fullText.length() > maxChars) {
+                        newBlocks.add(withTrimmedText(tr, truncateAtLineBoundary(fullText, maxChars)));
+                        msgChanged = true;
+                        continue;
+                    }
+                }
+                newBlocks.add(block);
+            }
+            if (msgChanged) {
+                messages.set(i, msg.withContent(List.copyOf(newBlocks)));
+                anyChanged = true;
+            }
+        }
+        return anyChanged;
+    }
+
+    private static boolean isTrimmed(ToolResultBlock tr) {
+        return tr.getMetadata() != null && Boolean.TRUE.equals(tr.getMetadata().get(TRIMMED_METADATA_KEY));
+    }
+
+    private static String extractToolResultText(ToolResultBlock tr) {
+        if (tr.getOutput() == null || tr.getOutput().isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (ContentBlock out : tr.getOutput()) {
+            if (out instanceof TextBlock tb && tb.getText() != null) {
+                sb.append(tb.getText());
+            }
+        }
+        return sb.toString();
+    }
+
+    private static ToolResultBlock withTrimmedText(ToolResultBlock tr, String trimmedText) {
+        Map<String, Object> metadata = tr.getMetadata() == null
+                ? new LinkedHashMap<>()
+                : new LinkedHashMap<>(tr.getMetadata());
+        metadata.put(TRIMMED_METADATA_KEY, Boolean.TRUE);
+        return new ToolResultBlock(
+                tr.getId(),
+                tr.getName(),
+                List.of(TextBlock.builder().text(trimmedText).build()),
+                metadata,
+                tr.getState());
+    }
+
+    private static String truncateAtLineBoundary(String raw, int maxChars) {
+        int cut = raw.lastIndexOf('\n', maxChars);
+        if (cut < maxChars / 2) {
+            cut = maxChars;
+        }
+        return raw.substring(0, cut)
+                + "\n...(工具结果过长，已从 " + raw.length() + " 字符截断至 " + cut
+                + " 字符；如需更精准结果请补充筛选条件如 price_max / sort_by 后重查)";
     }
 }

@@ -1,5 +1,6 @@
 package com.example.AppleBot.conversation;
 
+import com.example.AppleBot.config.ConversationProperties;
 import com.example.AppleBot.entity.pojo.ChatTurn;
 import com.example.AppleBot.entity.record.ChatTurnContext;
 import com.example.AppleBot.service.ConversationService;
@@ -8,17 +9,21 @@ import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.message.TextBlock;
+import io.agentscope.core.message.ToolResultBlock;
+import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.AgentInput;
 import io.agentscope.core.model.ChatResponse;
 import io.agentscope.core.model.Model;
 import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.InMemoryAgentStateStore;
+import io.agentscope.core.state.Task;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Flux;
 
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -30,7 +35,7 @@ class ConversationHistoryMiddlewareTest {
     private final ConversationHistoryMiddleware middleware = new ConversationHistoryMiddleware(service, store);
 
     @Test
-    void actualAgentReloadsQaOnceAndDoesNotLeakOtherUsersOrSessions() {
+    void preservesWarmTaskAndToolStateAcrossTurnsAndFallsBackToDbOnColdStart() {
         when(service.loadHistory(1L, "s1")).thenReturn(List.of(turn("旧问题", "旧回答")));
         when(service.loadHistory(1L, "s2")).thenReturn(List.of());
         when(service.loadHistory(2L, "s1")).thenReturn(List.of(turn("另一个用户的问题", "另一个用户的回答")));
@@ -39,27 +44,97 @@ class ConversationHistoryMiddlewareTest {
         List<List<String>> seen = new ArrayList<>();
         when(model.stream(anyList(), anyList(), any())).thenAnswer(call -> {
             List<Msg> messages = call.getArgument(0);
-            seen.add(messages.stream().filter(msg -> msg.getRole() != MsgRole.SYSTEM).map(Msg::getTextContent).toList());
+            seen.add(messages.stream()
+                    .filter(msg -> msg.getRole() != MsgRole.SYSTEM)
+                    .map(Msg::getTextContent)
+                    .toList());
             return Flux.just(ChatResponse.builder().content(List.of(TextBlock.builder().text("本轮回答").build())).build());
         });
+
         var agent = ReActAgent.builder().name("master").model(model).stateStore(store).middleware(middleware).build();
-        store.save("1", "gw-s1", "agent_state", AgentState.builder()
-                .context(List.of(message("不应恢复的内存消息"))).build());
-        agent.call(List.of(message("本轮问题")), context(1L, "s1")).block(Duration.ofSeconds(5));
+        // 预先写入带 TaskList 与工具结果的 Redis 热态，模拟上一轮未完成的任务与业务单号上下文。
+        AgentState warmState = AgentState.builder()
+                .userId("1")
+                .sessionId("gw-s1")
+                .context(List.of(
+                        message("第一轮问题"),
+                        Msg.builder().role(MsgRole.TOOL)
+                                .content(new ToolResultBlock("t1", "agent_spawn",
+                                        List.of(TextBlock.builder().text("order_no=TRV-1001").build())))
+                                .build(),
+                        Msg.builder().role(MsgRole.ASSISTANT).textContent("已创建差旅单").build()))
+                .build();
+        warmState.getTasksContext().tasksMutable().add(Task.builder()
+                .id("task-1")
+                .subject("规划行程")
+                .description("基于 TRV-1001 规划")
+                .state(Task.State.IN_PROGRESS)
+                .build());
+        store.save("1", "gw-s1", ConversationHistoryMiddleware.AGENT_STATE_KEY, warmState);
+
+        agent.call(List.of(message("继续规划")), context(1L, "s1")).block(Duration.ofSeconds(5));
         agent.call(List.of(message("再次提问")), context(1L, "s1")).block(Duration.ofSeconds(5));
         agent.call(List.of(message("新会话问题")), context(1L, "s2")).block(Duration.ofSeconds(5));
         agent.call(List.of(message("第二位用户提问")), context(2L, "s1")).block(Duration.ofSeconds(5));
-        assertEquals(List.of("旧问题", "旧回答", "本轮问题"), seen.get(0));
-        assertEquals(List.of("旧问题", "旧回答", "再次提问"), seen.get(1));
+
+        // 命中热态时不重复回源 DB，且完整保留前序工具结果、TaskList 与多轮渐进对话。
+        verify(service, never()).loadHistory(1L, "s1");
+        assertTrue(seen.get(0).contains("第一轮问题"));
+        assertTrue(seen.get(0).contains("已创建差旅单"));
+        assertTrue(seen.get(0).contains("继续规划"));
+        assertTrue(seen.get(1).contains("本轮回答"));
+        assertTrue(seen.get(1).contains("再次提问"));
+        AgentState persistedAfterTurn = store.get("1", "gw-s1",
+                ConversationHistoryMiddleware.AGENT_STATE_KEY, AgentState.class).orElseThrow();
+        assertEquals(1, persistedAfterTurn.getTasksContext().getTasks().size());
+        assertEquals(Task.State.IN_PROGRESS, persistedAfterTurn.getTasksContext().getTasks().getFirst().getState());
         assertEquals(List.of("新会话问题"), seen.get(2));
         assertEquals(List.of("另一个用户的问题", "另一个用户的回答", "第二位用户提问"), seen.get(3));
 
-        // 模拟进程重启：新 Agent、新内存存储仍能从业务表得到相同上下文。
+        // 模拟进程重启或 Redis TTL 过期：空 store 时回源 MySQL chat_turn 兜底恢复。
         var freshStore = new InMemoryAgentStateStore();
         var restarted = ReActAgent.builder().name("restarted").model(model).stateStore(freshStore)
                 .middleware(new ConversationHistoryMiddleware(service, freshStore)).build();
         restarted.call(List.of(message("重启后提问")), context(1L, "s1")).block(Duration.ofSeconds(5));
+        verify(service, times(1)).loadHistory(1L, "s1");
         assertEquals(List.of("旧问题", "旧回答", "重启后提问"), seen.getLast());
+    }
+
+    @Test
+    void trimContextByUserTurns_preservesRecentTurnsWithoutSplittingToolPairs() {
+        List<Msg> context = new ArrayList<>(List.of(
+                message("u1"),
+                Msg.builder().role(MsgRole.ASSISTANT).textContent("a1").build(),
+                message("u2"),
+                Msg.builder().role(MsgRole.ASSISTANT)
+                        .content(new ToolUseBlock("c1", "agent_spawn", Map.of(), null)).build(),
+                Msg.builder().role(MsgRole.TOOL)
+                        .content(new ToolResultBlock("c1", "agent_spawn",
+                                List.of(TextBlock.builder().text("plan_no=PLN-1").build())))
+                        .build(),
+                Msg.builder().role(MsgRole.ASSISTANT).textContent("a2").build(),
+                message("u3"),
+                Msg.builder().role(MsgRole.ASSISTANT).textContent("a3").build()
+        ));
+
+        ConversationProperties props = new ConversationProperties();
+        props.setHistoryTurnLimit(2);
+        var mw = new ConversationHistoryMiddleware(service, store, props);
+        AgentState state = AgentState.builder().userId("1").sessionId("gw-trim").context(context).build();
+        store.save("1", "gw-trim", ConversationHistoryMiddleware.AGENT_STATE_KEY, state);
+
+        mw.onAgent(null, context(1L, "trim"), new AgentInput(List.of(message("u4"))), input -> {
+            assertEquals(List.of("u4"), input.msgs().stream().map(Msg::getTextContent).toList());
+            return Flux.empty();
+        }).blockLast();
+
+        AgentState trimmed = store.get("1", "gw-trim",
+                ConversationHistoryMiddleware.AGENT_STATE_KEY, AgentState.class).orElseThrow();
+        List<Msg> kept = trimmed.getContext();
+        assertEquals("u2", kept.getFirst().getTextContent());
+        assertEquals(6, kept.size(), "第 2 轮含完整 ASSISTANT(tool_use)/TOOL/ASSISTANT 链，不得切碎");
+        assertTrue(kept.stream().anyMatch(m -> !m.getContentBlocks(ToolUseBlock.class).isEmpty()));
+        assertTrue(kept.stream().anyMatch(m -> !m.getContentBlocks(ToolResultBlock.class).isEmpty()));
     }
 
     @Test

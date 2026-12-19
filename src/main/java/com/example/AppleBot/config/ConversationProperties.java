@@ -10,6 +10,6 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "apple.conversation")
 public class ConversationProperties {
-    private int historyTurnLimit = 50;
+    private int historyTurnLimit = 20;
     private int sessionListLimit = 10;
 }

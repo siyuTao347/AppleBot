@@ -49,6 +49,7 @@ import io.agentscope.core.permission.PermissionRule;
 import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.InMemoryAgentStateStore;
+import io.agentscope.core.state.Task;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.gateway.GatewayBootstrap;
@@ -166,8 +167,25 @@ class FeishuHitlFlowTest {
                         .providerOrderNo("EXT-9001")
                         .build());
 
-        // 1) 重启前：Master 通过 agent_spawn 派发 bookingAgent -> book_travel_tool 被 Permission ASK 拦截暂停
+        // 预置主控热态（含 TaskList 与历史上下文），验证子智能体跨重启直连续跑完成后同步回写主控运行态。
         FeiShuChannel nodeBeforeRestart = newChannel();
+        String masterRuntimeSid = ReflectionTestUtils.invokeMethod(
+                nodeBeforeRestart, "resolveMasterRuntimeSessionId", 1L, SESSION_ID);
+        AgentState initialMasterState = AgentState.builder()
+                .userId("1")
+                .sessionId(masterRuntimeSid)
+                .context(List.of(Msg.builder().role(io.agentscope.core.message.MsgRole.USER)
+                        .textContent("已关联差旅单 TRV-1").build()))
+                .build();
+        initialMasterState.getTasksContext().tasksMutable().add(Task.builder()
+                .id("task-book")
+                .subject("完成机票预订")
+                .description("预订 MU5101")
+                .state(Task.State.IN_PROGRESS)
+                .build());
+        sharedStateStore.save("1", masterRuntimeSid, "agent_state", initialMasterState);
+
+        // 1) 重启前：Master 通过 agent_spawn 派发 bookingAgent -> book_travel_tool 被 Permission ASK 拦截暂停
         GatewayBootstrap gw1 = buildGateway(nodeBeforeRestart, bookingStubModel(), masterSpawnStubModel());
         try {
             ReflectionTestUtils.invokeMethod(
@@ -226,6 +244,13 @@ class FeishuHitlFlowTest {
             verify(conversations, timeout(3000)).finishTurn(
                     eq(1L), eq(SESSION_ID), eq("turn_2"),
                     org.mockito.ArgumentMatchers.contains("BKG-9001"), eq(ChatTurnStatus.COMPLETED));
+
+            AgentState syncedMaster = sharedStateStore.get("1", masterRuntimeSid, "agent_state", AgentState.class)
+                    .orElseThrow();
+            assertEquals(1, syncedMaster.getTasksContext().getTasks().size(), "主控 TaskList 不应因续跑丢失");
+            assertTrue(syncedMaster.getContext().stream()
+                    .anyMatch(m -> m.getTextContent() != null && m.getTextContent().contains("BKG-9001")),
+                    "子智能体确认续跑产生的 BKG-9001 应同步写回主控热态");
         } finally {
             gw2.stop();
         }

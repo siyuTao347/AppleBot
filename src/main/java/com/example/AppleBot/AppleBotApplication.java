@@ -11,9 +11,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableScheduling
 @MapperScan("com.example.AppleBot.mapper")
 @SpringBootApplication
-public class GetOfferSspApplication {
+public class AppleBotApplication{
     public static void main(String[] args) {
-         SpringApplication.run(GetOfferSspApplication.class, args);
+         SpringApplication.run(AppleBotApplication.class, args);
     }
-
 }
