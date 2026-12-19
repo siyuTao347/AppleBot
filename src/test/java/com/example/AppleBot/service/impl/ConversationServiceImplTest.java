@@ -127,6 +127,7 @@ class ConversationServiceImplTest {
     @Test
     void loadSessionWindow_filtersAfterWatermarkAndCapsAtMaxWindow() {
         owned.setRunningSummary("早期摘要：准备去上海");
+        owned.setWorkStateJson("{\"order_no\":\"TRV-20\"}");
         owned.setSummaryUptoTurnId(20L);
         when(sessions.selectOne(any())).thenReturn(owned);
         ChatTurn t21 = new ChatTurn();
@@ -145,12 +146,14 @@ class ConversationServiceImplTest {
 
         var window = service.loadSessionWindow(1L, "s1");
         assertEquals("早期摘要：准备去上海", window.runningSummary());
+        assertEquals("{\"order_no\":\"TRV-20\"}", window.workStateJson());
         assertEquals(List.of(t21, t22), window.recentTurns());
     }
 
     @Test
     void loadSummaryState_returnsRunningSummaryAndUnsummarizedCount() {
         owned.setRunningSummary("已有摘要");
+        owned.setWorkStateJson("{\"plan_no\":\"PLN-15\"}");
         owned.setSummaryUptoTurnId(15L);
         when(sessions.selectOne(any())).thenReturn(owned);
         when(turns.selectCount(any())).thenAnswer(call -> {
@@ -163,7 +166,29 @@ class ConversationServiceImplTest {
 
         var state = service.loadSummaryState(1L, "s1");
         assertEquals("已有摘要", state.runningSummary());
+        assertEquals("{\"plan_no\":\"PLN-15\"}", state.workStateJson());
         assertEquals(9, state.unsummarizedTurns());
+    }
+
+    @Test
+    void finishTurn_piggybacksWorkStateJsonIntoSingleSessionUpdate() {
+        when(sessions.selectOne(any())).thenReturn(owned);
+        service.finishTurn(1L, "s1", "t1", "完成", ChatTurnStatus.COMPLETED, "{\"order_no\":\"TRV-99\"}");
+        verify(sessions, times(1)).update(isNull(), argThat(wrapper -> {
+            assertScope(wrapper, 1L, "s1");
+            String setSql = wrapper.getSqlSet();
+            return setSql != null
+                    && setSql.contains("work_state_json")
+                    && ((AbstractWrapper<?, ?, ?>) wrapper).getParamNameValuePairs()
+                            .containsValue("{\"order_no\":\"TRV-99\"}");
+        }));
+
+        clearInvocations(sessions);
+        service.finishTurn(1L, "s1", "t2", "闲聊", ChatTurnStatus.COMPLETED);
+        verify(sessions, times(1)).update(isNull(), argThat(wrapper -> {
+            String setSql = wrapper.getSqlSet();
+            return setSql != null && !setSql.contains("work_state_json");
+        }));
     }
 
     private static void assertScope(Wrapper<?> query, Long userId, String sessionId) {

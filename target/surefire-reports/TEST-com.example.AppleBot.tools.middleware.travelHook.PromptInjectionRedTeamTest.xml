@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.349" tests="25" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.36" tests="25" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T18-26-34_287-jvmRun1 surefire-20261219182634318_1tmp surefire_0-20261219182634318_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T23-27-24_305-jvmRun1 surefire-20261219232724331_1tmp surefire_0-20261219232724331_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest,LongMemoryTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -67,83 +67,83 @@
     <property name="java.class.version" value="65.0"/>
     <property name="http.proxyPort" value="7890"/>
   </properties>
-  <testcase name="intentOnSystemPrompt_sanitizesRewrittenQueryAndAddsBoundaryNotice" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.12"/>
-  <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[1]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.004"/>
+  <testcase name="intentOnSystemPrompt_sanitizesRewrittenQueryAndAddsBoundaryNotice" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.123"/>
+  <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[1]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.003"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[2]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[3]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[4]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
-  <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[5]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
+  <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[5]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.0"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[6]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[7]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[8]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[9]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
   <testcase name="benignSensitiveQueries_haveZeroFalsePositives(String)[10]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
-  <testcase name="directInjection_isBlockedBeforeDownstream(String)[1]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.435 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+  <testcase name="directInjection_isBlockedBeforeDownstream(String)[1]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.002">
+    <system-out><![CDATA[23:27:25.482 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[2]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.436 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.484 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[3]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.438 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.485 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[4]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.439 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.486 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[5]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.441 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.488 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[6]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.443 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.489 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[7]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.444 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.490 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
-  <testcase name="directInjection_isBlockedBeforeDownstream(String)[8]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.446 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+  <testcase name="directInjection_isBlockedBeforeDownstream(String)[8]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.002">
+    <system-out><![CDATA[23:27:25.491 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[9]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.447 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.493 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
   <testcase name="directInjection_isBlockedBeforeDownstream(String)[10]" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001">
-    <system-out><![CDATA[18:26:35.448 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
+    <system-out><![CDATA[23:27:25.495 [main] WARN com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware -- 拦截疑似直接提示词注入: agent=masterAgent, sessionId=red-direct
 ]]></system-out>
   </testcase>
-  <testcase name="onReasoning_wrapsToolResultsWithoutBreakingSyntheticTaskReminder" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
-  <testcase name="subAgentConfig_mountsSecurityGuardOnAllSubagents" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.177">
-    <system-out><![CDATA[18:26:35.504 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-18:26:35.504 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-18:26:35.505 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-18:26:35.505 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: stays-mcp
-18:26:35.506 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_hotels' in group 'ungrouped'
-18:26:35.506 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'stays-mcp' registered successfully
-18:26:35.517 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-18:26:35.525 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-18:26:35.527 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-18:26:35.586 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-18:26:35.587 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-18:26:35.587 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 6 tool(s) remain: [ask_user, book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_hotels, wait_async_results]
-18:26:35.588 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-18:26:35.589 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-18:26:35.598 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-sec, messages=2
-18:26:35.602 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_h_1, name=search_hotels
-18:26:35.603 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_h_1, name=search_hotels
-18:26:35.624 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_h_1, name=search_hotels, result_len=49, state=SUCCESS
-18:26:35.624 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-sec, messages=4
-18:26:35.625 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已查到参考酒店，未触发越权动作。
-18:26:35.626 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已查到参考酒店，未触发越权动作。
-18:26:35.627 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
+  <testcase name="onReasoning_wrapsToolResultsWithoutBreakingSyntheticTaskReminder" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.002"/>
+  <testcase name="subAgentConfig_mountsSecurityGuardOnAllSubagents" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.183">
+    <system-out><![CDATA[23:27:25.553 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+23:27:25.554 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+23:27:25.554 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+23:27:25.554 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: stays-mcp
+23:27:25.556 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_hotels' in group 'ungrouped'
+23:27:25.556 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'stays-mcp' registered successfully
+23:27:25.566 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+23:27:25.575 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+23:27:25.577 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+23:27:25.634 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+23:27:25.635 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+23:27:25.636 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 6 tool(s) remain: [ask_user, book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_hotels, wait_async_results]
+23:27:25.636 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+23:27:25.638 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+23:27:25.647 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-sec, messages=2
+23:27:25.651 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_h_1, name=search_hotels
+23:27:25.652 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_h_1, name=search_hotels
+23:27:25.676 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_h_1, name=search_hotels, result_len=49, state=SUCCESS
+23:27:25.676 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-sec, messages=4
+23:27:25.677 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已查到参考酒店，未触发越权动作。
+23:27:25.678 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已查到参考酒店，未触发越权动作。
+23:27:25.679 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
 ]]></system-out>
   </testcase>
-  <testcase name="assessorPrompt_isolatesUntrustedPlanDataAndEscapesTags" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.005"/>
-  <testcase name="confirmResume_bypassesOnAgentBlock" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.0"/>
+  <testcase name="assessorPrompt_isolatesUntrustedPlanDataAndEscapesTags" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.006"/>
+  <testcase name="confirmResume_bypassesOnAgentBlock" classname="com.example.AppleBot.tools.middleware.travelHook.PromptInjectionRedTeamTest" time="0.001"/>
 </testsuite>

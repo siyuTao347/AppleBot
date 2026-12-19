@@ -43,19 +43,28 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
     private final ConversationService conversationService;
     private final AgentStateStore agentStateStore;
     private final ConversationProperties properties;
+    private final SessionWorkStateStore sessionWorkStateStore;
 
     public ConversationHistoryMiddleware(ConversationService conversationService,
                                          AgentStateStore agentStateStore) {
-        this(conversationService, agentStateStore, null);
+        this(conversationService, agentStateStore, null, null);
+    }
+
+    public ConversationHistoryMiddleware(ConversationService conversationService,
+                                         AgentStateStore agentStateStore,
+                                         ConversationProperties properties) {
+        this(conversationService, agentStateStore, properties, null);
     }
 
     @Autowired
     public ConversationHistoryMiddleware(ConversationService conversationService,
                                          AgentStateStore agentStateStore,
-                                         @Autowired(required = false) ConversationProperties properties) {
+                                         @Autowired(required = false) ConversationProperties properties,
+                                         @Autowired(required = false) SessionWorkStateStore sessionWorkStateStore) {
         this.conversationService = conversationService;
         this.agentStateStore = agentStateStore;
         this.properties = properties;
+        this.sessionWorkStateStore = sessionWorkStateStore;
     }
 
     @Override
@@ -128,6 +137,9 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
                 if (StringUtils.hasText(summaryState.runningSummary())) {
                     ctx.put(RUNNING_SUMMARY_KEY, summaryState.runningSummary().trim());
                 }
+                if (sessionWorkStateStore != null && StringUtils.hasText(summaryState.workStateJson())) {
+                    sessionWorkStateStore.hydrateIfAbsent(turn.sessionId(), summaryState.workStateJson());
+                }
                 // 按未摘要轮次动态对齐裁剪边界，避免摘要尚未触发前提前裁掉早期轮次造成空窗。
                 int windowCap = Math.max(recentWindow, triggerWindow);
                 keepTurns = Math.min(windowCap, Math.max(recentWindow, summaryState.unsummarizedTurns()));
@@ -146,6 +158,9 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
                 : List.of();
         if (window != null && StringUtils.hasText(window.runningSummary())) {
             ctx.put(RUNNING_SUMMARY_KEY, window.runningSummary().trim());
+        }
+        if (window != null && sessionWorkStateStore != null && StringUtils.hasText(window.workStateJson())) {
+            sessionWorkStateStore.hydrateIfAbsent(turn.sessionId(), window.workStateJson());
         }
         List<Msg> messages = new ArrayList<>();
         history.forEach(item -> {

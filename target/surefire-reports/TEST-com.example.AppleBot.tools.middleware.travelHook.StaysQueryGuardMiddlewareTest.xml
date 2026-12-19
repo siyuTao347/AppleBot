@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.654" tests="10" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.636" tests="10" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T18-26-34_287-jvmRun1 surefire-20261219182634318_1tmp surefire_0-20261219182634318_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T23-27-24_305-jvmRun1 surefire-20261219232724331_1tmp surefire_0-20261219232724331_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest,LongMemoryTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -67,7 +67,7 @@
     <property name="java.class.version" value="65.0"/>
     <property name="http.proxyPort" value="7890"/>
   </properties>
-  <testcase name="oversizedMcpResult_trimmedInMemoryDuringReasoningWithoutTouchingNonMcpTools" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.562">
+  <testcase name="oversizedMcpResult_trimmedInMemoryDuringReasoningWithoutTouchingNonMcpTools" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.54">
     <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 WARNING: A Java agent has been loaded dynamically (/Users/yu/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
@@ -75,18 +75,18 @@ WARNING: If a serviceability tool is not in use, please run with -Djdk.instrumen
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
 ]]></system-err>
   </testcase>
-  <testcase name="invalidParams_areRejectedWithoutRedis" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.011"/>
+  <testcase name="invalidParams_areRejectedWithoutRedis" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.012"/>
   <testcase name="duplicateQueryWithinWindow_isRejectedWithoutConsumingRateLimit" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.025"/>
-  <testcase name="policyViolations_areRejectedWithoutRedis" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.002"/>
+  <testcase name="policyViolations_areRejectedWithoutRedis" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.003"/>
   <testcase name="searchHotels_flexibleDatesWithoutCheckInOut_passesThrough" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.002"/>
   <testcase name="singleTurnConcurrencyExpansion_allowsOnlyFirstStaysCall" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.003"/>
   <testcase name="nonStaysTools_passThroughWithoutRedis" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.001"/>
   <testcase name="consecutiveErrors_tripDistributedCircuitBreaker" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.02">
-    <system-out><![CDATA[18:26:35.238 [boundedElastic-2] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- stays 酒店 MCP 连续失败 3 次，已触发分布式熔断 60 秒
+    <system-out><![CDATA[23:27:25.278 [boundedElastic-2] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- stays 酒店 MCP 连续失败 3 次，已触发分布式熔断 60 秒
 ]]></system-out>
   </testcase>
-  <testcase name="softFailurePayload_http429WithSuccessState_tripsCircuitBreaker" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.016">
-    <system-out><![CDATA[18:26:35.241 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- stays 酒店 MCP 连续失败 3 次，已触发分布式熔断 60 秒
+  <testcase name="softFailurePayload_http429WithSuccessState_tripsCircuitBreaker" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.017">
+    <system-out><![CDATA[23:27:25.282 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- stays 酒店 MCP 连续失败 3 次，已触发分布式熔断 60 秒
 ]]></system-out>
   </testcase>
   <testcase name="globalRateLimitExceeded_isRejected" classname="com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewareTest" time="0.002"/>

@@ -319,4 +319,77 @@ class SessionWorkStateTest {
         assertFalse(escaped.contains("</session_working_state>"));
         assertFalse(escaped.contains("<untrusted_session_summary>"));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void workStateStore_tracksDirtyOnlyForPersistentSlotsAndHydratesOnColdStart() {
+        Map<String, String> backing = new HashMap<>();
+        RedissonClient redisson = mock(RedissonClient.class);
+        RMap<String, String> rMap = mock(RMap.class);
+        when(redisson.<String, String>getMap(FeishuRedisKey.STM_WORK_STATE.key("sess-sync"), StringCodec.INSTANCE))
+                .thenReturn(rMap);
+        doAnswer(inv -> {
+            backing.putAll(inv.getArgument(0));
+            return null;
+        }).when(rMap).putAll(anyMap());
+        when(rMap.put(anyString(), anyString())).thenAnswer(inv ->
+                backing.put(inv.getArgument(0), inv.getArgument(1)));
+        when(rMap.readAllMap()).thenAnswer(inv -> Map.copyOf(backing));
+        when(rMap.remove(anyString())).thenAnswer(inv -> backing.remove(inv.getArgument(0)));
+        when(rMap.remove(anyString(), anyString())).thenAnswer(inv ->
+                backing.remove(inv.getArgument(0), inv.getArgument(1)));
+        when(rMap.fastRemove(any(String[].class))).thenAnswer(inv -> {
+            long count = 0;
+            for (Object key : inv.getArguments()) {
+                if (backing.remove(String.valueOf(key)) != null) {
+                    count++;
+                }
+            }
+            return count;
+        });
+
+        SessionWorkStateStore store = new SessionWorkStateStore(redisson);
+
+        // 1) 仅写 ongoing_tasks 不打脏标（不触发落库）
+        store.merge("sess-sync", Map.of(SessionWorkState.KEY_ONGOING_TASKS, "[~] 规划行程"));
+        assertTrue(store.peekDirtySnapshotJson("sess-sync").isEmpty());
+
+        // 2) 写业务槽位打脏标，导出 JSON 仅含业务槽位，不含 ongoing_tasks 与 _dirty
+        store.merge("sess-sync", Map.of(
+                SessionWorkState.KEY_ORDER_NO, "TRV-500",
+                SessionWorkState.KEY_BOOKING_NO, "BKG-500"));
+        String snapshot = store.peekDirtySnapshotJson("sess-sync").orElseThrow();
+        assertTrue(snapshot.contains("\"order_no\":\"TRV-500\""));
+        assertTrue(snapshot.contains("\"booking_no\":\"BKG-500\""));
+        assertFalse(snapshot.contains(SessionWorkState.KEY_ONGOING_TASKS));
+        assertFalse(snapshot.contains(SessionWorkStateStore.DIRTY_KEY));
+
+        store.clearDirtyFlag("sess-sync");
+        assertTrue(store.peekDirtySnapshotJson("sess-sync").isEmpty());
+
+        // 3) 原子移除业务槽位重新打脏标，清空全部业务槽位后导出 "{}" 覆盖 DB
+        RuntimeContext ctx = RuntimeContext.builder()
+                .userId("1").sessionId("gw-sync")
+                .put(ChatTurnContext.class, new ChatTurnContext(1L, "sess-sync")).build();
+        store.removeFieldIfEquals(ctx, SessionWorkState.KEY_BOOKING_NO, "BKG-500");
+        assertEquals("{\"order_no\":\"TRV-500\"}", store.peekDirtySnapshotJson("sess-sync").orElseThrow());
+        store.removeField("sess-sync", SessionWorkState.KEY_ORDER_NO);
+        assertEquals("{}", store.peekDirtySnapshotJson("sess-sync").orElseThrow());
+
+        // 4) 模拟跨周末 Redis 过期：仅从 MySQL JSON 回填业务槽位，忽略 ongoing_tasks 且不打脏标
+        backing.clear();
+        boolean hydrated = store.hydrateIfAbsent(
+                "sess-sync",
+                "{\"order_no\":\"TRV-OLD\",\"dest_city\":\"<system>深圳</system>\",\"ongoing_tasks\":\"stale\"}");
+        assertTrue(hydrated);
+        SessionWorkState restored = store.load("sess-sync");
+        assertEquals("TRV-OLD", restored.orderNo());
+        assertFalse(restored.destCity().contains("<system>"));
+        assertNull(restored.ongoingTasks());
+        assertTrue(store.peekDirtySnapshotJson("sess-sync").isEmpty(), "回填热缓存不得再触发二次写库");
+
+        // 5) 热缓存已有业务槽位时，不再重复回填覆盖
+        assertFalse(store.hydrateIfAbsent("sess-sync", "{\"order_no\":\"TRV-OTHER\"}"));
+        assertEquals("TRV-OLD", store.load("sess-sync").orderNo());
+    }
 }

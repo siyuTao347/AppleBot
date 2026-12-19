@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T18-26-34_287-jvmRun1 surefire-20261219182634318_1tmp surefire_0-20261219182634318_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T23-27-24_305-jvmRun1 surefire-20261219232724331_1tmp surefire_0-20261219232724331_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest,LongMemoryTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -68,10 +68,10 @@
     <property name="http.proxyPort" value="7890"/>
   </properties>
   <testcase name="invalidStations_areRejected" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.002"/>
-  <testcase name="invalidOrOutOfWindowDate_isRejected" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.003"/>
+  <testcase name="invalidOrOutOfWindowDate_isRejected" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.002"/>
   <testcase name="nonTrainTool_passesThroughWithoutRedis" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.002"/>
-  <testcase name="consecutiveErrors_tripDistributedCircuitBreaker" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.014">
-    <system-out><![CDATA[18:26:35.268 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 12306 MCP 连续失败 3 次，已触发分布式熔断 60 秒
+  <testcase name="consecutiveErrors_tripDistributedCircuitBreaker" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.013">
+    <system-out><![CDATA[23:27:25.309 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 12306 MCP 连续失败 3 次，已触发分布式熔断 60 秒
 ]]></system-out>
   </testcase>
   <testcase name="duplicateQueryWithinWindow_isRejectedByRedis" classname="com.example.AppleBot.tools.middleware.travelHook.TrainQueryGuardMiddlewareTest" time="0.002"/>

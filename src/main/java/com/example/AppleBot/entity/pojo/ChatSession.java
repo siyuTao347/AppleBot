@@ -18,6 +18,7 @@ public class ChatSession {
     private String title;
     private Boolean isCurrent;
     private String runningSummary;
+    private String workStateJson;
     private Long summaryUptoTurnId;
     private Integer summaryVersion;
     private LocalDateTime summaryUpdatedAt;

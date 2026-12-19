@@ -14,6 +14,7 @@ import com.example.AppleBot.memory.GoldenProfileCache;
 import com.example.AppleBot.memory.MemorySafetyFilter;
 import com.example.AppleBot.entity.record.ActiveTurn;
 import com.example.AppleBot.conversation.SessionSummaryService;
+import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.record.ChatTurnContext;
 import com.example.AppleBot.entity.record.PendingHitlPrompt;
 import com.example.AppleBot.entity.record.PendingInteraction;
@@ -130,6 +131,8 @@ public class FeiShuChannel implements Channel {
     private TransactionTemplate transactionTemplate;
     @Autowired(required = false)
     private SessionSummaryService sessionSummaryService;
+    @Autowired(required = false)
+    private SessionWorkStateStore sessionWorkStateStore;
     public static final String CHANNEL_ID = BotChannelEnum.FEISHU.getChannelId();
     private static final String GATEWAY_SESSION_PREFIX = "gw-";
     private static final String CARD_EVENT_SOURCE_PREFIX = "card:";
@@ -812,7 +815,16 @@ public class FeiShuChannel implements Channel {
             registerActiveTurn(turnId, new ActiveTurn(defaultAgentId, String.valueOf(userId), defaultRuntimeSessionId));
             RenderedReply reply = new FeishuCardRenderer(apiClient, objectMapper)
                     .renderStream(replyToMessageId, turnId, events);
-            conversationService.finishTurn(userId, sessionId, turnId, reply.text(), reply.status());
+            String dirtyWorkStateJson = sessionWorkStateStore != null
+                    ? sessionWorkStateStore.peekDirtySnapshotJson(sessionId).orElse(null)
+                    : null;
+            if (dirtyWorkStateJson != null) {
+                conversationService.finishTurn(
+                        userId, sessionId, turnId, reply.text(), reply.status(), dirtyWorkStateJson);
+                sessionWorkStateStore.clearDirtyFlag(sessionId);
+            } else {
+                conversationService.finishTurn(userId, sessionId, turnId, reply.text(), reply.status());
+            }
             if (reply.status() == ChatTurnStatus.COMPLETED && sessionSummaryService != null) {
                 sessionSummaryService.tryTriggerAsyncSummary(userId, sessionId);
             }

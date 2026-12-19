@@ -198,6 +198,20 @@ class ConversationHistoryMiddlewareTest {
     }
 
     @Test
+    void coldStart_hydratesWorkStateFromSessionWindow() {
+        SessionWorkStateStore workStateStore = mock(SessionWorkStateStore.class);
+        var mw = new ConversationHistoryMiddleware(service, store, new ConversationProperties(), workStateStore);
+        String persistedJson = "{\"order_no\":\"TRV-777\",\"dest_city\":\"深圳\"}";
+        when(service.loadSessionWindow(1L, "s-hydrate")).thenReturn(
+                new ConversationService.SessionWindow("周五摘要", List.of(turn("q", "a")), persistedJson));
+
+        mw.onAgent(null, context(1L, "s-hydrate"), new AgentInput(List.of(message("周一继续"))), input -> Flux.empty())
+                .blockLast();
+
+        verify(workStateStore).hydrateIfAbsent("s-hydrate", persistedJson);
+    }
+
+    @Test
     void routingSeesOnlyHistoryAndCurrentInputIsAddedExactlyOnce() {
         when(service.loadSessionWindow(1L, "s1")).thenReturn(
                 new ConversationService.SessionWindow(null, List.of(turn("旧问题", "旧回答"))));

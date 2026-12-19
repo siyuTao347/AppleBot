@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.tools.AskUserToolTest" time="0.03" tests="5" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.tools.AskUserToolTest" time="0.026" tests="5" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T18-26-34_287-jvmRun1 surefire-20261219182634318_1tmp surefire_0-20261219182634318_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T23-27-24_305-jvmRun1 surefire-20261219232724331_1tmp surefire_0-20261219232724331_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest,LongMemoryTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -68,29 +68,29 @@
     <property name="http.proxyPort" value="7890"/>
   </properties>
   <testcase name="askUserUiType_parsesAndMatchesCorrectly" classname="com.example.AppleBot.tools.AskUserToolTest" time="0.001"/>
-  <testcase name="askUser_registersWithToolkitAndConvertsSuspendedResult" classname="com.example.AppleBot.tools.AskUserToolTest" time="0.015">
-    <system-out><![CDATA[18:26:35.804 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+  <testcase name="askUser_registersWithToolkitAndConvertsSuspendedResult" classname="com.example.AppleBot.tools.AskUserToolTest" time="0.011">
+    <system-out><![CDATA[23:27:25.858 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
 ]]></system-out>
   </testcase>
   <testcase name="askUser_returnsPromptOnInvalidInput" classname="com.example.AppleBot.tools.AskUserToolTest" time="0.0"/>
   <testcase name="askUser_suspendsHarnessAgentAndResumesWithToolResult" classname="com.example.AppleBot.tools.AskUserToolTest" time="0.013">
-    <system-out><![CDATA[18:26:35.816 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-18:26:35.816 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-18:26:35.817 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-18:26:35.818 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-18:26:35.818 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-18:26:35.821 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-18:26:35.821 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'ask-test-agent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-18:26:35.821 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_CALL  | 1 input message(s)
-18:26:35.822 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_REASONING  | model=stub-ask-user, messages=2
-18:26:35.823 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_REASONING | tool_call: id=call_ask_date_1, name=ask_user
-18:26:35.823 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_ACTING  | id=call_ask_date_1, name=ask_user
-18:26:35.826 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_ACTING | id=call_ask_date_1, name=ask_user, result_len=7, state=RUNNING
-18:26:35.826 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-18:26:35.826 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_CALL  | 1 input message(s)
-18:26:35.827 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_REASONING  | model=stub-ask-user, messages=4
-18:26:35.827 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_REASONING | text: 已收到出发日期 2026-12-20
-18:26:35.827 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_CALL | response: 已收到出发日期 2026-12-20
+    <system-out><![CDATA[23:27:25.869 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+23:27:25.869 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+23:27:25.870 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+23:27:25.871 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+23:27:25.871 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+23:27:25.874 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+23:27:25.874 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'ask-test-agent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+23:27:25.874 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_CALL  | 1 input message(s)
+23:27:25.875 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_REASONING  | model=stub-ask-user, messages=2
+23:27:25.876 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_REASONING | tool_call: id=call_ask_date_1, name=ask_user
+23:27:25.876 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_ACTING  | id=call_ask_date_1, name=ask_user
+23:27:25.879 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_ACTING | id=call_ask_date_1, name=ask_user, result_len=7, state=RUNNING
+23:27:25.879 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+23:27:25.879 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_CALL  | 1 input message(s)
+23:27:25.880 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] PRE_REASONING  | model=stub-ask-user, messages=4
+23:27:25.880 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_REASONING | text: 已收到出发日期 2026-12-20
+23:27:25.880 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [ask-test-agent] POST_CALL | response: 已收到出发日期 2026-12-20
 ]]></system-out>
   </testcase>
   <testcase name="askUser_throwsToolSuspendExceptionAcrossValidUiTypes" classname="com.example.AppleBot.tools.AskUserToolTest" time="0.0"/>

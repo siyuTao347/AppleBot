@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.conversation.SessionSummaryServiceTest" time="0.006" tests="5" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.conversation.SessionSummaryServiceTest" time="0.007" tests="5" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T18-26-34_287-jvmRun1 surefire-20261219182634318_1tmp surefire_0-20261219182634318_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-19T23-27-24_305-jvmRun1 surefire-20261219232724331_1tmp surefire_0-20261219232724331_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest,LongMemoryTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219182634318_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261219232724331_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -68,12 +68,12 @@
     <property name="http.proxyPort" value="7890"/>
   </properties>
   <testcase name="summarizeIfNeeded_handlesLockContentionAndCasConflict" classname="com.example.AppleBot.conversation.SessionSummaryServiceTest" time="0.003">
-    <system-out><![CDATA[18:26:36.680 [main] WARN com.example.AppleBot.conversation.SessionSummaryService -- 滚动摘要 CAS 更新未命中（可能并发已更新或水位线未前进）, userId=1, sessionId=s1, version=2, newWatermark=7
+    <system-out><![CDATA[23:27:26.805 [main] WARN com.example.AppleBot.conversation.SessionSummaryService -- 滚动摘要 CAS 更新未命中（可能并发已更新或水位线未前进）, userId=1, sessionId=s1, version=2, newWatermark=7
 ]]></system-out>
   </testcase>
   <testcase name="summarizeIfNeeded_skipsWhenBelowTriggerThreshold" classname="com.example.AppleBot.conversation.SessionSummaryServiceTest" time="0.0"/>
   <testcase name="summarizeIfNeeded_rejectsPoisonedSummaryOutput" classname="com.example.AppleBot.conversation.SessionSummaryServiceTest" time="0.001">
-    <system-out><![CDATA[18:26:36.682 [main] WARN com.example.AppleBot.conversation.SessionSummaryService -- 拦截疑似含提示词注入的滚动摘要输出，已放弃落库
+    <system-out><![CDATA[23:27:26.806 [main] WARN com.example.AppleBot.conversation.SessionSummaryService -- 拦截疑似含提示词注入的滚动摘要输出，已放弃落库
 ]]></system-out>
   </testcase>
   <testcase name="summarizeIfNeeded_compactsBoundedBatchWrapsHistoryAndUpdatesWithCas" classname="com.example.AppleBot.conversation.SessionSummaryServiceTest" time="0.0"/>

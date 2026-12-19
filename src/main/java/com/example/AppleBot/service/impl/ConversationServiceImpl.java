@@ -114,6 +114,13 @@ public class ConversationServiceImpl implements ConversationService {
     @Override
     @Transactional
     public void finishTurn(Long userId, String sessionId, String turnId, String answer, ChatTurnStatus status) {
+        finishTurn(userId, sessionId, turnId, answer, status, null);
+    }
+
+    @Override
+    @Transactional
+    public void finishTurn(Long userId, String sessionId, String turnId,
+                           String answer, ChatTurnStatus status, String workStateJson) {
         requireOwnedSession(userId, sessionId);
         Assert.hasText(turnId, "轮次ID不能为空");
         Assert.isTrue(status != null && status != ChatTurnStatus.PROCESSING, "必须提供结束状态");
@@ -123,9 +130,11 @@ public class ConversationServiceImpl implements ConversationService {
                 .eq(ChatTurn::getTurnId, turnId).eq(ChatTurn::getStatus, ChatTurnStatus.PROCESSING)
                 .set(ChatTurn::getAnswer, answer).set(ChatTurn::getStatus, status)
                 .set(ChatTurn::getUpdatedAt, LocalDateTime.now()));
+        // 复用既有轮末 UPDATE，捎带持久化本轮变更的共享黑板快照（零额外写库）。
         sessionMapper.update(null, Wrappers.<ChatSession>lambdaUpdate()
                 .eq(ChatSession::getUserId, userId).eq(ChatSession::getSessionId, sessionId)
-                .set(ChatSession::getUpdatedAt, LocalDateTime.now()));
+                .set(ChatSession::getUpdatedAt, LocalDateTime.now())
+                .set(workStateJson != null, ChatSession::getWorkStateJson, workStateJson));
     }
 
     @Override
@@ -150,7 +159,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .gt(ChatTurn::getId, watermark)
                 .orderByDesc(ChatTurn::getId)
                 .last(limit(windowCap)));
-        return new SessionWindow(session.getRunningSummary(), List.copyOf(recent.reversed()));
+        return new SessionWindow(session.getRunningSummary(), List.copyOf(recent.reversed()), session.getWorkStateJson());
     }
 
     @Override
@@ -163,7 +172,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .eq(ChatTurn::getStatus, ChatTurnStatus.COMPLETED)
                 .gt(ChatTurn::getId, watermark));
         int unsummarized = count == null ? 0 : (int) Math.min(count, Integer.MAX_VALUE);
-        return new SessionSummaryState(session.getRunningSummary(), unsummarized);
+        return new SessionSummaryState(session.getRunningSummary(), unsummarized, session.getWorkStateJson());
     }
 
     private ChatSession requireOwnedSession(Long userId, String sessionId) {

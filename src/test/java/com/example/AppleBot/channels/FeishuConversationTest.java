@@ -2,6 +2,7 @@ package com.example.AppleBot.channels;
 
 import com.example.AppleBot.config.AppleBotProperties;
 import com.example.AppleBot.conversation.SessionSummaryService;
+import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.pojo.ChatSession;
 import com.example.AppleBot.entity.pojo.ChatTurn;
 import com.example.AppleBot.entity.pojo.UserAccount;
@@ -166,6 +167,30 @@ class FeishuConversationTest {
                 .concatWith(Flux.error(new IllegalStateException("异常"))));
         send("问题");
         verify(summaryService, never()).tryTriggerAsyncSummary(anyLong(), anyString());
+    }
+
+    @Test
+    void dirtyBlackboardIsPiggybackedOnFinishTurnAndClearedAfterCommit() {
+        SessionWorkStateStore workStateStore = mock(SessionWorkStateStore.class);
+        ReflectionTestUtils.setField(channel, "sessionWorkStateStore", workStateStore);
+        when(workStateStore.peekDirtySnapshotJson("s1"))
+                .thenReturn(Optional.of("{\"order_no\":\"TRV-1\"}"));
+
+        prepareTurn(Flux.just(new TextBlockDeltaEvent("r1", "b1", "完成回答")));
+        send("问题");
+
+        var ordered = inOrder(conversations, workStateStore);
+        ordered.verify(conversations).finishTurn(
+                1L, "s1", "t1", "完成回答", ChatTurnStatus.COMPLETED, "{\"order_no\":\"TRV-1\"}");
+        ordered.verify(workStateStore).clearDirtyFlag("s1");
+
+        // finishTurn 失败时不清除脏标，留待下一轮重试
+        clearInvocations(workStateStore);
+        doThrow(new IllegalStateException("db error"))
+                .when(conversations).finishTurn(1L, "s1", "t1", "完成回答", ChatTurnStatus.COMPLETED, "{\"order_no\":\"TRV-1\"}");
+        prepareTurn(Flux.just(new TextBlockDeltaEvent("r1", "b1", "完成回答")));
+        send("问题");
+        verify(workStateStore, never()).clearDirtyFlag("s1");
     }
 
     private void prepareTurn(Flux<AgentEvent> events) {
