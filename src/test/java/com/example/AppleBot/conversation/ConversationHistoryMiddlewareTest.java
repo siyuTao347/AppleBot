@@ -12,7 +12,9 @@ import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.AgentInput;
+import io.agentscope.core.middleware.ReasoningInput;
 import io.agentscope.core.model.ChatResponse;
+import io.agentscope.core.model.GenerateOptions;
 import io.agentscope.core.model.Model;
 import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.InMemoryAgentStateStore;
@@ -36,9 +38,12 @@ class ConversationHistoryMiddlewareTest {
 
     @Test
     void preservesWarmTaskAndToolStateAcrossTurnsAndFallsBackToDbOnColdStart() {
-        when(service.loadHistory(1L, "s1")).thenReturn(List.of(turn("旧问题", "旧回答")));
-        when(service.loadHistory(1L, "s2")).thenReturn(List.of());
-        when(service.loadHistory(2L, "s1")).thenReturn(List.of(turn("另一个用户的问题", "另一个用户的回答")));
+        when(service.loadSessionWindow(1L, "s1")).thenReturn(
+                new ConversationService.SessionWindow("此前已确定去上海出差", List.of(turn("旧问题", "旧回答"))));
+        when(service.loadSessionWindow(1L, "s2")).thenReturn(
+                new ConversationService.SessionWindow(null, List.of()));
+        when(service.loadSessionWindow(2L, "s1")).thenReturn(
+                new ConversationService.SessionWindow(null, List.of(turn("另一个用户的问题", "另一个用户的回答"))));
         Model model = mock(Model.class);
         when(model.getModelName()).thenReturn("offline-test");
         List<List<String>> seen = new ArrayList<>();
@@ -77,8 +82,8 @@ class ConversationHistoryMiddlewareTest {
         agent.call(List.of(message("新会话问题")), context(1L, "s2")).block(Duration.ofSeconds(5));
         agent.call(List.of(message("第二位用户提问")), context(2L, "s1")).block(Duration.ofSeconds(5));
 
-        // 命中热态时不重复回源 DB，且完整保留前序工具结果、TaskList 与多轮渐进对话。
-        verify(service, never()).loadHistory(1L, "s1");
+        // 命中热态时不回源拉取 chat_turn 原文，且完整保留前序工具结果、TaskList 与多轮渐进对话。
+        verify(service, never()).loadSessionWindow(1L, "s1");
         assertTrue(seen.get(0).contains("第一轮问题"));
         assertTrue(seen.get(0).contains("已创建差旅单"));
         assertTrue(seen.get(0).contains("继续规划"));
@@ -91,13 +96,17 @@ class ConversationHistoryMiddlewareTest {
         assertEquals(List.of("新会话问题"), seen.get(2));
         assertEquals(List.of("另一个用户的问题", "另一个用户的回答", "第二位用户提问"), seen.get(3));
 
-        // 模拟进程重启或 Redis TTL 过期：空 store 时回源 MySQL chat_turn 兜底恢复。
+        // 模拟进程重启或 Redis TTL 过期：空 store 时回源 MySQL 窗口恢复滚动摘要与近期原文。
         var freshStore = new InMemoryAgentStateStore();
         var restarted = ReActAgent.builder().name("restarted").model(model).stateStore(freshStore)
                 .middleware(new ConversationHistoryMiddleware(service, freshStore)).build();
         restarted.call(List.of(message("重启后提问")), context(1L, "s1")).block(Duration.ofSeconds(5));
-        verify(service, times(1)).loadHistory(1L, "s1");
-        assertEquals(List.of("旧问题", "旧回答", "重启后提问"), seen.getLast());
+        verify(service, times(1)).loadSessionWindow(1L, "s1");
+        List<String> restartedSeen = seen.getLast();
+        assertEquals(4, restartedSeen.size());
+        assertTrue(restartedSeen.get(0).contains("<untrusted_session_summary>"));
+        assertTrue(restartedSeen.get(0).contains("此前已确定去上海出差"));
+        assertEquals(List.of("旧问题", "旧回答", "重启后提问"), restartedSeen.subList(1, 4));
     }
 
     @Test
@@ -138,8 +147,60 @@ class ConversationHistoryMiddlewareTest {
     }
 
     @Test
+    void warmCache_avoidsWindowGapBeforeSummaryAndInjectsSummaryAfterAdvance() {
+        ConversationProperties props = new ConversationProperties();
+        props.setRecentWindowTurns(2);
+        props.setSummaryTriggerTurns(4);
+        var mw = new ConversationHistoryMiddleware(service, store, props);
+
+        List<Msg> threeTurns = new ArrayList<>(List.of(
+                message("u1"), Msg.builder().role(MsgRole.ASSISTANT).textContent("a1").build(),
+                message("u2"), Msg.builder().role(MsgRole.ASSISTANT).textContent("a2").build(),
+                message("u3"), Msg.builder().role(MsgRole.ASSISTANT).textContent("a3").build()));
+        store.save("1", "gw-gap", ConversationHistoryMiddleware.AGENT_STATE_KEY,
+                AgentState.builder().userId("1").sessionId("gw-gap").context(threeTurns).build());
+
+        // 摘要尚未触发（unsummarizedTurns=3 < 4）：热态不得提前把 u1 裁掉造成记忆空窗
+        when(service.loadSummaryState(1L, "gap"))
+                .thenReturn(new ConversationService.SessionSummaryState(null, 3));
+        RuntimeContext beforeCtx = context(1L, "gap");
+        mw.onAgent(null, beforeCtx, new AgentInput(List.of(message("u4"))), input -> Flux.empty()).blockLast();
+        AgentState keptBefore = store.get("1", "gw-gap",
+                ConversationHistoryMiddleware.AGENT_STATE_KEY, AgentState.class).orElseThrow();
+        assertEquals("u1", keptBefore.getContext().getFirst().getTextContent());
+        assertNull(beforeCtx.get(ConversationHistoryMiddleware.RUNNING_SUMMARY_KEY));
+
+        // 摘要推进后（unsummarizedTurns=2 且已有摘要）：热态按 2 轮裁剪，并在 onReasoning 注入摘要
+        when(service.loadSummaryState(1L, "gap"))
+                .thenReturn(new ConversationService.SessionSummaryState("第1轮摘要：出差上海", 2));
+        RuntimeContext afterCtx = context(1L, "gap");
+        mw.onAgent(null, afterCtx, new AgentInput(List.of(message("u5"))), input -> Flux.empty()).blockLast();
+        AgentState trimmedAfter = store.get("1", "gw-gap",
+                ConversationHistoryMiddleware.AGENT_STATE_KEY, AgentState.class).orElseThrow();
+        assertEquals("u2", trimmedAfter.getContext().getFirst().getTextContent());
+
+        List<Msg> reasoningMsgs = List.of(
+                Msg.builder().role(MsgRole.SYSTEM).textContent("sys").build(),
+                message("u2"),
+                message("u5"));
+        List<Msg> captured = new ArrayList<>();
+        mw.onReasoning(null, afterCtx,
+                new ReasoningInput(reasoningMsgs, List.of(), GenerateOptions.builder().build()),
+                enriched -> {
+                    captured.addAll(enriched.messages());
+                    return Flux.empty();
+                }).blockLast();
+        assertEquals(4, captured.size());
+        assertEquals(MsgRole.SYSTEM, captured.get(0).getRole());
+        assertTrue(captured.get(1).getTextContent().contains("<untrusted_session_summary>"));
+        assertTrue(captured.get(1).getTextContent().contains("第1轮摘要：出差上海"));
+        assertEquals("u2", captured.get(2).getTextContent());
+    }
+
+    @Test
     void routingSeesOnlyHistoryAndCurrentInputIsAddedExactlyOnce() {
-        when(service.loadHistory(1L, "s1")).thenReturn(List.of(turn("旧问题", "旧回答")));
+        when(service.loadSessionWindow(1L, "s1")).thenReturn(
+                new ConversationService.SessionWindow(null, List.of(turn("旧问题", "旧回答"))));
         RuntimeContext ctx = context(1L, "s1");
         middleware.onAgent(null, ctx, new AgentInput(List.of(message("新问题"))), input -> {
             assertEquals(List.of("旧问题", "旧回答"), ctx.getAgentState().getContext().stream().map(Msg::getTextContent).toList());
@@ -157,7 +218,7 @@ class ConversationHistoryMiddlewareTest {
                 .put(ChatTurnContext.class, new ChatTurnContext(1L, "s1")).build();
         assertThrows(IllegalArgumentException.class, () -> middleware.onAgent(null, forged, input,
                 ignored -> { fail("不应继续执行"); return Flux.empty(); }).blockLast());
-        when(service.loadHistory(1L, "s1")).thenThrow(new IllegalStateException("数据库不可用"));
+        when(service.loadSessionWindow(1L, "s1")).thenThrow(new IllegalStateException("数据库不可用"));
         assertThrows(IllegalStateException.class, () -> middleware.onAgent(null, context(1L, "s1"), input,
                 ignored -> { fail("不能静默丢弃历史继续调用"); return Flux.empty(); }).blockLast());
     }

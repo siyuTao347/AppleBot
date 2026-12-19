@@ -1,7 +1,10 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.conversation.SessionWorkState;
+import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.pojo.TravelBookingOrder;
 import com.example.AppleBot.entity.pojo.UserAccount;
+import com.example.AppleBot.entity.record.ChatTurnContext;
 import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.TravelBookingStatus;
 import com.example.AppleBot.enums.TravelBookingType;
@@ -16,6 +19,7 @@ import com.example.AppleBot.tools.TravelOrderTools;
 import com.example.AppleBot.tools.TravelPolicyTools;
 import com.example.AppleBot.tools.middleware.travelHook.FlightQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.SessionWorkStateMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
@@ -797,6 +801,59 @@ class SubAgentConfigTest {
                 .getDenyRules();
         assertTrue(bookingDenyRules.containsKey("web_fetch"));
         assertTrue(bookingDenyRules.containsKey("web_search"));
+    }
+
+    @Test
+    @DisplayName("consultAgent 通过构造注入挂载 SessionWorkStateMiddleware 并只读注入黑板")
+    void consultSubagent_mountsSessionWorkStateMiddlewareInReadOnlyMode() {
+        SessionWorkStateStore workStateStore = mock(SessionWorkStateStore.class);
+        when(workStateStore.load("sess-consult")).thenReturn(new SessionWorkState(
+                "TRV-999", null, null, "北京", "深圳", "2026-12-25", null, null));
+
+        java.util.concurrent.atomic.AtomicReference<List<Msg>> capturedMsgs = new java.util.concurrent.atomic.AtomicReference<>();
+        Model consultModel = new Model() {
+            @Override
+            public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                capturedMsgs.set(messages);
+                return Flux.just(ChatResponse.builder()
+                        .id("c-1")
+                        .content(List.of(TextBlock.builder().text("深圳住宿上限 700 元/晚").build()))
+                        .build());
+            }
+
+            @Override
+            public String getModelName() {
+                return "stub-consult";
+            }
+        };
+
+        SubAgentConfig config = new SubAgentConfig(
+                consultModel,
+                new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(),
+                null, null, null,
+                List.of(), null,
+                new PromptInjectionGuardMiddleware(),
+                null,
+                new SessionWorkStateMiddleware(workStateStore));
+
+        ReActAgent consultAgent = assertInstanceOf(ReActAgent.class,
+                config.infoSubAgent(new TravelPolicyTools(config.defaultTravelPolicyProvider()))
+                        .factory().apply("s-consult"));
+        RuntimeContext rc = RuntimeContext.builder()
+                .userId("1").sessionId("s-consult")
+                .put(ChatTurnContext.class, new ChatTurnContext(1L, "sess-consult"))
+                .build();
+
+        Msg reply = consultAgent.call(
+                List.of(Msg.builder().role(MsgRole.USER).textContent("住宿标准是多少").build()), rc).block();
+        assertNotNull(reply);
+        assertTrue(capturedMsgs.get().stream().anyMatch(m ->
+                m.getTextContent() != null
+                        && m.getTextContent().contains("<session_working_state>")
+                        && m.getTextContent().contains("dest_city: 深圳")));
+        verify(workStateStore, never()).merge(anyString(), anyMap());
+        verify(workStateStore, never()).removeField(anyString(), anyString());
     }
 
     static class CustomBookingPluginTool {

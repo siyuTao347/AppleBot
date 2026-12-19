@@ -1,5 +1,7 @@
 package com.example.AppleBot.tools;
 
+import com.example.AppleBot.conversation.SessionWorkState;
+import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.service.TravelItineraryPlanService;
@@ -22,7 +24,9 @@ import reactor.core.scheduler.Schedulers;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -32,6 +36,9 @@ import java.util.stream.Collectors;
 @Component
 public class ItineraryPlanTools {
 
+
+    @Autowired(required = false)
+    private SessionWorkStateStore sessionWorkStateStore;
     public static final String SAVE_ITINERARY_PLAN = "save_itinerary_plan_tool";
     public static final String REVIEW_ITINERARY = "review_itinerary_tool";
     public static final String SELECT_ITINERARY_PLAN = "select_itinerary_plan_tool";
@@ -145,6 +152,7 @@ public class ItineraryPlanTools {
         }
         try {
             TravelItineraryPlan selected = travelItineraryPlanService.selectPlan(ctx.getUserId(), planNo);
+            syncPlanToWorkState(ctx, selected);
             return "已选定行程方案 " + selected.getPlanNo()
                     + "（关联差旅单 " + selected.getOrderNo()
                     + "，预估费用 " + selected.getEstimatedAmount().stripTrailingZeros().toPlainString()
@@ -260,6 +268,14 @@ public class ItineraryPlanTools {
     private boolean hasNoUserIdentity(RuntimeContext ctx) {
         return ctx == null || !StringUtils.hasText(ctx.getUserId());
     }
-
+    private void syncPlanToWorkState(RuntimeContext ctx, TravelItineraryPlan plan) {
+        if (sessionWorkStateStore == null || plan == null) {
+            return;
+        }
+        Map<String, String> patch = new HashMap<>();
+        patch.put(SessionWorkState.KEY_ORDER_NO, plan.getOrderNo());
+        patch.put(SessionWorkState.KEY_PLAN_NO, plan.getPlanNo());
+        sessionWorkStateStore.mergeFromContext(ctx, patch);
+    }
     private record PlanOrderPair(TravelItineraryPlan plan, TravelOrderRespVO order) {}
 }

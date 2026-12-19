@@ -43,13 +43,15 @@ public class SubAgentConfig {
     private final AskUserTool askUserTool;
     private final PromptInjectionGuardMiddleware promptInjectionGuardMiddleware;
     private final UserPreferenceMiddleware userPreferenceMiddleware;
+    private final SessionWorkStateMiddleware sessionWorkStateMiddleware;
+
     public SubAgentConfig(
             Model model,
             AgentStateStore agentStateStore,
             TravelOrderGuardMiddleware travelOrderGuardMiddleware,
             List<SubagentToolkitPlugin> toolkitPlugins,
             PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
-        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null, promptInjectionGuardMiddleware, null);
+        this(model, agentStateStore, travelOrderGuardMiddleware, null, null, null, toolkitPlugins, null, promptInjectionGuardMiddleware, null, null);
     }
 
     public SubAgentConfig(
@@ -62,7 +64,7 @@ public class SubAgentConfig {
             List<SubagentToolkitPlugin> toolkitPlugins, PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
         this(model, agentStateStore, travelOrderGuardMiddleware,
                 trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
-                toolkitPlugins, null, promptInjectionGuardMiddleware, null);
+                toolkitPlugins, null, promptInjectionGuardMiddleware, null, null);
     }
 
     public SubAgentConfig(
@@ -77,7 +79,23 @@ public class SubAgentConfig {
             PromptInjectionGuardMiddleware promptInjectionGuardMiddleware) {
         this(model, agentStateStore, travelOrderGuardMiddleware,
                 trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
-                toolkitPlugins, askUserTool, promptInjectionGuardMiddleware, null);
+                toolkitPlugins, askUserTool, promptInjectionGuardMiddleware, null, null);
+    }
+
+    public SubAgentConfig(
+            Model model,
+            AgentStateStore agentStateStore,
+            TravelOrderGuardMiddleware travelOrderGuardMiddleware,
+            TrainQueryGuardMiddleware trainQueryGuardMiddleware,
+            FlightQueryGuardMiddleware flightQueryGuardMiddleware,
+            StaysQueryGuardMiddleware staysQueryGuardMiddleware,
+            List<SubagentToolkitPlugin> toolkitPlugins,
+            AskUserTool askUserTool,
+            PromptInjectionGuardMiddleware promptInjectionGuardMiddleware,
+            UserPreferenceMiddleware userPreferenceMiddleware) {
+        this(model, agentStateStore, travelOrderGuardMiddleware,
+                trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
+                toolkitPlugins, askUserTool, promptInjectionGuardMiddleware, userPreferenceMiddleware, null);
     }
 
     @Autowired
@@ -91,7 +109,8 @@ public class SubAgentConfig {
             @Autowired(required = false) List<SubagentToolkitPlugin> toolkitPlugins,
             @Autowired(required = false) AskUserTool askUserTool,
             @Autowired(required = false) PromptInjectionGuardMiddleware promptInjectionGuardMiddleware,
-            @Autowired(required = false) UserPreferenceMiddleware userPreferenceMiddleware) {
+            @Autowired(required = false) UserPreferenceMiddleware userPreferenceMiddleware,
+            @Autowired(required = false) SessionWorkStateMiddleware sessionWorkStateMiddleware) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
@@ -102,6 +121,7 @@ public class SubAgentConfig {
         this.askUserTool = askUserTool;
         this.promptInjectionGuardMiddleware = promptInjectionGuardMiddleware;
         this.userPreferenceMiddleware = userPreferenceMiddleware;
+        this.sessionWorkStateMiddleware = sessionWorkStateMiddleware;
     }
 
     @Bean
@@ -302,6 +322,9 @@ public class SubAgentConfig {
                             .conflictPolicy(ConflictPolicy.FAIL)
                             .middleware(travelOrderGuardMiddleware)
                             .maxRetries(2);
+                    if (sessionWorkStateMiddleware != null) {
+                        builder.middleware(sessionWorkStateMiddleware);
+                    }
                     if (promptInjectionGuardMiddleware != null) {
                         builder.middleware(promptInjectionGuardMiddleware);
                     }
@@ -342,6 +365,9 @@ public class SubAgentConfig {
                 // 子智能体为单轮隔离任务且禁用了文件系统工具，关闭默认摘要压缩与本地落盘驱逐。
                 .disableCompaction()
                 .disableToolResultEviction();
+        if (sessionWorkStateMiddleware != null) {
+            builder.middleware(sessionWorkStateMiddleware);
+        }
         if (promptInjectionGuardMiddleware != null) {
             builder.middleware(promptInjectionGuardMiddleware);
         }

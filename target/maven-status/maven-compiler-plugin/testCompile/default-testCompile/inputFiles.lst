@@ -11,6 +11,8 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/mcpConfig/FlightMcpConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/mcpConfig/StaysMcpConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/SessionSummaryServiceTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/SessionWorkStateTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/IntentDecisionMatcherTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/IntentVectorMatcherTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/intention/component/MultiIntentPlanFactoryTest.java

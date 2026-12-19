@@ -15,4 +15,8 @@ public interface ConversationService {
     Optional<ChatTurn> beginTurn(Long userId, String sessionId, String sourceMessageId, String question);
     void finishTurn(Long userId, String sessionId, String turnId, String answer, ChatTurnStatus status);
     List<ChatTurn> loadHistory(Long userId, String sessionId);
+    record SessionWindow(String runningSummary, List<ChatTurn> recentTurns) {}
+    record SessionSummaryState(String runningSummary, int unsummarizedTurns) {}
+    SessionWindow loadSessionWindow(Long userId, String sessionId);
+    SessionSummaryState loadSummaryState(Long userId, String sessionId);
 }

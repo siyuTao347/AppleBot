@@ -124,6 +124,48 @@ class ConversationServiceImplTest {
         }));
     }
 
+    @Test
+    void loadSessionWindow_filtersAfterWatermarkAndCapsAtMaxWindow() {
+        owned.setRunningSummary("早期摘要：准备去上海");
+        owned.setSummaryUptoTurnId(20L);
+        when(sessions.selectOne(any())).thenReturn(owned);
+        ChatTurn t21 = new ChatTurn();
+        t21.setId(21L);
+        ChatTurn t22 = new ChatTurn();
+        t22.setId(22L);
+        when(turns.selectList(any())).thenAnswer(call -> {
+            assertScope(call.getArgument(0), 1L, "s1");
+            AbstractWrapper<?, ?, ?> wrapper = call.getArgument(0);
+            String sql = wrapper.getSqlSegment();
+            assertTrue(sql.contains("id >"));
+            assertTrue(sql.contains("LIMIT 12"));
+            assertTrue(wrapper.getParamNameValuePairs().containsValue(20L));
+            return List.of(t22, t21);
+        });
+
+        var window = service.loadSessionWindow(1L, "s1");
+        assertEquals("早期摘要：准备去上海", window.runningSummary());
+        assertEquals(List.of(t21, t22), window.recentTurns());
+    }
+
+    @Test
+    void loadSummaryState_returnsRunningSummaryAndUnsummarizedCount() {
+        owned.setRunningSummary("已有摘要");
+        owned.setSummaryUptoTurnId(15L);
+        when(sessions.selectOne(any())).thenReturn(owned);
+        when(turns.selectCount(any())).thenAnswer(call -> {
+            assertScope(call.getArgument(0), 1L, "s1");
+            AbstractWrapper<?, ?, ?> wrapper = call.getArgument(0);
+            assertTrue(wrapper.getSqlSegment().contains("id >"));
+            assertTrue(wrapper.getParamNameValuePairs().containsValue(15L));
+            return 9L;
+        });
+
+        var state = service.loadSummaryState(1L, "s1");
+        assertEquals("已有摘要", state.runningSummary());
+        assertEquals(9, state.unsummarizedTurns());
+    }
+
     private static void assertScope(Wrapper<?> query, Long userId, String sessionId) {
         String sql = query.getSqlSegment();
         assertTrue(sql.contains("user_id") && sql.contains("session_id"));

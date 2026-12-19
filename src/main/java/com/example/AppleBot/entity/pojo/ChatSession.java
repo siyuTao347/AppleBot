@@ -17,6 +17,11 @@ public class ChatSession {
     private String chatId;
     private String title;
     private Boolean isCurrent;
+    private String runningSummary;
+    private Long summaryUptoTurnId;
+    private Integer summaryVersion;
+    private LocalDateTime summaryUpdatedAt;
+    private Long episodicUptoTurnId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

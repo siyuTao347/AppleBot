@@ -50,6 +50,9 @@ public class ConversationServiceImpl implements ConversationService {
         session.setChatId(chatId);
         session.setTitle(NEW_SESSION_TITLE);
         session.setIsCurrent(true);
+        session.setSummaryUptoTurnId(0L);
+        session.setSummaryVersion(0);
+        session.setEpisodicUptoTurnId(0L);
         session.setCreatedAt(LocalDateTime.now());
         session.setUpdatedAt(session.getCreatedAt());
         sessionMapper.insert(session);
@@ -133,6 +136,34 @@ public class ConversationServiceImpl implements ConversationService {
                 .eq(ChatTurn::getStatus, ChatTurnStatus.COMPLETED)
                 .orderByDesc(ChatTurn::getId).last(limit(properties.getHistoryTurnLimit())));
         return List.copyOf(recent.reversed());
+    }
+
+    @Override
+    public SessionWindow loadSessionWindow(Long userId, String sessionId) {
+        ChatSession session = requireOwnedSession(userId, sessionId);
+        long watermark = session.getSummaryUptoTurnId() != null ? session.getSummaryUptoTurnId() : 0L;
+        int windowCap = Math.max(properties.getRecentWindowTurns(), properties.getSummaryTriggerTurns());
+        List<ChatTurn> recent = turnMapper.selectList(Wrappers.<ChatTurn>lambdaQuery()
+                .eq(ChatTurn::getUserId, userId)
+                .eq(ChatTurn::getSessionId, sessionId)
+                .eq(ChatTurn::getStatus, ChatTurnStatus.COMPLETED)
+                .gt(ChatTurn::getId, watermark)
+                .orderByDesc(ChatTurn::getId)
+                .last(limit(windowCap)));
+        return new SessionWindow(session.getRunningSummary(), List.copyOf(recent.reversed()));
+    }
+
+    @Override
+    public SessionSummaryState loadSummaryState(Long userId, String sessionId) {
+        ChatSession session = requireOwnedSession(userId, sessionId);
+        long watermark = session.getSummaryUptoTurnId() != null ? session.getSummaryUptoTurnId() : 0L;
+        Long count = turnMapper.selectCount(Wrappers.<ChatTurn>lambdaQuery()
+                .eq(ChatTurn::getUserId, userId)
+                .eq(ChatTurn::getSessionId, sessionId)
+                .eq(ChatTurn::getStatus, ChatTurnStatus.COMPLETED)
+                .gt(ChatTurn::getId, watermark));
+        int unsummarized = count == null ? 0 : (int) Math.min(count, Integer.MAX_VALUE);
+        return new SessionSummaryState(session.getRunningSummary(), unsummarized);
     }
 
     private ChatSession requireOwnedSession(Long userId, String sessionId) {

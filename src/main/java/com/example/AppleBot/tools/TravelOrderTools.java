@@ -1,18 +1,23 @@
 package com.example.AppleBot.tools;
 
+import com.example.AppleBot.conversation.SessionWorkState;
+import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.service.TravelOrderService;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.tool.Tool;
 import io.agentscope.core.tool.ToolParam;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class TravelOrderTools {
@@ -23,6 +28,8 @@ public class TravelOrderTools {
 
     @Resource
     private TravelOrderService travelOrderService;
+    @Autowired(required = false)
+    private SessionWorkStateStore sessionWorkStateStore;
 
     public static boolean isDraftMutationTool(String toolName) {
         return APPLY_TRIP.equals(toolName) || UPDATE_TRIP.equals(toolName);
@@ -55,6 +62,7 @@ public class TravelOrderTools {
         try {
             TravelOrderRespVO order = travelOrderService.createTravelOrder(
                     ctx.getUserId(), startCity, endCity, parsedStartDate, parsedEndDate, reason);
+            syncOrderToWorkState(ctx, order, true);
             return formatDraftSummary("差旅申请单草稿已创建", order);
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "提交差旅申请单失败：" + e.getMessage();
@@ -89,6 +97,7 @@ public class TravelOrderTools {
         try {
             TravelOrderRespVO order = travelOrderService.updateDraftOrder(
                     ctx.getUserId(), orderNo, startCity, endCity, parsedStartDate, parsedEndDate, reason);
+            syncOrderToWorkState(ctx, order, false);
             return formatDraftSummary("差旅申请单草稿已更新", order);
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "修改差旅申请单失败：" + e.getMessage();
@@ -101,6 +110,40 @@ public class TravelOrderTools {
             return new ArrayList<>();
         }
         return travelOrderService.queryOrderByUserId(cxt.getUserId());
+    }
+
+    private void syncOrderToWorkState(RuntimeContext ctx, TravelOrderRespVO order, boolean isNewOrder) {
+        if (sessionWorkStateStore == null || order == null) {
+            return;
+        }
+        boolean orderSwitched = isNewOrder;
+        if (!orderSwitched) {
+            SessionWorkState existing = sessionWorkStateStore.loadFromContext(ctx);
+            orderSwitched = existing != null && StringUtils.hasText(existing.orderNo())
+                    && !existing.orderNo().equals(order.getOrderNo());
+        }
+        List<String> staleFields = new ArrayList<>();
+        if (orderSwitched) {
+            staleFields.add(SessionWorkState.KEY_PLAN_NO);
+            staleFields.add(SessionWorkState.KEY_BOOKING_NO);
+        }
+        if (order.getEndDate() == null) {
+            staleFields.add(SessionWorkState.KEY_END_DATE);
+        }
+        if (!staleFields.isEmpty()) {
+            sessionWorkStateStore.removeFieldsFromContext(ctx, staleFields.toArray(String[]::new));
+        }
+        Map<String, String> patch = new HashMap<>();
+        patch.put(SessionWorkState.KEY_ORDER_NO, order.getOrderNo());
+        patch.put(SessionWorkState.KEY_ORIGIN_CITY, order.getOriginCity());
+        patch.put(SessionWorkState.KEY_DEST_CITY, order.getDestCity());
+        if (order.getStartDate() != null) {
+            patch.put(SessionWorkState.KEY_START_DATE, String.valueOf(order.getStartDate()));
+        }
+        if (order.getEndDate() != null) {
+            patch.put(SessionWorkState.KEY_END_DATE, String.valueOf(order.getEndDate()));
+        }
+        sessionWorkStateStore.mergeFromContext(ctx, patch);
     }
 
     private LocalDate parseOptionalDate(String rawDate) {

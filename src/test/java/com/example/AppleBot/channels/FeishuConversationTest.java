@@ -1,6 +1,7 @@
 package com.example.AppleBot.channels;
 
 import com.example.AppleBot.config.AppleBotProperties;
+import com.example.AppleBot.conversation.SessionSummaryService;
 import com.example.AppleBot.entity.pojo.ChatSession;
 import com.example.AppleBot.entity.pojo.ChatTurn;
 import com.example.AppleBot.entity.pojo.UserAccount;
@@ -147,6 +148,24 @@ class FeishuConversationTest {
         verify(activeBucket).delete();
         Set<String> localTurns = (Set<String>) ReflectionTestUtils.getField(channel, "localRunningTurnIds");
         assertTrue(localTurns.isEmpty());
+    }
+
+    @Test
+    void completedTurnTriggersAsyncSummaryAfterFinishAndFailedDoesNot() {
+        SessionSummaryService summaryService = mock(SessionSummaryService.class);
+        ReflectionTestUtils.setField(channel, "sessionSummaryService", summaryService);
+
+        prepareTurn(Flux.just(new TextBlockDeltaEvent("r1", "b1", "完成回答")));
+        send("问题");
+        var ordered = inOrder(conversations, summaryService);
+        ordered.verify(conversations).finishTurn(1L, "s1", "t1", "完成回答", ChatTurnStatus.COMPLETED);
+        ordered.verify(summaryService).tryTriggerAsyncSummary(1L, "s1");
+
+        clearInvocations(summaryService);
+        prepareTurn(Flux.<AgentEvent>just(new TextBlockDeltaEvent("r1", "b1", "半截"))
+                .concatWith(Flux.error(new IllegalStateException("异常"))));
+        send("问题");
+        verify(summaryService, never()).tryTriggerAsyncSummary(anyLong(), anyString());
     }
 
     private void prepareTurn(Flux<AgentEvent> events) {

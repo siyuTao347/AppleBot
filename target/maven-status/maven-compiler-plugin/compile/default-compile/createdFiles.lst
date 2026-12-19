@@ -1,9 +1,12 @@
 com/example/AppleBot/tools/middleware/travelHook/TravelAccessMiddleware.class
 com/example/AppleBot/service/impl/UserAccountServiceImpl.class
+com/example/AppleBot/conversation/SessionWorkStateStore.class
+com/example/AppleBot/service/ConversationService$SessionWindow.class
 com/example/AppleBot/tools/TravelPolicyTools.class
 com/example/AppleBot/tools/UserPreferenceTools.class
 com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport$DateCheck.class
 com/example/AppleBot/entity/pojo/UserMemoryDreamLog.class
+com/example/AppleBot/conversation/SessionWorkState.class
 com/example/AppleBot/config/AppleMemoryProperties.class
 com/example/AppleBot/service/ConversationService.class
 com/example/AppleBot/memory/DreamingScheduler.class
@@ -80,6 +83,7 @@ com/example/AppleBot/enums/FeishuChatType.class
 com/example/AppleBot/tools/spi/BookingProviderGateway$BookingCommand.class
 com/example/AppleBot/entity/pojo/TravelOrder.class
 com/example/AppleBot/channels/HitlCardBuilder.class
+com/example/AppleBot/service/ConversationService$SessionSummaryState.class
 com/example/AppleBot/intention/component/IntentPrompts.class
 com/example/AppleBot/memory/MemorySafetyFilter.class
 com/example/AppleBot/enums/TravelIntentEnum.class
@@ -90,6 +94,7 @@ com/example/AppleBot/tools/review/ObjectiveReviewEngine$ObjectiveReviewResult.cl
 com/example/AppleBot/memory/DreamResult.class
 com/example/AppleBot/mapper/UserMemoryDreamLogMapper.class
 com/example/AppleBot/mapper/UserGoldenProfileMapper.class
+com/example/AppleBot/tools/middleware/travelHook/SessionWorkStateMiddleware.class
 com/example/AppleBot/channels/FeiShuChannel$TurnInterruptSignal.class
 com/example/AppleBot/channels/FeishuCardRenderer$ChildAgentSession.class
 com/example/AppleBot/mapper/TravelItineraryPlanMapper.class
@@ -125,6 +130,7 @@ com/example/AppleBot/tools/middleware/travelHook/StaysQueryGuardMiddleware.class
 com/example/AppleBot/conversation/ConversationHistoryMiddleware.class
 com/example/AppleBot/service/TravelBookingOrderService.class
 com/example/AppleBot/memory/UserPreferenceMiddleware.class
+com/example/AppleBot/conversation/SessionSummaryService.class
 com/example/AppleBot/intention/component/IntentDecisionMatcher.class
 com/example/AppleBot/enums/BotChannelEnum.class
 com/example/AppleBot/enums/TravelBookingType.class

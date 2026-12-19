@@ -1,5 +1,7 @@
 package com.example.AppleBot.tools;
 
+import com.example.AppleBot.conversation.SessionWorkState;
+import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.pojo.TravelBookingOrder;
 import com.example.AppleBot.enums.TravelBookingStatus;
 import com.example.AppleBot.enums.TravelBookingType;
@@ -8,10 +10,12 @@ import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.tool.Tool;
 import io.agentscope.core.tool.ToolParam;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -34,6 +38,8 @@ public class TravelBookingTools {
     public static final String PARAM_BOOKING_NO = "booking_no";
 
     private final TravelBookingOrderService travelBookingOrderService;
+    @Autowired(required = false)
+    private SessionWorkStateStore sessionWorkStateStore;
 
     @Tool(name = BOOK_TRAVEL, description = "为关联差旅单办理单笔机票或酒店预订，并生成预订订单（返回系统预订号 booking_no 及外部单号）。属于高风险状态变更操作，仅在用户已明确确认方案或授权下单后调用；不可对已取消的差旅单下单。")
     public String bookTravelTool(
@@ -62,6 +68,12 @@ public class TravelBookingTools {
         try {
             TravelBookingOrder booking = travelBookingOrderService.createBooking(
                     ctx.getUserId(), orderNo, type, itemTitle, parsedAmount);
+            if(sessionWorkStateStore != null) {
+                HashMap<String, String> patch = new HashMap<>();
+                patch.put(SessionWorkState.KEY_ORDER_NO, booking.getOrderNo());
+                patch.put(SessionWorkState.KEY_BOOKING_NO, booking.getBookingNo());
+                sessionWorkStateStore.mergeFromContext(ctx, patch);
+            }
             return "预订记录已生成：预订号 " + booking.getBookingNo()
                     + "，关联差旅单 " + booking.getOrderNo()
                     + "，类型 " + TravelBookingType.resolveLabel(booking.getBookingType())
@@ -84,6 +96,10 @@ public class TravelBookingTools {
         }
         try {
             TravelBookingOrder cancelled = travelBookingOrderService.cancelBooking(ctx.getUserId(), bookingNo);
+            if (sessionWorkStateStore != null) {
+                sessionWorkStateStore.removeFieldIfEquals(
+                        ctx, SessionWorkState.KEY_BOOKING_NO, cancelled.getBookingNo());
+            }
             return "预订订单 " + cancelled.getBookingNo() + "（" + cancelled.getItemTitle() + "）已取消。";
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "取消预订失败：" + e.getMessage();
