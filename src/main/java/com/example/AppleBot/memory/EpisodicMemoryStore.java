@@ -23,8 +23,11 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 @Slf4j
 @Repository
 public class EpisodicMemoryStore {
@@ -45,7 +48,19 @@ public class EpisodicMemoryStore {
         this.dashScopeProps = dashScopeProps;
     }
 
-    public int saveAll(Long userId, String sourceSessionId, List<EpisodicMemoryRecord> items){
+    private static final String UPSERT_SQL = """
+            INSERT INTO user_episodic_memory
+                (user_id, memory_type, city, entity_name, content, content_hash,
+                 source_session_id, embedding_model, embedding, importance, status, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::vector, ?, 'ACTIVE', ?)
+            ON CONFLICT (user_id, content_hash) DO UPDATE SET
+                status = 'ACTIVE',
+                importance = GREATEST(user_episodic_memory.importance, EXCLUDED.importance),
+                expires_at = EXCLUDED.expires_at,
+                updated_at = CURRENT_TIMESTAMP
+            """;
+
+    public int saveAll(Long userId, String sourceSessionId, List<EpisodicMemoryRecord> items) {
         if (pgJdbc == null || userId == null || items == null || items.isEmpty()) {
             return 0;
         }
@@ -55,32 +70,132 @@ public class EpisodicMemoryStore {
             throw new IllegalStateException("情景记忆向量数量与输入条数不匹配");
         }
         String model = embeddingModel();
-        String sql = """
-                    INSERT INTO user_episodic_memory
-                        (user_id, memory_type, city, entity_name, content, content_hash,
-                         source_session_id, embedding_model, embedding, importance, status, expires_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::vector, ?, 'ACTIVE', ?)
-                    ON CONFLICT (user_id, content_hash) DO UPDATE SET
-                        status = 'ACTIVE',
-                        importance = GREATEST(user_episodic_memory.importance, EXCLUDED.importance),
-                        expires_at = EXCLUDED.expires_at,
-                        updated_at = CURRENT_TIMESTAMP
-                    """;
         int saved = 0;
         for (int i = 0; i < items.size(); i++) {
-            EpisodicMemoryRecord item = items.get(i);
-            Timestamp expiresAt = (item.ttlDays() != null && item.ttlDays() > 0)
-                    ? Timestamp.from(Instant.now().plus(item.ttlDays(), ChronoUnit.DAYS))
-                    : null;
-            saved += pgJdbc.update(sql,
-                    userId, item.memoryType(), blankToNull(item.city()),
-                    blankToNull(item.entityName()),
-                    item.content(), contentHash(item.content()), blankToNull(sourceSessionId),
-                    model, IntentVectorMatcher.toVectorString(vectors.get(i)),
-                    Math.clamp(item.importance(), 1, 5), expiresAt);
+            saved += upsertSingle(userId, sourceSessionId, items.get(i), vectors.get(i), model);
         }
-
         return saved;
+    }
+
+    /** 写入单条情景记忆；若 vector 非空则直接复用预计算向量，否则重新计算 Embedding。 */
+    public int saveWithPrecomputedVector(Long userId, String sourceSessionId,
+                                         EpisodicMemoryRecord item, List<Double> vector) {
+        if (pgJdbc == null || userId == null || item == null || !StringUtils.hasText(item.content())) {
+            return 0;
+        }
+        List<Double> effectiveVec = vector;
+        if (effectiveVec == null || effectiveVec.isEmpty()) {
+            List<List<Double>> computed = computeEmbeddings(List.of(item.content()));
+            if (computed == null || computed.isEmpty() || computed.getFirst() == null || computed.getFirst().isEmpty()) {
+                throw new IllegalStateException("情景记忆重算向量为空");
+            }
+            effectiveVec = computed.getFirst();
+        }
+        return upsertSingle(userId, sourceSessionId, item, effectiveVec, embeddingModel());
+    }
+
+    /**
+     * 写前双路初筛疑似重复或冲突的旧记忆（同用户、ACTIVE 且未过期）：
+     * 1) 同城同实体名（防连锁酒店跨城误伤）；
+     * 2) 向量余弦相似度 >= minSimilarity 的 Top-3（防实体名写法略有差异）。
+     */
+    public List<EpisodicMemoryRecord> findConflictCandidates(Long userId, String city, String entityName,
+                                                             List<Double> vector, double minSimilarity,
+                                                             int maxCandidates) {
+        if (pgJdbc == null || userId == null || maxCandidates <= 0) {
+            return List.of();
+        }
+        Map<Long, EpisodicMemoryRecord> merged = new LinkedHashMap<>();
+        String normalizedCity = blankToNull(city);
+        String normalizedEntity = blankToNull(entityName);
+        if (normalizedEntity != null) {
+            String byEntitySql = """
+                    SELECT id, memory_type, city, entity_name, content, importance, updated_at, 1.0 AS final_score
+                    FROM user_episodic_memory
+                    WHERE user_id = ?
+                      AND status = 'ACTIVE'
+                      AND (expires_at IS NULL OR expires_at > NOW())
+                      AND entity_name = ?
+                      AND (?::varchar IS NULL OR city IS NULL OR city = ?)
+                    ORDER BY updated_at DESC
+                    LIMIT ?
+                    """;
+            for (EpisodicMemoryRecord row : pgJdbc.query(byEntitySql, this::mapRow,
+                    userId, normalizedEntity, normalizedCity, normalizedCity, maxCandidates)) {
+                if (row.id() != null) {
+                    merged.putIfAbsent(row.id(), row);
+                }
+            }
+        }
+        if (vector != null && !vector.isEmpty() && merged.size() < maxCandidates) {
+            String vec = IntentVectorMatcher.toVectorString(vector);
+            String bySimSql = """
+                    SELECT id, memory_type, city, entity_name, content, importance, updated_at,
+                           (1 - (embedding <=> ?::vector)) AS final_score
+                    FROM user_episodic_memory
+                    WHERE user_id = ?
+                      AND status = 'ACTIVE'
+                      AND (expires_at IS NULL OR expires_at > NOW())
+                      AND (1 - (embedding <=> ?::vector)) >= ?
+                    ORDER BY embedding <=> ?::vector ASC
+                    LIMIT 3
+                    """;
+            for (EpisodicMemoryRecord row : pgJdbc.query(bySimSql, this::mapRow,
+                    vec, userId, vec, minSimilarity, vec)) {
+                if (merged.size() >= maxCandidates) {
+                    break;
+                }
+                if (row.id() != null) {
+                    merged.putIfAbsent(row.id(), row);
+                }
+            }
+        }
+        return new ArrayList<>(merged.values());
+    }
+
+    public int touchUpdatedAt(Long userId, List<Long> ids) {
+        if (pgJdbc == null || userId == null || ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        int updated = 0;
+        for (Long id : ids) {
+            if (id != null) {
+                updated += pgJdbc.update("""
+                        UPDATE user_episodic_memory SET updated_at = CURRENT_TIMESTAMP
+                        WHERE id = ? AND user_id = ? AND status = 'ACTIVE'
+                        """, id, userId);
+            }
+        }
+        return updated;
+    }
+
+    public int markSuperseded(Long userId, List<Long> ids) {
+        if (pgJdbc == null || userId == null || ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        int updated = 0;
+        for (Long id : ids) {
+            if (id != null) {
+                updated += pgJdbc.update("""
+                        UPDATE user_episodic_memory SET status = 'SUPERSEDED', updated_at = CURRENT_TIMESTAMP
+                        WHERE id = ? AND user_id = ? AND status = 'ACTIVE'
+                        """, id, userId);
+            }
+        }
+        return updated;
+    }
+
+    private int upsertSingle(Long userId, String sourceSessionId,
+                             EpisodicMemoryRecord item, List<Double> vector, String model) {
+        Timestamp expiresAt = (item.ttlDays() != null && item.ttlDays() > 0)
+                ? Timestamp.from(Instant.now().plus(item.ttlDays(), ChronoUnit.DAYS))
+                : null;
+        return pgJdbc.update(UPSERT_SQL,
+                userId, item.memoryType(), blankToNull(item.city()),
+                blankToNull(item.entityName()),
+                item.content(), contentHash(item.content()), blankToNull(sourceSessionId),
+                model, IntentVectorMatcher.toVectorString(vector),
+                Math.clamp(item.importance(), 1, 5), expiresAt);
     }
 
     private String embeddingModel() {
@@ -143,7 +258,7 @@ public class EpisodicMemoryStore {
         double minScore = memoryProps.getEpisodicMinScore();
         boolean byCity = StringUtils.hasText(city);
         String sql = """
-                    SELECT id, memory_type, city, entity_name, content, importance, created_at,
+                    SELECT id, memory_type, city, entity_name, content, importance, updated_at,
                            (0.75 * (1 - (embedding <=> ?::vector))
                             + 0.25 * EXP(-? * GREATEST(0, EXTRACT(EPOCH FROM (NOW() - updated_at)) / 86400.0))) AS
                             final_score
@@ -166,14 +281,14 @@ public class EpisodicMemoryStore {
         return new EpisodicMemoryRecord(
                 rs.getLong("id"), rs.getString("memory_type"), rs.getString("city"),
                 rs.getString("entity_name"), rs.getString("content"), rs.getInt("importance"),
-                null, rs.getObject("created_at", OffsetDateTime.class), rs.getDouble("final_score"));
+                null, rs.getObject("updated_at", OffsetDateTime.class), rs.getDouble("final_score"));
     }
     public List<EpisodicMemoryRecord> listRecentActive(Long userId, int limit) {
         if (pgJdbc == null || userId == null || limit <= 0) {
             return List.of();
         }
         String sql = """
-                    SELECT id, memory_type, city, entity_name, content, importance, created_at, 0.0 AS final_score
+                    SELECT id, memory_type, city, entity_name, content, importance, updated_at, 0.0 AS final_score
                     FROM user_episodic_memory
                     WHERE user_id = ? AND status = 'ACTIVE'
                       AND (expires_at IS NULL OR expires_at > NOW())

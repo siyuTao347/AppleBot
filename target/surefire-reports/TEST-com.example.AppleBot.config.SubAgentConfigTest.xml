@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.config.SubAgentConfigTest" time="0.067" tests="9" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.config.SubAgentConfigTest" time="0.066" tests="9" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T15-46-03_065-jvmRun1 surefire-20261220154603091_1tmp surefire_0-20261220154603091_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T17-06-35_978-jvmRun1 surefire-20261220170636008_1tmp surefire_0-20261220170636008_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="EpisodicMemoryTest,LongMemoryTest,SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -68,219 +68,219 @@
     <property name="http.proxyPort" value="7890"/>
   </properties>
   <testcase name="bookingSubagent_mountsTrainAndFlightMcpPluginsAndExecutesFlightSearch" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.006">
-    <system-out><![CDATA[15:46:05.168 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.168 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.169 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: train-12306
-15:46:05.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'get-tickets' in group 'ungrouped'
-15:46:05.169 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'train-12306' registered successfully
-15:46:05.169 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: flight-mcp
-15:46:05.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_flights' in group 'ungrouped'
-15:46:05.169 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'flight-mcp' registered successfully
-15:46:05.169 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.170 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.170 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.170 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.170 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 6 tool(s) remain: [book_travel_tool, cancel_booking_tool, get-tickets, query_my_bookings_tool, search_flights, wait_async_results]
-15:46:05.170 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.171 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.171 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-flight, messages=2
-15:46:05.171 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_flight_1, name=search_flights
-15:46:05.171 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_flight_1, name=search_flights
-15:46:05.172 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_flight_1, name=search_flights, result_len=23, state=SUCCESS
-15:46:05.172 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-flight, messages=4
-15:46:05.172 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: CA1501 报价 980 CNY
-15:46:05.172 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: CA1501 报价 980 CNY
+    <system-out><![CDATA[17:06:38.125 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.125 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.126 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.126 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: train-12306
+17:06:38.126 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'get-tickets' in group 'ungrouped'
+17:06:38.126 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'train-12306' registered successfully
+17:06:38.126 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: flight-mcp
+17:06:38.126 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_flights' in group 'ungrouped'
+17:06:38.126 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'flight-mcp' registered successfully
+17:06:38.126 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.127 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.127 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.127 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.127 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 6 tool(s) remain: [book_travel_tool, cancel_booking_tool, get-tickets, query_my_bookings_tool, search_flights, wait_async_results]
+17:06:38.127 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.128 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.128 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-flight, messages=2
+17:06:38.128 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_flight_1, name=search_flights
+17:06:38.128 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_flight_1, name=search_flights
+17:06:38.129 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_flight_1, name=search_flights, result_len=23, state=SUCCESS
+17:06:38.129 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-flight, messages=4
+17:06:38.129 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: CA1501 报价 980 CNY
+17:06:38.130 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: CA1501 报价 980 CNY
 ]]></system-out>
   </testcase>
-  <testcase name="bookingSubagent_mountsAskUserWithoutOverwritingToolsAndEnforcesPermissionAsk" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.012">
-    <system-out><![CDATA[15:46:05.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.174 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.175 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.175 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.176 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [ask_user, book_travel_tool, cancel_booking_tool, query_my_bookings_tool, wait_async_results]
-15:46:05.176 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-permission-ask, messages=2
-15:46:05.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_book_ask_1, name=book_travel_tool
-15:46:05.177 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_ask_1, name=book_travel_tool
-15:46:05.178 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-15:46:05.178 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.178 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_ask_1, name=book_travel_tool
-15:46:05.179 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_book_ask_1, name=book_travel_tool, result_len=81, state=SUCCESS
-15:46:05.179 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-permission-ask, messages=4
-15:46:05.180 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已为您完成预订 BKG-1
-15:46:05.180 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已为您完成预订 BKG-1
-15:46:05.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.181 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.182 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.183 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.183 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.183 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [ask_user, book_travel_tool, cancel_booking_tool, query_my_bookings_tool, wait_async_results]
-15:46:05.183 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.183 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.183 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-cancel-permission-ask, messages=2
-15:46:05.184 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_cancel_ask_1, name=cancel_booking_tool
-15:46:05.184 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_cancel_ask_1, name=cancel_booking_tool
-15:46:05.184 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-15:46:05.184 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.185 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_cancel_ask_1, name=cancel_booking_tool
-15:46:05.185 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-cancel-permission-ask, messages=4
-15:46:05.185 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 好的，已取消退订操作
-15:46:05.185 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 好的，已取消退订操作
+  <testcase name="bookingSubagent_mountsAskUserWithoutOverwritingToolsAndEnforcesPermissionAsk" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.013">
+    <system-out><![CDATA[17:06:38.131 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.131 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.131 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.133 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.133 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.133 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.133 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.134 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.134 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [ask_user, book_travel_tool, cancel_booking_tool, query_my_bookings_tool, wait_async_results]
+17:06:38.134 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.134 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.134 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-permission-ask, messages=2
+17:06:38.135 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_book_ask_1, name=book_travel_tool
+17:06:38.135 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_ask_1, name=book_travel_tool
+17:06:38.135 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:06:38.135 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.136 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_ask_1, name=book_travel_tool
+17:06:38.137 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_book_ask_1, name=book_travel_tool, result_len=81, state=SUCCESS
+17:06:38.137 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-permission-ask, messages=4
+17:06:38.137 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已为您完成预订 BKG-1
+17:06:38.137 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已为您完成预订 BKG-1
+17:06:38.138 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.138 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.138 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.139 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.139 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.140 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.140 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.140 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.140 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [ask_user, book_travel_tool, cancel_booking_tool, query_my_bookings_tool, wait_async_results]
+17:06:38.140 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.140 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.141 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-cancel-permission-ask, messages=2
+17:06:38.141 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_cancel_ask_1, name=cancel_booking_tool
+17:06:38.141 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_cancel_ask_1, name=cancel_booking_tool
+17:06:38.141 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:06:38.141 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.142 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_cancel_ask_1, name=cancel_booking_tool
+17:06:38.142 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-cancel-permission-ask, messages=4
+17:06:38.142 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 好的，已取消退订操作
+17:06:38.142 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 好的，已取消退订操作
 ]]></system-out>
   </testcase>
-  <testcase name="bookingSubagent_mountsFlightQueryGuardMiddlewareAndBlocksNonEconomyCabin" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.006">
-    <system-out><![CDATA[15:46:05.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.187 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: flight-mcp
-15:46:05.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_flights' in group 'ungrouped'
-15:46:05.187 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'flight-mcp' registered successfully
-15:46:05.187 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.188 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.189 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.189 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_flights, wait_async_results]
-15:46:05.189 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.189 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.189 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 fli 机票 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
-15:46:05.189 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-guard, messages=2
-15:46:05.190 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_fg_1, name=search_flights
-15:46:05.190 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 fli 机票 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
-15:46:05.190 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-guard, messages=4
-15:46:05.191 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 公司默认差标仅支持经济舱
-15:46:05.191 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 公司默认差标仅支持经济舱
+  <testcase name="bookingSubagent_mountsFlightQueryGuardMiddlewareAndBlocksNonEconomyCabin" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.004">
+    <system-out><![CDATA[17:06:38.143 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.144 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.144 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.144 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: flight-mcp
+17:06:38.144 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_flights' in group 'ungrouped'
+17:06:38.144 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'flight-mcp' registered successfully
+17:06:38.145 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.145 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.145 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.146 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.146 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_flights, wait_async_results]
+17:06:38.146 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.146 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.146 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 fli 机票 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
+17:06:38.146 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-guard, messages=2
+17:06:38.146 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_fg_1, name=search_flights
+17:06:38.147 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 fli 机票 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
+17:06:38.147 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-guard, messages=4
+17:06:38.147 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 公司默认差标仅支持经济舱
+17:06:38.147 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 公司默认差标仅支持经济舱
 ]]></system-out>
   </testcase>
-  <testcase name="consultSubagent_mountsSessionWorkStateMiddlewareInReadOnlyMode" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.015">
-    <system-out><![CDATA[15:46:05.205 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
+  <testcase name="consultSubagent_mountsSessionWorkStateMiddlewareInReadOnlyMode" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.014">
+    <system-out><![CDATA[17:06:38.160 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
 ]]></system-out>
   </testcase>
-  <testcase name="bookingAndInfoSubagents_supportSelectiveToolkitPlugins" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.003">
-    <system-out><![CDATA[15:46:05.207 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.207 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.207 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.207 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'custom_supplier_quote_tool' in group 'ungrouped'
-15:46:05.207 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.208 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.208 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.209 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.209 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, custom_supplier_quote_tool, query_my_bookings_tool, wait_async_results]
-15:46:05.209 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.209 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
-15:46:05.209 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'custom_weather_mcp_tool' in group 'ungrouped'
+  <testcase name="bookingAndInfoSubagents_supportSelectiveToolkitPlugins" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.006">
+    <system-out><![CDATA[17:06:38.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.164 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'custom_supplier_quote_tool' in group 'ungrouped'
+17:06:38.164 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.165 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.168 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.169 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, custom_supplier_quote_tool, query_my_bookings_tool, wait_async_results]
+17:06:38.169 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
+17:06:38.169 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'custom_weather_mcp_tool' in group 'ungrouped'
 ]]></system-out>
   </testcase>
-  <testcase name="bookingSubagent_mountsStaysQueryGuardMiddlewareAndBlocksMissingCnyCurrency" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.005">
-    <system-out><![CDATA[15:46:05.210 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.210 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.210 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.211 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: stays-mcp
-15:46:05.211 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_hotels' in group 'ungrouped'
-15:46:05.211 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'stays-mcp' registered successfully
-15:46:05.211 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.211 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.211 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.212 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.212 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_hotels, wait_async_results]
-15:46:05.212 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.212 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.212 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 stays 酒店 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
-15:46:05.212 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays-guard, messages=2
-15:46:05.213 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_sg_1, name=search_hotels
-15:46:05.213 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 stays 酒店 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
-15:46:05.213 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays-guard, messages=4
-15:46:05.213 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 请显式指定人民币币种 CNY
-15:46:05.213 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 请显式指定人民币币种 CNY
+  <testcase name="bookingSubagent_mountsStaysQueryGuardMiddlewareAndBlocksMissingCnyCurrency" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.004">
+    <system-out><![CDATA[17:06:38.170 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.171 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.171 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.171 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: stays-mcp
+17:06:38.171 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_hotels' in group 'ungrouped'
+17:06:38.171 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'stays-mcp' registered successfully
+17:06:38.171 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.172 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.172 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.172 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.172 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_hotels, wait_async_results]
+17:06:38.172 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.172 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.173 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 stays 酒店 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
+17:06:38.173 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays-guard, messages=2
+17:06:38.173 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_sg_1, name=search_hotels
+17:06:38.174 [boundedElastic-1] WARN com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport -- 读取 stays 酒店 熔断状态失败，默认放行: Cannot invoke "org.redisson.api.RBucket.isExists()" because the return value of "org.redisson.api.RedissonClient.getBucket(String, org.redisson.client.codec.Codec)" is null
+17:06:38.174 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays-guard, messages=4
+17:06:38.174 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 请显式指定人民币币种 CNY
+17:06:38.174 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 请显式指定人民币币种 CNY
 ]]></system-out>
   </testcase>
-  <testcase name="bookingSubagent_executesNonReadOnlyMcpToolsWithoutAskingPause" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.007">
-    <system-out><![CDATA[15:46:05.214 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.214 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.215 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.215 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: train-12306
-15:46:05.215 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'get-current-date' in group 'ungrouped'
-15:46:05.215 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'train-12306' registered successfully
-15:46:05.215 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.215 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.218 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.219 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.219 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, get-current-date, query_my_bookings_tool, wait_async_results]
-15:46:05.219 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.219 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.219 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=2
-15:46:05.219 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_date_1, name=get-current-date
-15:46:05.220 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_date_1, name=get-current-date
-15:46:05.220 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_date_1, name=get-current-date, result_len=10, state=SUCCESS
-15:46:05.220 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=4
-15:46:05.220 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 今天是 2026-12-07
-15:46:05.220 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 今天是 2026-12-07
-15:46:05.221 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.221 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=6
-15:46:05.221 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 今天是 2026-12-07
-15:46:05.221 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 今天是 2026-12-07
+  <testcase name="bookingSubagent_executesNonReadOnlyMcpToolsWithoutAskingPause" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.005">
+    <system-out><![CDATA[17:06:38.175 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.175 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.176 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: train-12306
+17:06:38.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'get-current-date' in group 'ungrouped'
+17:06:38.176 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'train-12306' registered successfully
+17:06:38.176 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.176 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.177 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.177 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, get-current-date, query_my_bookings_tool, wait_async_results]
+17:06:38.177 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=2
+17:06:38.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_date_1, name=get-current-date
+17:06:38.177 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_date_1, name=get-current-date
+17:06:38.178 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_date_1, name=get-current-date, result_len=10, state=SUCCESS
+17:06:38.178 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=4
+17:06:38.178 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 今天是 2026-12-07
+17:06:38.178 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 今天是 2026-12-07
+17:06:38.178 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.179 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=6
+17:06:38.179 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 今天是 2026-12-07
+17:06:38.179 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 今天是 2026-12-07
 ]]></system-out>
   </testcase>
-  <testcase name="bookingSubagent_mountsStaysMcpPluginAndExecutesHotelSearch" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.004">
-    <system-out><![CDATA[15:46:05.222 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.222 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.223 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.223 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: stays-mcp
-15:46:05.223 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_hotels' in group 'ungrouped'
-15:46:05.223 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'stays-mcp' registered successfully
-15:46:05.223 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.223 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.223 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.224 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.224 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_hotels, wait_async_results]
-15:46:05.224 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.224 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.224 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays, messages=2
-15:46:05.224 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_hotel_1, name=search_hotels
-15:46:05.225 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_hotel_1, name=search_hotels
-15:46:05.225 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_hotel_1, name=search_hotels, result_len=16, state=SUCCESS
-15:46:05.225 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays, messages=4
-15:46:05.225 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 上海静安协议酒店 520 元/晚
-15:46:05.225 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 上海静安协议酒店 520 元/晚
+  <testcase name="bookingSubagent_mountsStaysMcpPluginAndExecutesHotelSearch" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.005">
+    <system-out><![CDATA[17:06:38.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.180 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.181 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.181 [main] INFO io.agentscope.core.tool.McpClientManager -- Registering MCP client: stays-mcp
+17:06:38.181 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'search_hotels' in group 'ungrouped'
+17:06:38.181 [main] INFO io.agentscope.core.tool.McpClientManager -- MCP client 'stays-mcp' registered successfully
+17:06:38.181 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.181 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.182 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.182 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, search_hotels, wait_async_results]
+17:06:38.182 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.182 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.182 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays, messages=2
+17:06:38.183 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_hotel_1, name=search_hotels
+17:06:38.183 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_hotel_1, name=search_hotels
+17:06:38.183 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_hotel_1, name=search_hotels, result_len=16, state=SUCCESS
+17:06:38.183 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking-stays, messages=4
+17:06:38.183 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 上海静安协议酒店 520 元/晚
+17:06:38.184 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 上海静安协议酒店 520 元/晚
 ]]></system-out>
   </testcase>
-  <testcase name="harnessSubagents_excludeWebAndSkillToolsAndDenyWebFetch" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.007">
-    <system-out><![CDATA[15:46:05.226 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_trip_tool' in group 'ungrouped'
-15:46:05.227 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'apply_trip_tool' in group 'ungrouped'
-15:46:05.227 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'update_trip_tool' in group 'ungrouped'
-15:46:05.227 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.227 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.228 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.228 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.228 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 4 tool(s) remain: [apply_trip_tool, query_my_trip_tool, update_trip_tool, wait_async_results]
-15:46:05.228 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'travelOrderAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.228 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'review_itinerary_tool' in group 'ungrouped'
-15:46:05.229 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'save_itinerary_plan_tool' in group 'ungrouped'
-15:46:05.229 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'select_itinerary_plan_tool' in group 'ungrouped'
-15:46:05.229 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_itinerary_plans_tool' in group 'ungrouped'
-15:46:05.229 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.229 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.230 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.230 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.230 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [query_itinerary_plans_tool, review_itinerary_tool, save_itinerary_plan_tool, select_itinerary_plan_tool, wait_async_results]
-15:46:05.230 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'planTravelAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.230 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.231 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.231 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.231 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.232 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.232 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.232 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.232 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 4 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, wait_async_results]
-15:46:05.232 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+  <testcase name="harnessSubagents_excludeWebAndSkillToolsAndDenyWebFetch" classname="com.example.AppleBot.config.SubAgentConfigTest" time="0.006">
+    <system-out><![CDATA[17:06:38.184 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_trip_tool' in group 'ungrouped'
+17:06:38.185 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'apply_trip_tool' in group 'ungrouped'
+17:06:38.185 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'update_trip_tool' in group 'ungrouped'
+17:06:38.185 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.186 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 4 tool(s) remain: [apply_trip_tool, query_my_trip_tool, update_trip_tool, wait_async_results]
+17:06:38.186 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'travelOrderAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.186 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'review_itinerary_tool' in group 'ungrouped'
+17:06:38.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'save_itinerary_plan_tool' in group 'ungrouped'
+17:06:38.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'select_itinerary_plan_tool' in group 'ungrouped'
+17:06:38.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_itinerary_plans_tool' in group 'ungrouped'
+17:06:38.187 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.187 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.188 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.188 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.188 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [query_itinerary_plans_tool, review_itinerary_tool, save_itinerary_plan_tool, select_itinerary_plan_tool, wait_async_results]
+17:06:38.188 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'planTravelAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.188 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.188 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.189 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.189 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.189 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.189 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.190 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.190 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 4 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, wait_async_results]
+17:06:38.190 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
 ]]></system-out>
   </testcase>
 </testsuite>

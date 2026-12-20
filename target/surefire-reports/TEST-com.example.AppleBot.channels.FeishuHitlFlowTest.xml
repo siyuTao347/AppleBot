@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.094" tests="3" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.101" tests="3" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T15-46-03_065-jvmRun1 surefire-20261220154603091_1tmp surefire_0-20261220154603091_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T17-06-35_978-jvmRun1 surefire-20261220170636008_1tmp surefire_0-20261220170636008_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="EpisodicMemoryTest,LongMemoryTest,SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -67,176 +67,176 @@
     <property name="java.class.version" value="65.0"/>
     <property name="http.proxyPort" value="7890"/>
   </properties>
-  <testcase name="subagentPermissionAsk_crossRestartCardConfirm_resumesDirectlyAndPreventsDoubleClick" classname="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.045">
-    <system-out><![CDATA[15:46:05.355 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.355 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.356 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.357 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.357 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.357 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.358 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.358 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.358 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.358 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.359 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.359 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.360 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-15:46:05.361 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-15:46:05.361 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-15:46:05.361 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-15:46:05.361 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-15:46:05.361 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-15:46:05.362 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.362 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-15:46:05.363 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-15:46:05.363 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-15:46:05.363 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-15:46:05.363 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-15:46:05.364 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-15:46:05.364 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-15:46:05.364 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.365 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.365 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.365 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-15:46:05.368 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-15:46:05.368 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master-spawn, messages=3
-15:46:05.369 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_spawn_bk, name=agent_spawn
-15:46:05.369 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_spawn_bk, name=agent_spawn
-15:46:05.369 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.370 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=2
-15:46:05.370 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_book_mu5101, name=book_travel_tool
-15:46:05.370 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
-15:46:05.371 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-15:46:05.375 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.375 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.375 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.376 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.376 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.376 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.377 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.377 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.377 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.377 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.378 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.378 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.378 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-15:46:05.378 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-15:46:05.379 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-15:46:05.379 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-15:46:05.379 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-15:46:05.379 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-15:46:05.379 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.380 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-15:46:05.380 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-15:46:05.380 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-15:46:05.380 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.381 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-15:46:05.386 [virtual-112] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.386 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
-15:46:05.387 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_book_mu5101, name=book_travel_tool, result_len=87, state=SUCCESS
-15:46:05.387 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=4
-15:46:05.387 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已完成："预订记录已生成：预订号 BKG-9001，关联差旅单 TRV-1，类型 机票，内容「MU5101 北京-上海」，金额 980 元，状态：已确认，外部单号：EXT-9001"
-15:46:05.388 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已完成："预订记录已生成：预订号 BKG-9001，关联差旅单 TRV-1，类型 机票，内容「MU5101 北京-上海」，金额 980 元，状态：已确认，外部单号：EXT-9001"
+  <testcase name="subagentPermissionAsk_crossRestartCardConfirm_resumesDirectlyAndPreventsDoubleClick" classname="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.052">
+    <system-out><![CDATA[17:06:38.315 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.315 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.316 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.317 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.317 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.317 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.318 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.318 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.318 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.318 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.319 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.319 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.320 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:06:38.320 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:06:38.321 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:06:38.321 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:06:38.321 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:06:38.321 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:06:38.322 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.322 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:06:38.323 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:06:38.323 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:06:38.323 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:06:38.324 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:06:38.324 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:06:38.324 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:06:38.324 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.325 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.325 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.325 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:06:38.328 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:06:38.328 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master-spawn, messages=3
+17:06:38.329 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_spawn_bk, name=agent_spawn
+17:06:38.329 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_spawn_bk, name=agent_spawn
+17:06:38.330 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.330 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=2
+17:06:38.330 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_book_mu5101, name=book_travel_tool
+17:06:38.331 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
+17:06:38.331 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:06:38.335 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.335 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.336 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.337 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.337 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.337 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.338 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.338 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.338 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.338 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.339 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.339 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.339 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:06:38.340 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:06:38.340 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:06:38.340 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:06:38.340 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:06:38.340 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:06:38.341 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.341 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:06:38.341 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:06:38.342 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:06:38.346 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:06:38.346 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:06:38.346 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:06:38.347 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:06:38.347 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.347 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.347 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.347 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:06:38.353 [virtual-112] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.354 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
+17:06:38.354 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_ACTING | id=call_book_mu5101, name=book_travel_tool, result_len=87, state=SUCCESS
+17:06:38.355 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=4
+17:06:38.355 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已完成："预订记录已生成：预订号 BKG-9001，关联差旅单 TRV-1，类型 机票，内容「MU5101 北京-上海」，金额 980 元，状态：已确认，外部单号：EXT-9001"
+17:06:38.355 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已完成："预订记录已生成：预订号 BKG-9001，关联差旅单 TRV-1，类型 机票，内容「MU5101 北京-上海」，金额 980 元，状态：已确认，外部单号：EXT-9001"
 ]]></system-out>
   </testcase>
-  <testcase name="askUser_numberValidationAndDirectTyping_and_confirmAbandonedByNewTopic" classname="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.022">
-    <system-out><![CDATA[15:46:05.400 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.400 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.404 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.405 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.405 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.405 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.406 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.406 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.406 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.406 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.407 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.407 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.407 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-15:46:05.407 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-15:46:05.407 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-15:46:05.408 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-15:46:05.408 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-15:46:05.408 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-15:46:05.408 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.408 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-15:46:05.408 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-15:46:05.409 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-15:46:05.409 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-15:46:05.409 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-15:46:05.409 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-15:46:05.409 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-15:46:05.410 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.410 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.410 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.410 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-15:46:05.412 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-15:46:05.412 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-ask-number, messages=2
-15:46:05.412 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_ask_num, name=ask_user
-15:46:05.413 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_ask_num, name=ask_user
-15:46:05.413 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_ACTING | id=call_ask_num, name=ask_user, result_len=10, state=RUNNING
-15:46:05.413 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-15:46:05.417 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-15:46:05.417 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-ask-number, messages=4
-15:46:05.418 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 已按预算 800 元继续规划
-15:46:05.418 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 已按预算 800 元继续规划
-15:46:05.419 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-15:46:05.420 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-ask-number, messages=6
-15:46:05.420 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 已按预算 800 元继续规划
-15:46:05.420 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 已按预算 800 元继续规划
+  <testcase name="askUser_numberValidationAndDirectTyping_and_confirmAbandonedByNewTopic" classname="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.02">
+    <system-out><![CDATA[17:06:38.366 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.367 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.367 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.368 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.368 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.368 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.368 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.369 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.369 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.369 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.370 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.370 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.370 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:06:38.370 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:06:38.371 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:06:38.371 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:06:38.371 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:06:38.371 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:06:38.371 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.372 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:06:38.372 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:06:38.372 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:06:38.372 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:06:38.373 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:06:38.373 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:06:38.373 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:06:38.373 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.374 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.374 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.374 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:06:38.375 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:06:38.375 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-ask-number, messages=2
+17:06:38.376 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_ask_num, name=ask_user
+17:06:38.376 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_ask_num, name=ask_user
+17:06:38.377 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_ACTING | id=call_ask_num, name=ask_user, result_len=10, state=RUNNING
+17:06:38.377 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:06:38.382 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:06:38.382 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-ask-number, messages=4
+17:06:38.382 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 已按预算 800 元继续规划
+17:06:38.382 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 已按预算 800 元继续规划
+17:06:38.384 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:06:38.384 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-ask-number, messages=6
+17:06:38.385 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 已按预算 800 元继续规划
+17:06:38.385 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 已按预算 800 元继续规划
 ]]></system-out>
   </testcase>
-  <testcase name="subagentPermissionAsk_reject_neverExecutesTool" classname="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.026">
-    <system-out><![CDATA[15:46:05.422 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:05.422 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:05.422 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:05.423 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.423 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.423 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.423 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.424 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.424 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.424 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:05.424 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.424 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.425 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-15:46:05.425 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-15:46:05.425 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-15:46:05.425 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-15:46:05.425 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-15:46:05.425 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-15:46:05.426 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.426 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
-15:46:05.426 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
-15:46:05.426 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
-15:46:05.426 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
-15:46:05.426 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
-15:46:05.427 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
-15:46:05.427 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
-15:46:05.427 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.427 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.427 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
-15:46:05.427 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-15:46:05.429 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-15:46:05.429 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master-spawn, messages=2
-15:46:05.429 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_spawn_bk, name=agent_spawn
-15:46:05.429 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_spawn_bk, name=agent_spawn
-15:46:05.430 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.430 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=2
-15:46:05.430 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_book_mu5101, name=book_travel_tool
-15:46:05.430 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
-15:46:05.430 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
-15:46:05.434 [virtual-130] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
-15:46:05.434 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
-15:46:05.435 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=4
-15:46:05.435 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已完成：Permission denied by user
-15:46:05.435 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已完成：Permission denied by user
+  <testcase name="subagentPermissionAsk_reject_neverExecutesTool" classname="com.example.AppleBot.channels.FeishuHitlFlowTest" time="0.028">
+    <system-out><![CDATA[17:06:38.387 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:38.387 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:38.387 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:38.388 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.389 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.389 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.389 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.390 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.390 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.390 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:38.391 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.391 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.391 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:06:38.392 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:06:38.392 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:06:38.392 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:06:38.392 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:06:38.392 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:06:38.393 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.393 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'grep_files' in group 'ungrouped'
+17:06:38.393 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'glob_files' in group 'ungrouped'
+17:06:38.393 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'read_file' in group 'ungrouped'
+17:06:38.393 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'edit_file' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'write_file' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'list_files' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'execute' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'load_skill_through_path' in group 'ungrouped'
+17:06:38.394 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:06:38.396 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:06:38.396 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master-spawn, messages=2
+17:06:38.397 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=call_spawn_bk, name=agent_spawn
+17:06:38.397 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=call_spawn_bk, name=agent_spawn
+17:06:38.397 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.397 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=2
+17:06:38.397 [boundedElastic-4] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | tool_call: id=call_book_mu5101, name=book_travel_tool
+17:06:38.398 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
+17:06:38.398 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | ended on a tool-call turn with no final text reply; last preamble: <empty>
+17:06:38.402 [virtual-131] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_CALL  | 1 input message(s)
+17:06:38.402 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_ACTING  | id=call_book_mu5101, name=book_travel_tool
+17:06:38.402 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] PRE_REASONING  | model=stub-booking, messages=4
+17:06:38.402 [boundedElastic-3] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_REASONING | text: 已完成：Permission denied by user
+17:06:38.403 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [bookingAgent] POST_CALL | response: 已完成：Permission denied by user
 ]]></system-out>
   </testcase>
 </testsuite>

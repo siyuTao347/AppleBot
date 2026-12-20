@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.182" tests="5" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.196" tests="6" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T15-46-03_065-jvmRun1 surefire-20261220154603091_1tmp surefire_0-20261220154603091_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T17-06-35_978-jvmRun1 surefire-20261220170636008_1tmp surefire_0-20261220170636008_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="EpisodicMemoryTest,LongMemoryTest,SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -67,51 +67,55 @@
     <property name="java.class.version" value="65.0"/>
     <property name="http.proxyPort" value="7890"/>
   </properties>
-  <testcase name="store_savesWithHexHashSearchesCityFirstAndEscapesLike" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.034"/>
-  <testcase name="recallTool_wrapsUntrustedTagFailsSoftAndMountsOnlyOnPlanAndBooking" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.019">
-    <system-out><![CDATA[15:46:04.922 [main] WARN com.example.AppleBot.tools.EpisodicMemoryTools -- [Episodic-Recall] 检索失败 userId=1, query=故障测试, err=pg timeout
-15:46:04.923 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_trip_tool' in group 'ungrouped'
-15:46:04.923 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'apply_trip_tool' in group 'ungrouped'
-15:46:04.924 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'update_trip_tool' in group 'ungrouped'
-15:46:04.924 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:04.924 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:04.925 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:04.925 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:04.925 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 4 tool(s) remain: [apply_trip_tool, query_my_trip_tool, update_trip_tool, wait_async_results]
-15:46:04.925 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'travelOrderAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:04.925 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'review_itinerary_tool' in group 'ungrouped'
-15:46:04.926 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'save_itinerary_plan_tool' in group 'ungrouped'
-15:46:04.926 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'select_itinerary_plan_tool' in group 'ungrouped'
-15:46:04.926 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_itinerary_plans_tool' in group 'ungrouped'
-15:46:04.926 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'recall_travel_experience' in group 'ungrouped'
-15:46:04.926 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:04.927 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:04.927 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:04.928 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:04.928 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 6 tool(s) remain: [query_itinerary_plans_tool, recall_travel_experience, review_itinerary_tool, save_itinerary_plan_tool, select_itinerary_plan_tool, wait_async_results]
-15:46:04.928 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'planTravelAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:04.928 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
-15:46:04.928 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
-15:46:04.928 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
-15:46:04.929 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'recall_travel_experience' in group 'ungrouped'
-15:46:04.929 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:04.929 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:04.929 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:04.930 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:04.930 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, recall_travel_experience, wait_async_results]
-15:46:04.930 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
-15:46:04.930 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
+  <testcase name="store_savesWithHexHashSearchesCityFirstAndEscapesLike" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.039"/>
+  <testcase name="extractor_arbitratesNoopAddSupersedeAndUpdateSafely" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.037">
+    <system-out><![CDATA[17:06:37.891 [main] WARN com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 仲裁合并文本未通过安全校验，降级为覆盖/新增原候选: reason=包含不允许的系统指令或越权覆盖公司差标/审批规则的内容
+]]></system-out>
+  </testcase>
+  <testcase name="recallTool_wrapsUntrustedTagFailsSoftAndMountsOnlyOnPlanAndBooking" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.009">
+    <system-out><![CDATA[17:06:37.892 [main] WARN com.example.AppleBot.tools.EpisodicMemoryTools -- [Episodic-Recall] 检索失败 userId=1, query=故障测试, err=pg timeout
+17:06:37.892 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_trip_tool' in group 'ungrouped'
+17:06:37.893 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'apply_trip_tool' in group 'ungrouped'
+17:06:37.893 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'update_trip_tool' in group 'ungrouped'
+17:06:37.893 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:37.894 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:37.894 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:37.894 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:37.894 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 4 tool(s) remain: [apply_trip_tool, query_my_trip_tool, update_trip_tool, wait_async_results]
+17:06:37.894 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'travelOrderAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:37.895 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'review_itinerary_tool' in group 'ungrouped'
+17:06:37.895 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'save_itinerary_plan_tool' in group 'ungrouped'
+17:06:37.895 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'select_itinerary_plan_tool' in group 'ungrouped'
+17:06:37.895 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_itinerary_plans_tool' in group 'ungrouped'
+17:06:37.896 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'recall_travel_experience' in group 'ungrouped'
+17:06:37.896 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:37.896 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:37.896 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:37.897 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:37.897 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 6 tool(s) remain: [query_itinerary_plans_tool, recall_travel_experience, review_itinerary_tool, save_itinerary_plan_tool, select_itinerary_plan_tool, wait_async_results]
+17:06:37.897 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'planTravelAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:37.897 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_my_bookings_tool' in group 'ungrouped'
+17:06:37.897 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'cancel_booking_tool' in group 'ungrouped'
+17:06:37.898 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'book_travel_tool' in group 'ungrouped'
+17:06:37.898 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'recall_travel_experience' in group 'ungrouped'
+17:06:37.898 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:37.898 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:37.899 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:37.899 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:37.899 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); 5 tool(s) remain: [book_travel_tool, cancel_booking_tool, query_my_bookings_tool, recall_travel_experience, wait_async_results]
+17:06:37.899 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'bookingAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=false]
+17:06:37.899 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'query_travel_policy_tool' in group 'ungrouped'
 ]]></system-out>
   </testcase>
   <testcase name="feishuChannel_supportsEpisodicPrefsForgetAndTurnDebounce" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.092"/>
-  <testcase name="scheduler_debouncesExecutesWithLockAndBacksOffOnError" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.012">
-    <system-out><![CDATA[15:46:05.034 [main] WARN com.example.AppleBot.memory.EpisodicMemoryScheduler -- [Episodic] 抽取失败，60秒后重试 userId=1, sessionId=s1, err=pg down
+  <testcase name="scheduler_debouncesExecutesWithLockAndBacksOffOnError" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.014">
+    <system-out><![CDATA[17:06:38.006 [main] WARN com.example.AppleBot.memory.EpisodicMemoryScheduler -- [Episodic] 抽取失败，60秒后重试 userId=1, sessionId=s1, err=pg down
 ]]></system-out>
   </testcase>
-  <testcase name="extractor_filtersUnsafeItemsAndAdvancesWatermark" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.023">
-    <system-out><![CDATA[15:46:05.055 [main] WARN com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 拦截不安全情景记忆: reason=包含不允许的系统指令或越权覆盖公司差标/审批规则的内容
-15:46:05.057 [main] WARN com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 拦截不安全情景记忆: reason=包含不允许的系统指令或越权覆盖公司差标/审批规则的内容
-15:46:05.057 [main] INFO com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 会话抽取完成 userId=1, sessionId=s-epi, turns=1, saved=1, watermark=11
+  <testcase name="extractor_filtersUnsafeItemsAndAdvancesWatermark" classname="com.example.AppleBot.memory.EpisodicMemoryTest" time="0.003">
+    <system-out><![CDATA[17:06:38.006 [main] WARN com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 拦截不安全情景记忆: reason=包含不允许的系统指令或越权覆盖公司差标/审批规则的内容
+17:06:38.008 [main] WARN com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 拦截不安全情景记忆: reason=包含不允许的系统指令或越权覆盖公司差标/审批规则的内容
+17:06:38.009 [main] INFO com.example.AppleBot.memory.EpisodicMemoryExtractor -- [Episodic] 会话抽取完成 userId=1, sessionId=s-epi, turns=1, saved=1, watermark=11
 ]]></system-out>
   </testcase>
 </testsuite>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.108" tests="3" errors="0" skipped="0" failures="0" flakes="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.115" tests="3" errors="0" skipped="0" failures="0" flakes="0">
   <properties>
     <property name="socksProxyHost" value="127.0.0.1"/>
     <property name="http.proxyHost" value="127.0.0.1"/>
@@ -16,7 +16,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="CN"/>
     <property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@21/21.0.11/libexec/openjdk.jdk/Contents/Home/lib"/>
-    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T15-46-03_065-jvmRun1 surefire-20261220154603091_1tmp surefire_0-20261220154603091_2tmp"/>
+    <property name="sun.java.command" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar /Users/yu/IdeaProjects/AppleBot/target/surefire 2026-12-20T17-06-35_978-jvmRun1 surefire-20261220170636008_1tmp surefire_0-20261220170636008_2tmp"/>
     <property name="http.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
     <property name="jdk.debug" value="release"/>
     <property name="test" value="EpisodicMemoryTest,LongMemoryTest,SessionSummaryServiceTest,SessionWorkStateTest,ConversationHistoryMiddlewareTest,ConversationServiceImplTest,FeishuConversationTest,FeishuHitlFlowTest,FeishuCardRendererTest,HitlCardBuilderTest,TravelOrderCardFlowTest,AgentGatewayConfigTest,SubAgentConfigTest,TravelOrderToolsTest,ItineraryPlanToolsTest,TravelBookingAndPolicyToolsTest,AskUserToolTest,StaysQueryGuardMiddlewareTest,FlightQueryGuardMiddlewareTest,TrainQueryGuardMiddlewareTest,TravelOrderGuardMiddlewareTest,PromptInjectionRedTeamTest,ObjectiveReviewEngineTest"/>
@@ -35,7 +35,7 @@
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
     <property name="apple.awt.application.name" value="ForkedBooter"/>
-    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220154603091_3.jar"/>
+    <property name="surefire.real.class.path" value="/Users/yu/IdeaProjects/AppleBot/target/surefire/surefirebooter-20261220170636008_3.jar"/>
     <property name="user.script" value="Hans"/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="ftp.nonProxyHosts" value="127.0.0.1|192.168.0.0/16|*.192.168.0.0/16|10.0.0.0/8|*.10.0.0.0/8|172.16.0.0/12|*.172.16.0.0/12|localhost|*.localhost|local|*.local|crashlytics.com|*.crashlytics.com|&lt;local&gt;|*.&lt;local&gt;"/>
@@ -68,34 +68,34 @@
     <property name="http.proxyPort" value="7890"/>
   </properties>
   <testcase name="agentStateStore_usesRedisStoreWithoutClosingSharedClient" classname="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.001"/>
-  <testcase name="redisAgentStateStore_roundTripsSingleAndListStatesAcrossNodes" classname="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.09"/>
-  <testcase name="masterAgent_restrictsToolkitAndBlocksGeneralPurposeOrUnlistedTools" classname="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.017">
-    <system-out><![CDATA[15:46:05.151 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
-15:46:05.152 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'record_travel_preference' in group 'ungrouped'
-15:46:05.152 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
-15:46:05.152 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
-15:46:05.153 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
-15:46:05.153 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
-15:46:05.153 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
-15:46:05.154 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
-15:46:05.154 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
-15:46:05.154 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
-15:46:05.154 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
-15:46:05.155 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
-15:46:05.155 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); kept 7 platform tool(s) outside allow; 9 tool(s) remain: [agent_list, agent_send, agent_spawn, ask_user, record_travel_preference, task_cancel, task_list, task_output, wait_async_results]
-15:46:05.155 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
-15:46:05.156 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'todo_write' in group 'ungrouped'
-15:46:05.156 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
-15:46:05.158 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master, messages=2
-15:46:05.159 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=c1, name=agent_spawn
-15:46:05.159 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=c2, name=web_fetch
-15:46:05.159 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master, messages=5
-15:46:05.160 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=c3, name=agent_spawn
-15:46:05.160 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=c3, name=agent_spawn
-15:46:05.165 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_ACTING | id=c3, name=agent_spawn, result_len=188, state=SUCCESS
-15:46:05.165 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master, messages=7
-15:46:05.165 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 完成
-15:46:05.166 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 完成
+  <testcase name="redisAgentStateStore_roundTripsSingleAndListStatesAcrossNodes" classname="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.095"/>
+  <testcase name="masterAgent_restrictsToolkitAndBlocksGeneralPurposeOrUnlistedTools" classname="com.example.AppleBot.config.AgentGatewayConfigTest" time="0.016">
+    <system-out><![CDATA[17:06:38.109 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'ask_user' in group 'ungrouped'
+17:06:38.109 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'record_travel_preference' in group 'ungrouped'
+17:06:38.109 [main] WARN io.agentscope.harness.agent.workspace.WorkspaceManager -- AGENTS.md not found in workspace: /Users/yu/IdeaProjects/AppleBot/.agentscope/workspace. AGENTS.md defines persona and local conventions for the agent.
+17:06:38.109 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_list' in group 'ungrouped'
+17:06:38.110 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_spawn' in group 'ungrouped'
+17:06:38.110 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'agent_send' in group 'ungrouped'
+17:06:38.111 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_output' in group 'ungrouped'
+17:06:38.111 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_cancel' in group 'ungrouped'
+17:06:38.111 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'task_list' in group 'ungrouped'
+17:06:38.112 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'wait_async_results' in group 'ungrouped'
+17:06:38.112 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_fetch' in group 'ungrouped'
+17:06:38.112 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'web_search' in group 'ungrouped'
+17:06:38.112 [main] INFO io.agentscope.harness.agent.tools.ToolFilter -- tools.json filter applied: removed 2 tool(s); kept 7 platform tool(s) outside allow; 9 tool(s) remain: [agent_list, agent_send, agent_spawn, ask_user, record_travel_preference, task_cancel, task_list, task_output, wait_async_results]
+17:06:38.112 [main] INFO io.agentscope.harness.agent.HarnessAgent -- HarnessAgent 'masterAgent' built [workspace=/Users/yu/IdeaProjects/AppleBot/.agentscope/workspace, filesystem=ShellAwareOverlay, subagents=true]
+17:06:38.113 [main] INFO io.agentscope.core.tool.Toolkit -- Registered tool 'todo_write' in group 'ungrouped'
+17:06:38.113 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_CALL  | 1 input message(s)
+17:06:38.116 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master, messages=2
+17:06:38.117 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=c1, name=agent_spawn
+17:06:38.117 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=c2, name=web_fetch
+17:06:38.117 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master, messages=5
+17:06:38.117 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | tool_call: id=c3, name=agent_spawn
+17:06:38.117 [main] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_ACTING  | id=c3, name=agent_spawn
+17:06:38.122 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_ACTING | id=c3, name=agent_spawn, result_len=188, state=SUCCESS
+17:06:38.122 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] PRE_REASONING  | model=stub-master, messages=7
+17:06:38.123 [boundedElastic-2] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_REASONING | text: 完成
+17:06:38.123 [boundedElastic-1] INFO io.agentscope.harness.agent.middleware.AgentTraceMiddleware -- [masterAgent] POST_CALL | response: 完成
 ]]></system-out>
   </testcase>
 </testsuite>

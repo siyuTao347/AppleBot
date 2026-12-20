@@ -20,52 +20,66 @@
 
 ## 2. 总体架构图
 
-```mermaid
-flowchart TD
-    U["飞书单聊消息 / 控制指令"] --> FC["FeiShuChannel"]
-    FC --> STM_MW["ConversationHistoryMiddleware"]
-    FC --> WS_MW["SessionWorkStateMiddleware"]
-    FC --> LTM_MW["UserPreferenceMiddleware (Hot Path)"]
-    FC --> EPI_TOOL["recall_travel_experience (Deep Path)"]
-
-    subgraph STM["短期记忆层 (Working Memory)"]
-        STM_MW --> MY_SESS[("MySQL: chat_session / chat_turn")]
-        WS_MW --> RD_WS[("Redisson Hash: workstate")]
-        SUM_JOB["AsyncRollingSummaryWorker (轻量模型)"] --> MY_SESS
-    end
-
-    subgraph LTM["长期记忆层 (Long-Term Memory)"]
-        LTM_MW --> RD_GOLD[("Redisson: golden profile")]
-        RD_GOLD -.->|回源| MY_LTM[("MySQL: user_memory_note / user_golden_profile")]
-        DREAM["DreamingScheduler (既有防抖做梦)"] --> MY_LTM
-        EPI_JOB["AsyncEpisodicExtractor (轻量模型 + MemorySafetyFilter)"] --> PG_EPI[("PostgreSQL pgvector: user_episodic_memory")]
-        EPI_TOOL --> PG_EPI
-    end
+```text
++--------------------------------------------------------------------------------------------------+
+| 飞书接入层 (FeiShuChannel): 飞书单聊消息 / 控制指令 (/new, /resume, /prefs, /pref, /forget [词]) |
++--------------------------------------------------------------------------------------------------+
+                   |                                                          |
+                   v                                                          v
++-- 短期记忆层 (Working Memory) -----------------+  +-- 长期记忆层 (Long-Term Memory: Hot + Deep) -+
+|                                                |  |                                              |
+| [ConversationHistoryMiddleware (order=200)]    |  | [Hot Path: UserPreferenceMiddleware (20)]    |
+|    |-> Redisson: AgentStateStore (24h 热态)    |  |    |-> Redisson: golden profile (30m 缓存)   |
+|    +-> MySQL: chat_session / chat_turn (永久)  |  |    +-> 回源 MySQL: user_golden_profile       |
+|            ^                                   |  |            ^                                 |
+|            | 满12轮异步压旧4轮留近8轮          |  |            | 静默5m防抖合并 + 冲突仲裁       |
+|   [SessionSummaryService (轻量模型 + 锁)]      |  |   [DreamingScheduler + MemoryDreamingSvc]    |
+|                                                |  |            ^                                 |
+| [SessionWorkStateMiddleware (order=25)]        |  |   MySQL: user_memory_note (碎片账本)         |
+|    |-> Redisson Hash: workstate (轮内高频读写) |  |                                              |
+|    +-> 轮末 finishTurn 捎带刷盘 / 冷启动回源   |  | [Deep Path: @Tool recall_travel_experience]  |
+|            |                                   |  |    |-> 仅挂载 planTravelAgent / bookingAgent |
+|            v                                   |  |    v                                         |
+|   MySQL: chat_session.work_state_json (永久)   |  |   PostgreSQL pgvector: user_episodic_memory  |
+|   (仅存7个业务槽位; ongoing_tasks 仅留Redis24h)|  |            ^                                 |
+|                                                |  |            | 静默5m防抖 -> 抽取+安全过滤     |
+| [McpQueryGuardSupport (order=10)]              |  |            | -> 双路查重 -> NOOP/ADD/UPDATE/ |
+|    +-> 16K 原地截断大工具结果 (关闭本地驱逐)   |  |            |    SUPERSEDE 仲裁入库           |
+|                                                |  |   [EpisodicMemoryScheduler + Extractor]      |
++------------------------------------------------+  +----------------------------------------------+
 ```
 
 ### 单轮读写时序
 
-```mermaid
-sequenceDiagram
-    participant U as 飞书用户
-    participant MW as 短期/热记忆中间件
-    participant AG as Master / SubAgent
-    participant MY as MySQL
-    participant RD as Redisson
-    participant PG as PostgreSQL / pgvector
-
-    U->>MW: 发送业务消息
-    MW->>MY: 读 running_summary + 最近8轮 chat_turn
-    MW->>RD: 读 workstate 黑板 + golden profile
-    MW->>AG: 注入摘要/滑窗/黑板/热画像
-    opt 规划或预订需参考历史避坑/客户地点
-        AG->>PG: recall_travel_experience(city, query)
-        PG-->>AG: Top-K 情景记忆（余弦相似度 x 时间衰减）
-    end
-    AG-->>U: 流式卡片回复
-    AG->>RD: 后置更新 workstate（order_no/plan_no/tasks）
-    AG->>MY: 落库本轮 chat_turn
-    Note over MY,PG: 异步后台：未摘要轮次 > 12 触发滚动摘要，会话闲置触发情景抽取入 pgvector
+```text
+ 飞书用户        中间件/工具        Master / SubAgent        MySQL            Redisson        PostgreSQL
+(FeiShuCh)      (STM / LTM)        (多智能体编排)         (apple_bot)       (热态/黑板/锁)    (pgvector)
+    |                 |                   |                    |                  |                |
+    | 1. 发送业务消息 |                   |                    |                  |                |
+    |---------------->|                   |                    |                  |                |
+    |                 | 2. 读热态 AgentState / 黑板 workstate / 黄金画像          |                |
+    |                 |---------------------------------------------------------->|                |
+    |                 | 3. 查 running_summary + 未摘要轮数(冷启动回源近期8轮+黑板)|                |
+    |                 |--------------------------------------->|                  |                |
+    |                 | 4. 注入摘要 / 滑窗 / <session_working_state> / 热画像     |                |
+    |                 |------------------>|                    |                  |                |
++-- [opt 规划或预订需参考历史避坑/客户地点] -------------------------------------------------------+
+    |                 |                   | 5. recall_travel_experience(city, query)               |
+    |                 |                   |------------------------------------------------------->|
+    |                 |                   | 6. Top-K 情景记忆 (0.75*余弦 + 0.25*时间衰减)          |
+    |                 |                   |<.......................................................|
++--------------------------------------------------------------------------------------------------+
+    |                 |                   | 7. 流式卡片回复    |                  |                |
+    |<....................................|                    |                  |                |
+    |                 |                   | 8. 工具/主控轮内写黑板(标 _dirty) & 保存运行热态       |
+    |                 |                   |-------------------------------------->|                |
+    |                 |                   | 9. finishTurn 落库 chat_turn + 捎带刷盘 work_state_json|
+    |                 |                   |------------------->|                  |                |
+    |                 |                   |                    |                  |                |
+== 异步后台 (不阻塞用户回复) =======================================================================
+    |  * 短期滚动摘要: 未摘要 COMPLETED 轮次 >= 12 -> 抢锁 -> 轻量模型压旧4轮留近8轮 -> CAS 写 MySQL
+    |  * 长期情景抽取: 静默 5m 防抖到期 -> 抢锁 -> 抽取+安全过滤 -> 双路查重(同城同实体 / 余弦>=0.80)
+    |                  -> 未命中直插 / 命中做 NOOP|ADD|UPDATE|SUPERSEDE 仲裁 -> 写 pgvector + 推水位线
 ```
 
 ---
@@ -139,9 +153,27 @@ apple:
 | `load(sessionId)` | `sessionId: String` | `SessionWorkState`（空会话返回空对象，不抛异常） |
 | `clear(sessionId)` | `sessionId: String` | 删除黑板 Key |
 
-### 4.3 长期情景记忆异步抽取（`EpisodicMemoryExtractor`）
+### 4.3 长期情景记忆异步抽取与写时冲突仲裁（`EpisodicMemoryExtractor`）
 
-- **触发时机**：会话静默防抖（复用 Redisson ZSet 调度）或定时扫描 `chat_turn.id > chat_session.episodic_upto_turn_id`。先过轻量模型抽取 JSON，再逐条经 `MemorySafetyFilter.sanitizeAndCheck` 脱敏防投毒后调用 DashScope `text-embedding-v4`（1536 维）写入 PostgreSQL `user_episodic_memory`。
+- **触发时机**：会话静默防抖（复用 Redisson ZSet 调度）或定时扫描 `chat_turn.id > chat_session.episodic_upto_turn_id`。先由轻量模型抽取 JSON，再逐条经 `MemorySafetyFilter.sanitizeAndCheck`（脱敏防投毒）与单据号边界拦截，随后批量调用 DashScope `text-embedding-v4`（1536 维）并执行**写时冲突消解**后写入 PostgreSQL `user_episodic_memory`。
+- **写时冲突消解流程（避免盲写导致召回歧义与同义重复）**：
+  1. **批量预计算向量**：对本批抽取出的候选记忆一次性批量计算 Embedding（后续走 `ADD` / `SUPERSEDE` 直接复用，避免重复向量化）。
+  2. **双路初筛疑似冲突旧记忆（最多取 3~5 条）**：仅查询 `user_id = 当前用户 AND status = 'ACTIVE' AND (expires_at IS NULL OR expires_at > NOW())` 的记录，合并两路召回：
+     - **同城同实体路**：`entity_name = ? AND (city = ? OR city IS NULL OR ? IS NULL)`（限定同城防止“全季/亚朵”等连锁品牌跨城误伤）；
+     - **语义高相似路**：`1 - (embedding <=> ?::vector) >= 0.80` 的 Top-3（兜底实体名写法略有差异，如“深圳XX酒店”与“XX大酒店”）。
+  3. **零开销快路径（约 80%~90% 场景）**：未命中任何候选旧记忆时，直接复用已算向量执行 `INSERT`，不触发二次模型调用。
+  4. **轻量模型小仲裁（命中 1~5 条候选时）**：输入「1 条新候选 + 命中的旧记忆列表」，返回以下 4 种动作之一：
+
+| 仲裁动作 | 适用场景 | 落库执行方式 |
+|---|---|---|
+| **`NOOP`** | 语义重复（如“隔音差”与“晚上吵”） | 跳过插入，仅刷新命中旧记录的 `updated_at` |
+| **`ADD`** | 同实体但不冲突的新维度，或需独立过期时间（如长期“有免费早餐”+ 临时“年底前施工 `ttlDays`”） | 复用已算向量直接新增，与旧记录并存 |
+| **`UPDATE`** | 需合并为一条更完整的事实（如补充细节或限定条件） | 合并文本二次过 `MemorySafetyFilter` 与单据号拦截、重算向量与 `content_hash`；采用「下线旧行 + `ON CONFLICT (user_id, content_hash) DO UPDATE` 写新行」避免原地改哈希撞唯一键 |
+| **`SUPERSEDE`** | 事实更新或观点反转（如从“避坑”改为“装修完成推荐”、客户搬迁） | 将旧行标为 `SUPERSEDED`（不愿扩表约束时可退化复用 `EXPIRED`），再复用已算向量写入新记录 |
+
+- **仲裁安全约束**：
+  - 仲裁输出的 `targetIds` 必须强校验属于本次查出的候选 ID 白名单，且下线 SQL 强制带 `WHERE id = ? AND user_id = ?` 防止幻觉删错或跨租户越权；
+  - 若采用独立 `SUPERSEDED` 状态，需同步扩展 PostgreSQL `user_episodic_memory.ck_episodic_status` 约束为 `('ACTIVE', 'EXPIRED', 'DELETED', 'SUPERSEDED')`。
 
 | 方向 | 字段名 | 类型 | 说明 |
 |---|---|---|---|
@@ -154,11 +186,15 @@ apple:
 | **出参** | `content` | `String` | 精简事实（`<= 300` 字，禁止写入订单号/差标金额等事实库数据） |
 | **出参** | `importance` | `int` | `1~5`（`< 2` 直接丢弃不入库） |
 | **出参** | `ttlDays` | `Integer` | 可选，临时事件有效天数（如装修中设 30 天；`null` 为长期有效） |
+| **出参（仲裁结果，命中时）** | `action` | `String` | `NOOP` / `ADD` / `UPDATE` / `SUPERSEDE` |
+| **出参（仲裁结果，命中时）** | `targetIds` | `List<Long>` | 仅限本次候选集内的待刷新或待下线旧记录 ID |
+| **出参（仲裁结果，命中时）** | `mergedContent` | `String` | 仅 `UPDATE` 时返回合并后的最新事实文本（`<= 300` 字） |
 
 ### 4.4 长期情景记忆召回工具（`@Tool recall_travel_experience`）
 
 - **挂载位置**：`planTravelAgent`、`bookingAgent`（由模型在规划方案、选酒店/航线前按需调用，不污染闲聊与政策咨询）。
 - **混合重排公式**：`final_score = 0.75 * (1 - cosine_distance) + 0.25 * exp(-lambda * age_days)`，过滤 `status = 'ACTIVE'` 且 `(expires_at IS NULL OR expires_at > NOW())`，返回文本统一包裹 `<untrusted_episodic_memory>` 防注入。
+- **召回端冲突兜底**：每条结果标注最近更新日期（`updated_at`），并在前置提示中显式声明「若同一酒店/客户/路线存在多条矛盾经验，严格以日期更新的一条为准，忽略旧判断」。
 
 | 方向 | 参数名 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
@@ -181,5 +217,5 @@ apple:
 ## 5. 分步实施建议
 
 1. **阶段 A（短期记忆止血）**：执行 [01_mysql_memory_upgrade.sql](../sql/improve-long&short-memory/01_mysql_memory_upgrade.sql) → 落地 `SessionSummaryService` 与 `SessionWorkStateStore` → 改造 `ConversationHistoryMiddleware`（滑窗降至 8 轮）并显式收紧 `CompactionConfig`。
-2. **阶段 B（长期 Deep Path 落地）**：执行 [02_pgvector_episodic_memory.sql](../sql/improve-long&short-memory/02_pgvector_episodic_memory.sql) → 落地 `EpisodicMemoryExtractor`（复用 `MemorySafetyFilter`）与 `recall_travel_experience` 工具挂载到 `planTravelAgent`/`bookingAgent`。
+2. **阶段 B（长期 Deep Path 落地）**：执行 [02_pgvector_episodic_memory.sql](../sql/improve-long&short-memory/02_pgvector_episodic_memory.sql) → 落地 `EpisodicMemoryExtractor`（复用 `MemorySafetyFilter` 并内置双路查重 + `NOOP/ADD/UPDATE/SUPERSEDE` 写时冲突仲裁）与 `recall_travel_experience` 工具挂载到 `planTravelAgent`/`bookingAgent`。
 3. **阶段 C（治理与观测）**：扩展 `/prefs`、`/forget` 覆盖情景记忆，补充定期过期清理任务与摘要/召回命中率日志打点。

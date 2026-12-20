@@ -1,6 +1,7 @@
 com/example/AppleBot/tools/middleware/travelHook/TravelAccessMiddleware.class
 com/example/AppleBot/service/impl/UserAccountServiceImpl.class
 com/example/AppleBot/conversation/SessionWorkStateStore.class
+com/example/AppleBot/memory/EpisodicMemoryExtractor$ArbitrationDecision.class
 com/example/AppleBot/service/ConversationService$SessionWindow.class
 com/example/AppleBot/tools/TravelPolicyTools.class
 com/example/AppleBot/tools/UserPreferenceTools.class
@@ -103,6 +104,7 @@ com/example/AppleBot/channels/FeishuCardRenderer$ChildAgentSession.class
 com/example/AppleBot/mapper/TravelItineraryPlanMapper.class
 com/example/AppleBot/entity/record/FeishuContactInfo.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactory.class
+com/example/AppleBot/memory/EpisodicMemoryExtractor$ArbitrationAction.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO$TravelOrderRespVOBuilder.class
 com/example/AppleBot/config/mcpConfig/McpConfigSupport$1.class
 com/example/AppleBot/config/mcpConfig/FlightMcpConfig.class

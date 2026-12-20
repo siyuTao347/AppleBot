@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS user_episodic_memory (
     updated_at        TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uk_episodic_user_hash UNIQUE (user_id, content_hash),
     CONSTRAINT ck_episodic_type CHECK (memory_type IN ('EPISODIC', 'ENTITY', 'PROCEDURAL')),
-    CONSTRAINT ck_episodic_status CHECK (status IN ('ACTIVE', 'EXPIRED', 'DELETED')),
+    CONSTRAINT ck_episodic_status CHECK (status IN ('ACTIVE', 'EXPIRED', 'DELETED', 'SUPERSEDED')),
     CONSTRAINT ck_episodic_importance CHECK (importance BETWEEN 1 AND 5)
 );
 
@@ -39,7 +39,7 @@ COMMENT ON COLUMN user_episodic_memory.content_hash      IS 'content 规范化�
 COMMENT ON COLUMN user_episodic_memory.source_session_id IS '来源业务会话ID，对应 MySQL chat_session.session_id';
 COMMENT ON COLUMN user_episodic_memory.embedding         IS '1536 维语义向量（需与 apple.pgvector.dimensions 保持一致）';
 COMMENT ON COLUMN user_episodic_memory.importance        IS '重要度 1~5，参与检索重排与低价值淘汰';
-COMMENT ON COLUMN user_episodic_memory.status            IS '状态：ACTIVE-生效，EXPIRED-已过期，DELETED-用户遗忘删除';
+COMMENT ON COLUMN user_episodic_memory.status            IS '状态：ACTIVE-生效，EXPIRED-已过期，DELETED-用户遗忘删除，SUPERSEDED-已被新记忆合并/替代';
 COMMENT ON COLUMN user_episodic_memory.expires_at        IS '临时情景过期时间（NULL 表示长期有效）';
 
 -- 余弦距离（<=>）HNSW 向量索引（pgvector < 0.5.0 可替换为 ivfflat）
@@ -54,3 +54,8 @@ CREATE INDEX IF NOT EXISTS idx_user_episodic_user_city_status
 CREATE INDEX IF NOT EXISTS idx_user_episodic_expires
     ON user_episodic_memory (status, expires_at)
     WHERE expires_at IS NOT NULL;
+
+-- 增量兼容：若已按旧脚本建表，幂等升级状态约束以支持写时冲突仲裁的 SUPERSEDED 状态
+ALTER TABLE user_episodic_memory DROP CONSTRAINT IF EXISTS ck_episodic_status;
+ALTER TABLE user_episodic_memory ADD CONSTRAINT ck_episodic_status
+    CHECK (status IN ('ACTIVE', 'EXPIRED', 'DELETED', 'SUPERSEDED'));
