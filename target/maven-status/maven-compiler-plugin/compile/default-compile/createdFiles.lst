@@ -23,9 +23,11 @@ com/example/AppleBot/enums/agentEnums/ItineraryPlanReviewStatus.class
 com/example/AppleBot/tools/spi/BookingProviderGateway$BookingDispatchResult.class
 com/example/AppleBot/intention/middle/IntentRoutingMiddleWare.class
 com/example/AppleBot/tools/TravelBookingTools.class
+com/example/AppleBot/memory/EpisodicMemoryStore.class
 com/example/AppleBot/tools/ItineraryPlanTools.class
 com/example/AppleBot/entity/record/SubagentSpec.class
 com/example/AppleBot/mapper/ChatSessionMapper.class
+com/example/AppleBot/memory/EpisodicMemoryScheduler.class
 com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.class
 com/example/AppleBot/config/mcpConfig/StaysMcpConfig.class
 com/example/AppleBot/tools/spi/TravelPolicyProvider.class
@@ -107,8 +109,10 @@ com/example/AppleBot/config/mcpConfig/FlightMcpConfig.class
 com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport$PartitionResult.class
 com/example/AppleBot/entity/pojo/UserAccount.class
 com/example/AppleBot/tools/middleware/travelHook/McpQueryGuardSupport.class
+com/example/AppleBot/tools/EpisodicMemoryTools.class
 com/example/AppleBot/service/impl/TravelItineraryPlanServiceImpl.class
 com/example/AppleBot/entity/pojo/UserAccount$UserAccountBuilder.class
+com/example/AppleBot/memory/EpisodicMemoryExtractor.class
 com/example/AppleBot/entity/record/IntentRouteResult.class
 com/example/AppleBot/tools/middleware/travelHook/MasterToolGuardMiddleware.class
 com/example/AppleBot/config/AppleDecisionProperties.class
@@ -140,6 +144,7 @@ com/example/AppleBot/enums/FeishuMsgType.class
 com/example/AppleBot/conversation/RedisAgentStateStore.class
 com/example/AppleBot/config/SubAgentConfig$1.class
 com/example/AppleBot/enums/ChatTurnStatus.class
+com/example/AppleBot/entity/record/EpisodicMemoryRecord.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactory$1.class
 com/example/AppleBot/entity/pojo/ChatSession.class
 com/example/AppleBot/enums/AskUserUiType.class

@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+
 @Configuration
 public class  PgVectorConfig{
     private HikariDataSource pgDataSource;
@@ -18,7 +19,7 @@ public class  PgVectorConfig{
         ds.setJdbcUrl(props.getJdbcUrl());
         ds.setUsername(props.getUsername());
         ds.setPassword(props.getPassword());
-        ds.setMaximumPoolSize(5);
+        ds.setMaximumPoolSize(12);
         ds.setConnectionTimeout(3000);
         this.pgDataSource = ds;
         return new JdbcTemplate(ds);

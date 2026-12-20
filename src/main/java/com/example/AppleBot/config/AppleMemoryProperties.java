@@ -29,6 +29,16 @@ public class AppleMemoryProperties {
     /** 离线做梦使用的轻量模型名*/
     private String dreamModel;
     private boolean injectAtTail = true;
+    /** Deep Path 情景记忆总开关 */
+    private boolean episodicEnabled = true;
+    /** 单次召回默认条数上限 */
+    private int episodicTopK = 3;
+    /** 混合重排综合得分门槛 */
+    private double episodicMinScore = 0.72;
+    /** 时间衰减系数（约 46 天半衰期） */
+    private double episodicDecayLambda = 0.015;
+    /** 会话静默抽取防抖窗口（秒），默认 5 分钟 */
+    private long episodicDebounceSeconds = 300;
 
     @Bean("dreamingExecutor")
     public Executor dreamingExecutor() {

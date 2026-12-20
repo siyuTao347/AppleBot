@@ -18,6 +18,8 @@ public enum FeishuRedisKey {
     LTM_DREAM_LOCK("applebot:ltm:dream:lock:", Duration.ofSeconds(60)),
     ACTIVE_TURN("applebot:turn:active:", Duration.ofMinutes(15)),
     STM_WORK_STATE("applebot:stm:workstate:", Duration.ofHours(24)),
+    LTM_EPISODIC_DEBOUNCE("applebot:ltm:episodic:debounce", null),
+    LTM_EPISODIC_LOCK("applebot:ltm:episodic:lock:", Duration.ofSeconds(60)),
     STM_SUMMARY_LOCK("applebot:stm:summary:lock:", Duration.ofSeconds(60)),
     PENDING_INTERACTION("applebot:hitl:pending:", Duration.ofMinutes(60)),
     TURN_INTERRUPT_TOPIC("applebot:turn:interrupt", null);

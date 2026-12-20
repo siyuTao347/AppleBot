@@ -33,6 +33,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserMemoryNote.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ActiveTurn.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ChatTurnContext.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/EpisodicMemoryRecord.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/FeishuContactInfo.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/IntentRouteResult.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/PendingHitlPrompt.java
@@ -78,6 +79,9 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/DreamPromptBuilder.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/DreamResult.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/DreamingScheduler.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/EpisodicMemoryExtractor.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/EpisodicMemoryScheduler.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/EpisodicMemoryStore.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/GoldenProfileCache.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/MemoryDreamingService.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/memory/MemorySafetyFilter.java
@@ -93,6 +97,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/TravelOrderServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/UserAccountServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/AskUserTool.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/EpisodicMemoryTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/ItineraryPlanTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelBookingTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelOrderTools.java

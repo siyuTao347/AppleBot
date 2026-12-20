@@ -10,9 +10,12 @@ import com.example.AppleBot.entity.pojo.UserMemoryNote;
 import com.example.AppleBot.mapper.UserGoldenProfileMapper;
 import com.example.AppleBot.mapper.UserMemoryNoteMapper;
 import com.example.AppleBot.memory.DreamingScheduler;
+import com.example.AppleBot.memory.EpisodicMemoryScheduler;
+import com.example.AppleBot.memory.EpisodicMemoryStore;
 import com.example.AppleBot.memory.GoldenProfileCache;
 import com.example.AppleBot.memory.MemorySafetyFilter;
 import com.example.AppleBot.entity.record.ActiveTurn;
+import com.example.AppleBot.entity.record.EpisodicMemoryRecord;
 import com.example.AppleBot.conversation.SessionSummaryService;
 import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.record.ChatTurnContext;
@@ -133,6 +136,10 @@ public class FeiShuChannel implements Channel {
     private SessionSummaryService sessionSummaryService;
     @Autowired(required = false)
     private SessionWorkStateStore sessionWorkStateStore;
+    @Autowired(required = false)
+    private EpisodicMemoryScheduler episodicMemoryScheduler;
+    @Autowired(required = false)
+    private EpisodicMemoryStore episodicMemoryStore;
     public static final String CHANNEL_ID = BotChannelEnum.FEISHU.getChannelId();
     private static final String GATEWAY_SESSION_PREFIX = "gw-";
     private static final String CARD_EVENT_SOURCE_PREFIX = "card:";
@@ -679,8 +686,12 @@ public class FeiShuChannel implements Channel {
             }
             return true;
         }
-        if (FeishuCommand.FORGET_PREFS.matches(text)) {
-            replyTextMessage(messageId, handleForgetPrefs(userId));
+        if (FeishuCommand.FORGET_PREFS.matches(parts[0])) {
+            if (parts.length >= 2 && !parts[1].isBlank()) {
+                replyTextMessage(messageId, handleForgetEpisodicByKeyword(userId, parts[1].trim()));
+            } else {
+                replyTextMessage(messageId, handleForgetPrefs(userId));
+            }
             return true;
         }
         if (FeishuCommand.RESUME_SESSION.matches(parts[0])) {
@@ -708,8 +719,16 @@ public class FeiShuChannel implements Channel {
         List<String> pending = userMemoryNoteMapper != null
                 ? userMemoryNoteMapper.selectRecentPendingContents(userId, 5)
                 : List.of();
+        List<EpisodicMemoryRecord> episodics = List.of();
+        if (episodicMemoryStore != null) {
+            try {
+                episodics = episodicMemoryStore.listRecentActive(userId, 5);
+            } catch (Exception e) {
+                log.warn("读取情景记忆展示失败 userId={}: {}", userId, e.getMessage());
+            }
+        }
         boolean hasSummary = profile != null && StringUtils.hasText(profile.getSummaryText());
-        if (!hasSummary && pending.isEmpty()) {
+        if (!hasSummary && pending.isEmpty() && episodics.isEmpty()) {
             return FeishuCommand.SHOW_PREFS.getReplyText();
         }
         StringBuilder reply = new StringBuilder();
@@ -723,7 +742,20 @@ public class FeiShuChannel implements Channel {
             reply.append("【整理中的最新偏好（").append(pending.size()).append(" 条）】\n- ")
                     .append(String.join("\n- ", pending));
         }
-        reply.append("\n\n可使用 `/pref 偏好内容` 覆盖更新，或 `/forget` 一键清空。");
+        if (!episodics.isEmpty()) {
+            if (!reply.isEmpty()) {
+                reply.append(DOUBLE_NEWLINE);
+            }
+            reply.append("【历史差旅情景经验（最近 ").append(episodics.size()).append(" 条）】");
+            for (EpisodicMemoryRecord r : episodics) {
+                reply.append("\n- [").append(r.memoryType()).append(']');
+                if (StringUtils.hasText(r.city())) {
+                    reply.append('[').append(r.city()).append(']');
+                }
+                reply.append(' ').append(r.content());
+            }
+        }
+        reply.append("\n\n可使用 `/pref 偏好内容` 覆盖更新，`/forget 城市或关键词` 精准遗忘某条情景经验，或 `/forget` 一键清空。");
         return reply.toString();
     }
 
@@ -772,6 +804,9 @@ public class FeiShuChannel implements Channel {
             if (dreamingScheduler != null) {
                 dreamingScheduler.cancelPendingDream(userId);
             }
+            if (episodicMemoryStore != null) {
+                episodicMemoryStore.softDeleteAll(userId);
+            }
         };
         try {
             if (dreamingScheduler != null) {
@@ -782,6 +817,21 @@ public class FeiShuChannel implements Channel {
             return FeishuCommand.FORGET_PREFS.getReplyText();
         } catch (IllegalStateException busy) {
             return "记忆整理进行中，请几秒后再发送 /forget 重试。";
+        }
+    }
+
+    private String handleForgetEpisodicByKeyword(Long userId, String keyword) {
+        if (episodicMemoryStore == null) {
+            return FeishuReplyText.PROCESS_ERROR.getText();
+        }
+        try {
+            int deleted = episodicMemoryStore.softDeleteByKeyword(userId, keyword);
+            return deleted > 0
+                    ? "已遗忘与「" + keyword + "」相关的 " + deleted + " 条差旅情景经验（不影响其他通用偏好）。"
+                    : "未找到与「" + keyword + "」相关的生效情景经验。";
+        } catch (Exception e) {
+            log.warn("按关键词遗忘情景记忆失败 userId={}, keyword={}: {}", userId, keyword, e.getMessage());
+            return FeishuReplyText.PROCESS_ERROR.getText();
         }
     }
 
@@ -825,8 +875,13 @@ public class FeiShuChannel implements Channel {
             } else {
                 conversationService.finishTurn(userId, sessionId, turnId, reply.text(), reply.status());
             }
-            if (reply.status() == ChatTurnStatus.COMPLETED && sessionSummaryService != null) {
-                sessionSummaryService.tryTriggerAsyncSummary(userId, sessionId);
+            if (reply.status() == ChatTurnStatus.COMPLETED) {
+                if (sessionSummaryService != null) {
+                    sessionSummaryService.tryTriggerAsyncSummary(userId, sessionId);
+                }
+                if (episodicMemoryScheduler != null) {
+                    episodicMemoryScheduler.scheduleDebouncedExtract(userId, sessionId);
+                }
             }
             if (!BotAgentEnum.MASTER.getAgentId().equals(defaultAgentId)
                     && reply.status() == ChatTurnStatus.COMPLETED) {

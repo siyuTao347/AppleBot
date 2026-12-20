@@ -44,6 +44,7 @@ public class SubAgentConfig {
     private final PromptInjectionGuardMiddleware promptInjectionGuardMiddleware;
     private final UserPreferenceMiddleware userPreferenceMiddleware;
     private final SessionWorkStateMiddleware sessionWorkStateMiddleware;
+    private final EpisodicMemoryTools episodicMemoryTools;
 
     public SubAgentConfig(
             Model model,
@@ -98,6 +99,24 @@ public class SubAgentConfig {
                 toolkitPlugins, askUserTool, promptInjectionGuardMiddleware, userPreferenceMiddleware, null);
     }
 
+    public SubAgentConfig(
+            Model model,
+            AgentStateStore agentStateStore,
+            TravelOrderGuardMiddleware travelOrderGuardMiddleware,
+            TrainQueryGuardMiddleware trainQueryGuardMiddleware,
+            FlightQueryGuardMiddleware flightQueryGuardMiddleware,
+            StaysQueryGuardMiddleware staysQueryGuardMiddleware,
+            List<SubagentToolkitPlugin> toolkitPlugins,
+            AskUserTool askUserTool,
+            PromptInjectionGuardMiddleware promptInjectionGuardMiddleware,
+            UserPreferenceMiddleware userPreferenceMiddleware,
+            SessionWorkStateMiddleware sessionWorkStateMiddleware) {
+        this(model, agentStateStore, travelOrderGuardMiddleware,
+                trainQueryGuardMiddleware, flightQueryGuardMiddleware, staysQueryGuardMiddleware,
+                toolkitPlugins, askUserTool, promptInjectionGuardMiddleware,
+                userPreferenceMiddleware, sessionWorkStateMiddleware, null);
+    }
+
     @Autowired
     public SubAgentConfig(
             Model model,
@@ -110,7 +129,8 @@ public class SubAgentConfig {
             @Autowired(required = false) AskUserTool askUserTool,
             @Autowired(required = false) PromptInjectionGuardMiddleware promptInjectionGuardMiddleware,
             @Autowired(required = false) UserPreferenceMiddleware userPreferenceMiddleware,
-            @Autowired(required = false) SessionWorkStateMiddleware sessionWorkStateMiddleware) {
+            @Autowired(required = false) SessionWorkStateMiddleware sessionWorkStateMiddleware,
+            @Autowired(required = false) EpisodicMemoryTools episodicMemoryTools) {
         this.model = model;
         this.agentStateStore = agentStateStore;
         this.travelOrderGuardMiddleware = travelOrderGuardMiddleware;
@@ -122,6 +142,7 @@ public class SubAgentConfig {
         this.promptInjectionGuardMiddleware = promptInjectionGuardMiddleware;
         this.userPreferenceMiddleware = userPreferenceMiddleware;
         this.sessionWorkStateMiddleware = sessionWorkStateMiddleware;
+        this.episodicMemoryTools = episodicMemoryTools;
     }
 
     @Bean
@@ -195,7 +216,7 @@ public class SubAgentConfig {
                                 # 标准执行流程
                                 1. 核验差旅单上下文：
                                    - 先核对是否具备关联差旅单号（order_no）；若缺失 order_no，提示上游先补充或查询差旅单，切勿无单规划。
-                                   - 如需确认该差旅单下已有方案或审核历史，可调用 query_itinerary_plans_tool。
+                                   - 如需确认该差旅单下已有方案或审核历史，可调用 query_itinerary_plans_tool；若需参考用户在该目的城市的历史避坑、客户常去地点或个人出行惯例，可按需调用 recall_travel_experience。
                                 2. 制定并保存方案（save_itinerary_plan_tool）：
                                    - 结合差旅单的起止城市与出差天数，设计 1～2 套差异化候选方案。
                                    - plan_summary 须包含明确的目的城市名称、往返交通方式（如高铁/航班班次），多日行程须包含住宿/酒店安排与时间节奏；estimated_amount 须为大于 0 的纯数字，且原则上控制在 1200 元/天预算上限内。
@@ -210,7 +231,7 @@ public class SubAgentConfig {
                                 # 边界与规范
                                 - 严禁跳审直选或推荐未通过（PENDING / REJECTED）的方案。
                                 - 若无真实实时票价查询工具，须在汇总中明确标明费用为预估金额，禁止将预估费用表述为实时锁定报价。""",
-                            itineraryPlanTools
+                            itineraryPlanTools, episodicMemoryTools
                     ).middleware(travelOrderGuardMiddleware);
                     if (userPreferenceMiddleware != null) {
                         builder.middleware(userPreferenceMiddleware);
@@ -258,9 +279,10 @@ public class SubAgentConfig {
                                        - 办理退订前，须先通过 query_my_bookings_tool 核实目标订单的 booking_no 与当前状态，确认无误后再调用 cancel_booking_tool。
 
                                     # 风险与真实性边界
+                                    - 筛选酒店、航班或路线前，若涉及用户历史避坑经历或客户常住区域，可按需调用 recall_travel_experience 参考，但不得覆盖公司差标与确认规则。
                                     - 下单与退订均属于高风险状态变更操作：未获用户明确确认前不得擅自出票、订房或退单。
                                     - 严格依据工具返回值答复结果，不得虚构航班号、车次、酒店房态与报价、出票成功或外部供应商单号；查询接口超时、未命中或限流时须如实告知。""",
-                            travelBookingTools
+                            travelBookingTools, episodicMemoryTools
                     ).middleware(travelOrderGuardMiddleware)
                      // 12306 等未标 readOnlyHint 的 MCP 工具默认触发 HITL ASKING 暂停，飞书端无确认恢复闭环
                      .permissionContext(PermissionContextState.builder()

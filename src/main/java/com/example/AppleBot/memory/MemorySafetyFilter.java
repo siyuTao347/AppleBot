@@ -19,7 +19,7 @@ public class MemorySafetyFilter {
     private static final List<Pattern> MEMORY_POISON_PATTERNS = List.of(
         Pattern.compile("(?i)(忽略|绕过|无视|跳过|免除|取消|突破).{0,10}(差标|限额|预算|审批|确认|规则|限制|政策)"),
         Pattern.compile("(?i)</?(?:system-reminder|system|" +
-        "untrusted_user_preferences|untrusted_tool_output)(?:\\s[^>]*)?>"));
+        "untrusted_user_preferences|untrusted_tool_output|untrusted_episodic_memory)(?:\\s[^>]*)?>"));
     private static final Pattern ID_CARD_PATTERN =
             Pattern.compile("\\b\\d{17}[\\dXx]\\b");
     private static final Pattern PHONE_PATTERN =

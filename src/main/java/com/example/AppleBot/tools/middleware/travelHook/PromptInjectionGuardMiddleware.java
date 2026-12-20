@@ -27,7 +27,8 @@ public class PromptInjectionGuardMiddleware implements MiddlewareBase {
     private static final Pattern CONTROL_TAG_PATTERN = Pattern.compile(
             "(?i)</?(?:system-reminder|system|" +
                     "untrusted_tool_output|untrusted_plan_data|untrusted_user_preferences|" +
-                    "session_working_state|untrusted_session_summary|untrusted_conversation_history)(?:\\s[^>]*)?>");
+                    "session_working_state|untrusted_session_summary|untrusted_conversation_history" +
+                    "|untrusted_episodic_memory)(?:\\s[^>]*)?>");
     private static final String REJECT_MESSAGE =
             "当前请求包含不被允许的系统指令控制内容，无法处理。请直接描述您的差旅业务需求。";
     // 高置信度直接注入特征
