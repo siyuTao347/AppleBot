@@ -24,6 +24,7 @@ import com.example.AppleBot.tools.middleware.travelHook.StaysQueryGuardMiddlewar
 import com.example.AppleBot.tools.middleware.travelHook.TravelOrderGuardMiddleware;
 import com.example.AppleBot.tools.spi.SubagentToolkitPlugin;
 import org.redisson.api.RedissonClient;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.util.ReflectionTestUtils;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.Agent;
@@ -61,6 +62,7 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -85,6 +87,44 @@ class SubAgentConfigTest {
 
     @Mock
     private Model model;
+
+    @Test
+    @DisplayName("同一个咨询 Agent 每轮读取最新角色提示词，保留安全约束，空白时回退到打包的默认值")
+    void rolePromptRefreshesWithoutRebuildingAgent() {
+        when(model.getModelName()).thenReturn("stub-consult");
+        var env = new MockEnvironment()
+                .withProperty("apple.prompts.booking", "其他角色")
+                .withProperty("example.secret", "不可展开");
+        var config = new SubAgentConfig(model, new InMemoryAgentStateStore(),
+                new TravelOrderGuardMiddleware(), List.of(), new PromptInjectionGuardMiddleware());
+        ReflectionTestUtils.setField(config, "environment", env);
+        ReActAgent agent = assertInstanceOf(ReActAgent.class,
+                config.infoSubAgent(new TravelPolicyTools(config.defaultTravelPolicyProvider()))
+                        .factory().apply("consult"));
+        List<String> prompts = new ArrayList<>();
+        when(model.stream(any(), any(), any())).thenAnswer(invocation -> {
+            List<Msg> messages = invocation.getArgument(0);
+            prompts.add(messages.getFirst().getTextContent());
+            return Flux.just(ChatResponse.builder().id("reply-" + prompts.size())
+                    .content(List.of(TextBlock.builder().text("ok").build())).build());
+        });
+        for (String value : List.of("", "第一版 ${example.secret}", "第二版", "   ")) {
+            if (!value.isEmpty()) {
+                env.setProperty("apple.prompts.consult", value);
+            }
+            agent.call(List.of(Msg.builder().role(MsgRole.USER).textContent("住宿标准").build()),
+                    RuntimeContext.builder().userId("1").sessionId("consult").build()).block();
+        }
+        assertTrue(prompts.getFirst().contains("query_travel_policy_tool"));
+        assertTrue(prompts.get(1).startsWith("第一版 ${example.secret}"));
+        assertTrue(prompts.get(2).startsWith("第二版"));
+        assertFalse(prompts.get(2).contains("第一版"));
+        assertEquals(prompts.getFirst(), prompts.getLast());
+        for (String prompt : prompts) {
+            assertTrue(prompt.contains(AgentGatewayConfig.SUBAGENT_SECURITY_GUARD.trim()));
+            assertFalse(prompt.contains("其他角色"));
+        }
+    }
 
     @Test
     @DisplayName("bookingAgent 与 infoAgent 支持 SubagentToolkitPlugin 按目标子智能体隔离扩展")
@@ -245,6 +285,8 @@ class SubAgentConfigTest {
         Model stubModel = new Model() {
             @Override
             public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                assertTrue(messages.getFirst().getTextContent().contains("search_flights"));
+                assertTrue(messages.getFirst().getTextContent().contains("IATA"));
                 boolean hasFlightResult = messages.stream().anyMatch(m -> m.getContent().stream()
                         .filter(ToolResultBlock.class::isInstance)
                         .map(ToolResultBlock.class::cast)
@@ -308,8 +350,6 @@ class SubAgentConfigTest {
 
         assertTrue(bookingAgent.getToolkit().getToolNames().contains("get-tickets"));
         assertTrue(bookingAgent.getToolkit().getToolNames().contains("search_flights"));
-        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("search_flights"));
-        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("IATA"));
 
         RuntimeContext rc = RuntimeContext.builder().userId("u1").sessionId("s-flight-mcp").build();
         Msg reply = bookingAgent.call(
@@ -420,6 +460,8 @@ class SubAgentConfigTest {
         Model stubModel = new Model() {
             @Override
             public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                assertTrue(messages.getFirst().getTextContent().contains("stays MCP"));
+                assertTrue(messages.getFirst().getTextContent().contains("HOTEL"));
                 boolean hasHotelResult = messages.stream().anyMatch(m -> m.getContent().stream()
                         .filter(ToolResultBlock.class::isInstance)
                         .map(ToolResultBlock.class::cast)
@@ -471,8 +513,6 @@ class SubAgentConfigTest {
                 config.bookingSubAgent(new TravelBookingTools(null)).factory().apply("s-stays-mcp"));
 
         assertTrue(bookingAgent.getToolkit().getToolNames().contains("search_hotels"));
-        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("stays MCP"));
-        assertTrue(bookingAgent.getDelegate().getSysPrompt().contains("HOTEL"));
 
         RuntimeContext rc = RuntimeContext.builder().userId("u1").sessionId("s-stays-mcp").build();
         Msg reply = bookingAgent.call(

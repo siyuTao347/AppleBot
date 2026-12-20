@@ -11,4 +11,5 @@ spring:
   config:
     import:
       - optional:nacos:${spring.application.name}.${spring.cloud.nacos.config.file-extension}
-      - optional:nacos:intent-seed.yaml?refresh=true
+      - optional:nacos:intent-seed.yaml?refreshEnabled=true
+      - optional:nacos:apple-prompts.yaml?refreshEnabled=true

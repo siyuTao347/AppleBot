@@ -46,6 +46,8 @@ import org.redisson.api.RSet;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
 import org.springframework.context.annotation.Bean;
+import org.springframework.mock.env.MockEnvironment;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.lang.reflect.Method;
 import java.time.Duration;
@@ -220,6 +222,11 @@ class AgentGatewayConfigTest {
 
             @Override
             public Flux<ChatResponse> stream(List<Msg> messages, List<ToolSchema> tools, GenerateOptions options) {
+                String prompt = messages.getFirst().getTextContent();
+                assertTrue(prompt.contains("自定义主控角色"));
+                assertTrue(prompt.contains("长期差旅偏好记忆"));
+                assertTrue(prompt.contains(AgentGatewayConfig.SUBAGENT_SECURITY_GUARD.trim()));
+                assertTrue(prompt.contains("意图识别结果"));
                 List<ToolResultBlock> results = messages.stream()
                         .flatMap(m -> m.getContentBlocks(ToolResultBlock.class).stream())
                         .toList();
@@ -292,13 +299,17 @@ class AgentGatewayConfigTest {
             @Override
             public Flux<AgentEvent> onAgent(Agent a, RuntimeContext c, AgentInput in,
                                             Function<AgentInput, Flux<AgentEvent>> next) {
+                c.put("applebot.intent.result", "{\"intents\":[\"TRAVEL_APPLY\"]}");
                 return next.apply(in);
             }
         };
         UserPreferenceTools prefTools = new UserPreferenceTools(
                 mock(UserMemoryNoteMapper.class), new MemorySafetyFilter(), mock(DreamingScheduler.class));
 
-        HarnessAgent master = new AgentGatewayConfig().masterAgentWithMemory(
+        AgentGatewayConfig config = new AgentGatewayConfig();
+        var env = new MockEnvironment();
+        ReflectionTestUtils.setField(config, "environment", env);
+        HarnessAgent master = config.masterAgentWithMemory(
                 masterModel, stateStore, passIntent, passHistory, specs,
                 new AskUserTool(), passAccess, new PromptInjectionGuardMiddleware(), prefTools, null);
 
@@ -319,6 +330,7 @@ class AgentGatewayConfigTest {
             assertFalse(toolNames.contains(forbidden), "主控不应包含工具: " + forbidden);
         }
 
+        env.setProperty("apple.prompts.master", "自定义主控角色");
         List<AgentEvent> events = master.streamEvents(
                         Msg.builder().role(MsgRole.USER).textContent("帮我查差旅单").build(),
                         RuntimeContext.builder().userId("1").sessionId("gw-test-sec").build())
