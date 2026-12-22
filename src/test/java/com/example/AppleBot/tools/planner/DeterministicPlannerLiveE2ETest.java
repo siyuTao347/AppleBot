@@ -155,10 +155,7 @@ class DeterministicPlannerLiveE2ETest {
                 + ", flightMcpClient=" + (flightMcpClient != null)
                 + ", staysMcpClient=" + (staysMcpClient != null));
 
-        // 1. 探测真实 MCP 原始返回片段与转换结果
-        inspectRawMcpSamples(start, end);
-
-        // 2. 验证 PostgreSQL user_episodic_memory.polarity 读写与 listActiveByCity
+        // 1. 验证 PostgreSQL user_episodic_memory.polarity 读写与 listActiveByCity
         if (pgJdbc != null) {
             String zeroVec = "[" + String.join(",", Collections.nCopies(1536, "0.001")) + "]";
             pgJdbc.update("""
@@ -265,57 +262,6 @@ class DeterministicPlannerLiveE2ETest {
         String text = !finalText.isEmpty() ? finalText.toString() : deltaText.toString();
         System.out.println("=== [planTravelAgent 真实模型回复] ===\n" + text);
         assertTrue(StringUtils.hasText(text));
-    }
-
-    private void inspectRawMcpSamples(LocalDate start, LocalDate end) {
-        if (trainMcpClient != null) {
-            try {
-                if (!trainMcpClient.isInitialized()) {
-                    trainMcpClient.initialize().block(Duration.ofSeconds(15));
-                }
-                var res = trainMcpClient.callTool("get-tickets",
-                        Map.of("fromStation", "BJP", "toStation", "SHH", "date", start.toString()))
-                        .block(Duration.ofSeconds(15));
-                String text = searchResultConverter.extractText(res);
-                System.out.println("[RAW 12306 len=" + text.length() + "] "
-                        + text.substring(0, Math.min(text.length(), 400)));
-            } catch (Exception e) {
-                System.out.println("[RAW 12306 ERROR] " + e.getMessage());
-            }
-        }
-        if (flightMcpClient != null) {
-            try {
-                if (!flightMcpClient.isInitialized()) {
-                    flightMcpClient.initialize().block(Duration.ofSeconds(15));
-                }
-                var res = flightMcpClient.callTool("search_flights",
-                        Map.of("origin", "PEK,PKX", "destination", "SHA,PVG",
-                                "departure_date", start.toString(), "cabin_class", "ECONOMY", "currency", "CNY"))
-                        .block(Duration.ofSeconds(20));
-                String text = searchResultConverter.extractText(res);
-                System.out.println("[RAW FLI len=" + text.length() + "] "
-                        + text.substring(0, Math.min(text.length(), 400)));
-            } catch (Exception e) {
-                System.out.println("[RAW FLI ERROR] " + e.getMessage());
-            }
-        }
-        if (staysMcpClient != null) {
-            try {
-                if (!staysMcpClient.isInitialized()) {
-                    staysMcpClient.initialize().block(Duration.ofSeconds(15));
-                }
-                var res = staysMcpClient.callTool("search_hotels",
-                        Map.of("query", "上海 静安区", "currency", "CNY", "property_type", "HOTELS",
-                                "adults", 1, "check_in", start.toString(), "check_out", end.toString(),
-                                "sort_by", "LOWEST_PRICE"))
-                        .block(Duration.ofSeconds(45));
-                String text = searchResultConverter.extractText(res);
-                System.out.println("[RAW STAYS len=" + text.length() + "] "
-                        + text.substring(0, Math.min(text.length(), 400)));
-            } catch (Exception e) {
-                System.out.println("[RAW STAYS ERROR] " + e.getMessage());
-            }
-        }
     }
 
     private Long ensureTestUserId() {

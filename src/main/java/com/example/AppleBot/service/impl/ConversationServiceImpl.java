@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.example.AppleBot.config.ConversationProperties;
 import com.example.AppleBot.entity.pojo.ChatSession;
 import com.example.AppleBot.entity.pojo.ChatTurn;
+import com.example.AppleBot.entity.record.ChatSummarySegment;
 import com.example.AppleBot.enums.ChatTurnStatus;
 import com.example.AppleBot.mapper.ChatSessionMapper;
 import com.example.AppleBot.mapper.ChatTurnMapper;
@@ -159,7 +160,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .gt(ChatTurn::getId, watermark)
                 .orderByDesc(ChatTurn::getId)
                 .last(limit(windowCap)));
-        return new SessionWindow(session.getRunningSummary(), List.copyOf(recent.reversed()), session.getWorkStateJson());
+        return new SessionWindow(summaryDirectory(session, watermark), List.copyOf(recent.reversed()), session.getWorkStateJson());
     }
 
     @Override
@@ -172,7 +173,16 @@ public class ConversationServiceImpl implements ConversationService {
                 .eq(ChatTurn::getStatus, ChatTurnStatus.COMPLETED)
                 .gt(ChatTurn::getId, watermark));
         int unsummarized = count == null ? 0 : (int) Math.min(count, Integer.MAX_VALUE);
-        return new SessionSummaryState(session.getRunningSummary(), unsummarized, session.getWorkStateJson());
+        return new SessionSummaryState(summaryDirectory(session, watermark), unsummarized, session.getWorkStateJson());
+    }
+
+    private String summaryDirectory(ChatSession session, long watermark) {
+        if (watermark == 0) {
+            return session.getRunningSummary();
+        }
+        var segments = sessionMapper.listSegments(session.getUserId(), session.getSessionId(),
+                watermark, Long.MAX_VALUE, ChatSummarySegment.PAGE_SIZE + 1);
+        return segments.isEmpty() ? session.getRunningSummary() : ChatSummarySegment.directory(segments);
     }
 
     private ChatSession requireOwnedSession(Long userId, String sessionId) {

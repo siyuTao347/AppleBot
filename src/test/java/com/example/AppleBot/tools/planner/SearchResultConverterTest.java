@@ -41,14 +41,32 @@ class SearchResultConverterTest {
         assertEquals(new BigDecimal("465"), trains.get(1).priceCny());
 
         String textPayload = """
+                车次|出发站 -> 到达站|出发时间 -> 到达时间|历时
+                G531 北京南(telecode:VNP) -> 上海虹桥(telecode:AOH) 06:08 -> 12:04 历时：05:56
+                - 商务座: 剩余2张票 1744元
+                - 一等座: 无票 836元
+                - 二等座: 无票 498元
+                - 无座: 无票 498元
+                G547 北京南(telecode:VNP) -> 上海虹桥(telecode:AOH) 06:18 -> 12:11 历时：05:53
+                - 商务座: 剩余1张票 1870元
+                - 一等座: 有票 883元
+                - 二等座: 有票 525元
+                - 无座: 无票 525元
                 G21 北京南->上海虹桥 08:00 - 12:28 历时4小时28分 二等座: 662元 一等座: 1060元
                 """;
         List<TransportCandidate> textTrains = converter.parseTrainTickets(textPayload, travelDate, "get-tickets");
-        assertEquals(1, textTrains.size());
-        assertEquals("G21", textTrains.get(0).code());
-        assertEquals("北京南", textTrains.get(0).departHub());
-        assertEquals("上海虹桥", textTrains.get(0).arriveHub());
-        assertEquals(new BigDecimal("662"), textTrains.get(0).priceCny());
+        assertEquals(3, textTrains.size());
+        assertEquals("G531", textTrains.get(0).code());
+        assertEquals("BUSINESS_CLASS", textTrains.get(0).seatOrCabin());
+        assertEquals(new BigDecimal("1744"), textTrains.get(0).priceCny());
+        assertEquals("G547", textTrains.get(1).code());
+        assertEquals("北京南", textTrains.get(1).departHub());
+        assertEquals("上海虹桥", textTrains.get(1).arriveHub());
+        assertEquals("SECOND_CLASS", textTrains.get(1).seatOrCabin());
+        assertEquals(new BigDecimal("525"), textTrains.get(1).priceCny());
+        assertEquals(353, textTrains.get(1).durationMinutes());
+        assertEquals("G21", textTrains.get(2).code());
+        assertEquals(new BigDecimal("662"), textTrains.get(2).priceCny());
     }
 
     @Test

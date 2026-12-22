@@ -34,11 +34,13 @@ import java.util.regex.Pattern;
 public class SearchResultConverter {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final Pattern MONEY_YUAN_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*元");
     private static final Pattern MONEY_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
     private static final Pattern TRAIN_CODE_PATTERN = Pattern.compile("\\b([GDCZTKYL]\\d{1,4})\\b");
     private static final Pattern TIME_HHMM_PATTERN = Pattern.compile("\\b(\\d{1,2}:\\d{2})\\b");
     private static final Pattern TRAIN_SEAT_PRICE_PATTERN = Pattern.compile(
-            "(二等座|一等座|商务座|硬座|硬卧|软卧|无座)[^\\d\\n]{0,12}(\\d+(?:\\.\\d+)?)");
+            "(二等座|一等座|商务座|硬座|硬卧|软卧|无座)([^\\n]*)");
+    private static final Pattern TRAIN_DURATION_HHMM_PATTERN = Pattern.compile("(?:历时|用时)[:：]?\\s*(\\d{1,2}:\\d{2})");
     private static final Pattern DURATION_CN_PATTERN = Pattern.compile("(?:(\\d+)\\s*(?:小时|时|h))?\\s*(?:(\\d+)\\s*(?:分|分钟|m))?");
     private static final Pattern TELECODE_PATTERN = Pattern.compile("\\b([A-Z]{3})\\b");
     private static final List<DateTimeFormatter> DATETIME_FORMATTERS = List.of(
@@ -233,25 +235,28 @@ public class SearchResultConverter {
     }
 
     private List<TransportCandidate> parseTrainTextLines(String rawText, LocalDate travelDate, String sourceTool) {
+        List<List<String>> blocks = groupTrainBlocks(rawText);
         List<TransportCandidate> list = new ArrayList<>();
         int idx = 1;
-        for (String line : rawText.split("\\R")) {
-            Matcher codeMatcher = TRAIN_CODE_PATTERN.matcher(line);
+        for (List<String> block : blocks) {
+            String header = block.getFirst().replaceAll("\\(telecode:[^)]+\\)", "").trim();
+            Matcher codeMatcher = TRAIN_CODE_PATTERN.matcher(header);
             if (!codeMatcher.find()) {
                 continue;
             }
             String code = codeMatcher.group(1);
-            Matcher timeMatcher = TIME_HHMM_PATTERN.matcher(line);
+            Matcher timeMatcher = TIME_HHMM_PATTERN.matcher(header);
             LocalDateTime departTime = timeMatcher.find() ? parseTimeOnDate(timeMatcher.group(1), travelDate) : null;
             LocalDateTime arriveTime = timeMatcher.find() ? parseTimeOnDate(timeMatcher.group(1), travelDate) : null;
             arriveTime = adjustArrival(departTime, arriveTime, 0);
-            int duration = resolveDuration(departTime, arriveTime, parseDurationMinutes(line));
+            int parsedDur = extractDurationFromText(header);
+            int duration = resolveDuration(departTime, arriveTime, parsedDur);
 
-            SeatPrice seatPrice = extractTrainSeatFromText(line);
+            SeatPrice seatPrice = extractTrainSeatFromBlock(block);
             if (seatPrice.price() == null) {
                 continue;
             }
-            String[] stations = extractStationsFromLine(line, codeMatcher.end());
+            String[] stations = extractStationsFromLine(header, codeMatcher.end());
             list.add(new TransportCandidate(
                     "trn-" + idx++,
                     "TRAIN",
@@ -269,6 +274,30 @@ public class SearchResultConverter {
             ));
         }
         return List.copyOf(list);
+    }
+
+    private static List<List<String>> groupTrainBlocks(String rawText) {
+        List<List<String>> blocks = new ArrayList<>();
+        List<String> current = null;
+        for (String rawLine : rawText.split("\\R")) {
+            String line = rawLine.trim();
+            if (line.isEmpty() || line.startsWith("车次|")) {
+                continue;
+            }
+            if (TRAIN_CODE_PATTERN.matcher(line).find() && TIME_HHMM_PATTERN.matcher(line).find()) {
+                if (current != null) {
+                    blocks.add(current);
+                }
+                current = new ArrayList<>();
+                current.add(line);
+            } else if (current != null) {
+                current.add(line);
+            }
+        }
+        if (current != null) {
+            blocks.add(current);
+        }
+        return blocks;
     }
 
     private TransportCandidate parseFlightNode(JsonNode item, LocalDate travelDate, String sourceTool, int idx) {
@@ -479,23 +508,42 @@ public class SearchResultConverter {
         return new SeatPrice(seat, fallback);
     }
 
-    private SeatPrice extractTrainSeatFromText(String line) {
-        Matcher m = TRAIN_SEAT_PRICE_PATTERN.matcher(line);
-        SeatPrice first = null;
-        while (m.find()) {
-            String rawSeat = m.group(1);
-            BigDecimal price = parseMoneyText(m.group(2));
-            if (price != null) {
-                String norm = normalizeTrainSeat(rawSeat);
-                if ("SECOND_CLASS".equals(norm)) {
-                    return new SeatPrice(norm, price);
+    private SeatPrice extractTrainSeatFromBlock(List<String> blockLines) {
+        SeatPrice firstAvailable = null;
+        for (String line : blockLines) {
+            Matcher m = TRAIN_SEAT_PRICE_PATTERN.matcher(line);
+            while (m.find()) {
+                String rawSeat = m.group(1);
+                String tail = m.group(2);
+                if (tail.contains("无票") || tail.contains("候补")) {
+                    continue;
                 }
-                if (first == null) {
-                    first = new SeatPrice(norm, price);
+                // 单行混排多席别时仅截取到下一个席别前，避免把一等座价格误算到二等座上
+                String segment = tail.split("二等座|一等座|商务座|硬座|硬卧|软卧|无座", 2)[0];
+                if (segment.contains("无票") || segment.contains("候补")) {
+                    continue;
+                }
+                BigDecimal price = parseYuanFirst(segment);
+                if (price != null) {
+                    String norm = normalizeTrainSeat(rawSeat);
+                    if ("SECOND_CLASS".equals(norm)) {
+                        return new SeatPrice(norm, price);
+                    }
+                    if (firstAvailable == null && !"STANDING".equals(norm)) {
+                        firstAvailable = new SeatPrice(norm, price);
+                    }
                 }
             }
         }
-        return first != null ? first : new SeatPrice("SECOND_CLASS", null);
+        return firstAvailable != null ? firstAvailable : new SeatPrice("SECOND_CLASS", null);
+    }
+
+    private static int extractDurationFromText(String header) {
+        Matcher m = TRAIN_DURATION_HHMM_PATTERN.matcher(header);
+        if (m.find()) {
+            return parseDurationMinutes(m.group(1));
+        }
+        return parseDurationMinutes(header);
     }
 
     private static String[] extractStationsFromLine(String line, int startIdx) {
@@ -512,7 +560,10 @@ public class SearchResultConverter {
             return "SECOND_CLASS";
         }
         String text = raw.trim().toUpperCase(Locale.ROOT);
-        if (text.contains("二等") || text.contains("硬座") || text.contains("无座") || "SECOND_CLASS".equals(text)) {
+        if (text.contains("无座")) {
+            return "STANDING";
+        }
+        if (text.contains("二等") || text.contains("硬座") || "SECOND_CLASS".equals(text)) {
             return "SECOND_CLASS";
         }
         if (text.contains("一等") || "FIRST_CLASS".equals(text)) {
@@ -613,6 +664,24 @@ public class SearchResultConverter {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    private static BigDecimal parseYuanFirst(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return null;
+        }
+        String cleaned = raw.replace(",", "").replace("，", "");
+        Matcher yuanMatcher = MONEY_YUAN_PATTERN.matcher(cleaned);
+        if (yuanMatcher.find()) {
+            try {
+                BigDecimal val = new BigDecimal(yuanMatcher.group(1));
+                if (val.compareTo(BigDecimal.ZERO) > 0) {
+                    return val;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return parseMoneyText(cleaned);
     }
 
     private static BigDecimal parseMoneyText(String raw) {
