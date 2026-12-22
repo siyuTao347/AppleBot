@@ -1,5 +1,6 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
+import com.example.AppleBot.tools.policy.TravelPolicy;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
@@ -14,9 +15,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-import java.time.Duration;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -37,40 +36,16 @@ public class StaysQueryGuardMiddleware implements MiddlewareBase {
 
     private static final Set<String> STAYS_TOOLS =
             Set.of("search_hotels", "get_hotel_details", "search_hotels_with_details");
-    private static final ZoneId CHINA_ZONE = ZoneId.of("Asia/Shanghai");
     private static final int MAX_ADVANCE_DAYS = 330;
     private static final int MAX_CALLS_PER_TURN = 1;
     private static final int MAX_HOTELS_WITH_DETAILS = 3;
 
-    private static final String ALLOWED_CURRENCY = "CNY";
     private static final Set<String> KNOWN_PROPERTY_TYPES = Set.of("HOTELS", "VACATION_RENTALS");
-    private static final String ALLOWED_PROPERTY_TYPE = "HOTELS";
-
-    private static final Duration DEDUPE_WINDOW = Duration.ofSeconds(30);
-    private static final int CIRCUIT_FAILURE_THRESHOLD = 3;
-    private static final Duration CIRCUIT_OPEN_DURATION = Duration.ofSeconds(60);
-    private static final long GLOBAL_RATE_LIMIT_PER_MINUTE = 20L;
-
-    private static final String DEDUPE_KEY_PREFIX = "applebot:mcp:stays:dedupe:";
-    private static final String CIRCUIT_FAIL_KEY = "applebot:mcp:stays:cb:failures";
-    private static final String CIRCUIT_OPEN_KEY = "applebot:mcp:stays:cb:open";
-    private static final String GLOBAL_RATE_LIMIT_KEY = "applebot:mcp:stays:rate:global";
 
     private final McpQueryGuardSupport guardSupport;
 
     public StaysQueryGuardMiddleware(RedissonClient redissonClient) {
-        this.guardSupport = new McpQueryGuardSupport(
-                redissonClient,
-                "stays 酒店",
-                STAYS_TOOLS,
-                DEDUPE_KEY_PREFIX,
-                DEDUPE_WINDOW,
-                CIRCUIT_FAIL_KEY,
-                CIRCUIT_OPEN_KEY,
-                CIRCUIT_FAILURE_THRESHOLD,
-                CIRCUIT_OPEN_DURATION,
-                Set.of("currency", "property_type", "sort_by"),
-                Set.of());
+        this.guardSupport = McpQueryGuardSupport.forStays(redissonClient);
     }
 
     @Override
@@ -135,7 +110,7 @@ public class StaysQueryGuardMiddleware implements MiddlewareBase {
                 continue;
             }
 
-            if (guardSupport.isGlobalRateLimited(GLOBAL_RATE_LIMIT_KEY, GLOBAL_RATE_LIMIT_PER_MINUTE)) {
+            if (guardSupport.tryAcquireGlobalRateLimit()) {
                 rejected.add(TravelOrderGuardMiddleware.rejectToolCall(
                         agent, ctx, call,
                         "酒店查询未执行：当前酒店查询已触发全局限流保护，请稍后再试。"));
@@ -150,7 +125,7 @@ public class StaysQueryGuardMiddleware implements MiddlewareBase {
 
     private Optional<String> validateParams(String toolName, Map<String, Object> args) {
         Map<String, Object> safeArgs = args == null ? Map.of() : args;
-        LocalDate today = LocalDate.now(CHINA_ZONE);
+        LocalDate today = LocalDate.now(McpQueryGuardSupport.CHINA_ZONE);
         LocalDate maxDate = today.plusDays(MAX_ADVANCE_DAYS);
 
         return switch (toolName) {
@@ -170,8 +145,9 @@ public class StaysQueryGuardMiddleware implements MiddlewareBase {
 
         // stays MCP 默认 currency=USD；必须显式传 CNY，防止 price_max 和报价按美元口径错算
         String currency = McpQueryGuardSupport.textOf(safeArgs.get("currency"));
-        if (!ALLOWED_CURRENCY.equalsIgnoreCase(currency)) {
-            return Optional.of("酒店查询未执行：stays MCP 默认币种为 USD，企业差旅比价与入账必须显式传入 currency=\"CNY\"。");
+        if (!TravelPolicy.ALLOWED_CURRENCY.equalsIgnoreCase(currency)) {
+            return Optional.of("酒店查询未执行：stays MCP 默认币种为 USD，企业差旅比价与入账必须显式传入 currency=\""
+                    + TravelPolicy.ALLOWED_CURRENCY + "\"。");
         }
 
         String propertyType = McpQueryGuardSupport.textOf(safeArgs.get("property_type"));
@@ -182,8 +158,9 @@ public class StaysQueryGuardMiddleware implements MiddlewareBase {
                         + "」，合法值为 HOTELS 或 VACATION_RENTALS。");
             }
             // shortcut: 默认全员按常规酒店差标拦截度假短租，接入审批特批标记后按需放行
-            if (!ALLOWED_PROPERTY_TYPE.equals(normalized)) {
-                return Optional.of("酒店查询未执行：根据企业差旅标准，默认仅支持查询常规酒店（HOTELS），"
+            if (!TravelPolicy.DEFAULT_PROPERTY_TYPES.contains(normalized)) {
+                return Optional.of("酒店查询未执行：根据企业差旅标准，默认仅支持查询常规酒店（"
+                        + String.join("/", TravelPolicy.DEFAULT_PROPERTY_TYPES) + "），"
                         + "暂不支持度假短租/民宿（VACATION_RENTALS）。");
             }
         }

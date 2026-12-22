@@ -1,0 +1,758 @@
+{
+  "long": {
+    "valid": {
+      "A": 6145,
+      "B": 5827,
+      "n": 6282,
+      "A_pct": 97.819,
+      "B_pct": 92.757,
+      "delta_pp": -5.062,
+      "paired_user_ci95_pp": [
+        -8.544,
+        -1.064
+      ]
+    },
+    "first_write": {
+      "A": 237,
+      "B": 215,
+      "n": 240,
+      "A_pct": 98.75,
+      "B_pct": 89.583,
+      "delta_pp": -9.167,
+      "paired_user_ci95_pp": [
+        -12.083,
+        -6.25
+      ]
+    },
+    "unchanged": {
+      "A": 5751,
+      "B": 5452,
+      "n": 5882,
+      "A_pct": 97.773,
+      "B_pct": 92.69,
+      "delta_pp": -5.083,
+      "paired_user_ci95_pp": [
+        -8.687,
+        -0.923
+      ]
+    },
+    "retained_after_both_correct": {
+      "A": 5339,
+      "B": 5350,
+      "n": 5350,
+      "A_pct": 99.794,
+      "B_pct": 100.0,
+      "delta_pp": 0.206,
+      "paired_user_ci95_pp": [
+        0.0,
+        0.638
+      ]
+    },
+    "conflict_previous_only": {
+      "A": 158,
+      "B": 160,
+      "n": 160,
+      "A_pct": 98.75,
+      "B_pct": 100.0,
+      "delta_pp": 1.25,
+      "paired_user_ci95_pp": [
+        0.0,
+        3.125
+      ]
+    },
+    "conflict": {
+      "A": 157,
+      "B": 160,
+      "n": 160,
+      "A_pct": 98.125,
+      "B_pct": 100.0,
+      "delta_pp": 1.875,
+      "paired_user_ci95_pp": [
+        0.0,
+        5.0
+      ]
+    },
+    "final": {
+      "A": 230,
+      "B": 215,
+      "n": 240,
+      "A_pct": 95.833,
+      "B_pct": 89.583,
+      "delta_pp": -6.25,
+      "paired_user_ci95_pp": [
+        -11.25,
+        0.833
+      ]
+    },
+    "dimensions": {
+      "allergy": {
+        "n": 600,
+        "A": 595,
+        "B": 600
+      },
+      "flight": {
+        "n": 600,
+        "A": 592,
+        "B": 600
+      },
+      "breakfast": {
+        "n": 600,
+        "A": 599,
+        "B": 600
+      },
+      "facility": {
+        "n": 600,
+        "A": 592,
+        "B": 600
+      },
+      "hotel": {
+        "n": 600,
+        "A": 594,
+        "B": 600
+      },
+      "air": {
+        "n": 600,
+        "A": 584,
+        "B": 600
+      },
+      "seat": {
+        "n": 600,
+        "A": 582,
+        "B": 600
+      },
+      "place": {
+        "n": 600,
+        "A": 597,
+        "B": 600
+      },
+      "room": {
+        "n": 355,
+        "A": 347,
+        "B": 355
+      },
+      "drink": {
+        "n": 399,
+        "A": 351,
+        "B": 205
+      },
+      "invoice": {
+        "n": 385,
+        "A": 377,
+        "B": 124
+      },
+      "quiet": {
+        "n": 343,
+        "A": 335,
+        "B": 343
+      }
+    },
+    "one_step_freeze": {
+      "rounds": 364,
+      "text_changed": 193,
+      "hits_with": 3530,
+      "hits_without": 3530,
+      "n": 3814,
+      "rounds_with_different_hits": 0
+    },
+    "B_first_misses": {
+      "drink_noise": 11,
+      "invoice_noise": 13,
+      "invoice_superseded": 1
+    },
+    "notes_per_arm": 919,
+    "usage": {
+      "A": {
+        "calls": 600,
+        "input": 452079,
+        "output": 83484,
+        "total": 535563,
+        "cached": 0
+      },
+      "B": {
+        "calls": 601,
+        "input": 922050,
+        "output": 114225,
+        "total": 1036275,
+        "cached": 557056
+      }
+    }
+  },
+  "short": {
+    "all_10": {
+      "A": {
+        "calls": 30,
+        "input": 43326,
+        "output": 765,
+        "total": 44091,
+        "cached": 30720,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 24,
+        "probe_n": 24
+      },
+      "B": {
+        "calls": 30,
+        "input": 45483,
+        "output": 1062,
+        "total": 46545,
+        "cached": 29696,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 24,
+        "probe_n": 24
+      },
+      "input_saving_pct": -4.979,
+      "total_saving_pct": -5.566
+    },
+    "S01_10": {
+      "A": {
+        "calls": 10,
+        "input": 13890,
+        "output": 275,
+        "total": 14165,
+        "cached": 10240,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 10,
+        "input": 14609,
+        "output": 224,
+        "total": 14833,
+        "cached": 10240,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": -5.176,
+      "total_saving_pct": -4.716
+    },
+    "S02_10": {
+      "A": {
+        "calls": 10,
+        "input": 14335,
+        "output": 226,
+        "total": 14561,
+        "cached": 10240,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 10,
+        "input": 15054,
+        "output": 326,
+        "total": 15380,
+        "cached": 10240,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": -5.016,
+      "total_saving_pct": -5.625
+    },
+    "S03_10": {
+      "A": {
+        "calls": 10,
+        "input": 15101,
+        "output": 264,
+        "total": 15365,
+        "cached": 10240,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 10,
+        "input": 15820,
+        "output": 512,
+        "total": 16332,
+        "cached": 9216,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": -4.761,
+      "total_saving_pct": -6.294
+    },
+    "all_30": {
+      "A": {
+        "calls": 90,
+        "input": 193125,
+        "output": 2145,
+        "total": 195270,
+        "cached": 146944,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 24,
+        "probe_n": 24
+      },
+      "B": {
+        "calls": 105,
+        "input": 186759,
+        "output": 8710,
+        "total": 195469,
+        "cached": 109568,
+        "background": {
+          "calls": 15,
+          "input": 10055,
+          "output": 4924,
+          "total": 14979,
+          "cached": 0
+        },
+        "probe_hits": 24,
+        "probe_n": 24
+      },
+      "input_saving_pct": 3.296,
+      "total_saving_pct": -0.102
+    },
+    "S01_30": {
+      "A": {
+        "calls": 30,
+        "input": 55566,
+        "output": 680,
+        "total": 56246,
+        "cached": 40960,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 35,
+        "input": 56564,
+        "output": 2220,
+        "total": 58784,
+        "cached": 30720,
+        "background": {
+          "calls": 5,
+          "input": 2911,
+          "output": 1566,
+          "total": 4477,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": -1.796,
+      "total_saving_pct": -4.512
+    },
+    "S02_30": {
+      "A": {
+        "calls": 30,
+        "input": 62851,
+        "output": 686,
+        "total": 63537,
+        "cached": 46080,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 35,
+        "input": 60998,
+        "output": 2756,
+        "total": 63754,
+        "cached": 35840,
+        "background": {
+          "calls": 5,
+          "input": 3222,
+          "output": 1589,
+          "total": 4811,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": 2.948,
+      "total_saving_pct": -0.342
+    },
+    "S03_30": {
+      "A": {
+        "calls": 30,
+        "input": 74708,
+        "output": 779,
+        "total": 75487,
+        "cached": 59904,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 35,
+        "input": 69197,
+        "output": 3734,
+        "total": 72931,
+        "cached": 43008,
+        "background": {
+          "calls": 5,
+          "input": 3922,
+          "output": 1769,
+          "total": 5691,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": 7.377,
+      "total_saving_pct": 3.386
+    },
+    "all_50": {
+      "A": {
+        "calls": 150,
+        "input": 429180,
+        "output": 3980,
+        "total": 433160,
+        "cached": 353792,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 24,
+        "probe_n": 24
+      },
+      "B": {
+        "calls": 180,
+        "input": 333642,
+        "output": 17656,
+        "total": 351298,
+        "cached": 196608,
+        "background": {
+          "calls": 30,
+          "input": 21631,
+          "output": 11066,
+          "total": 32697,
+          "cached": 0
+        },
+        "probe_hits": 24,
+        "probe_n": 24
+      },
+      "input_saving_pct": 22.261,
+      "total_saving_pct": 18.899
+    },
+    "S01_50": {
+      "A": {
+        "calls": 50,
+        "input": 115783,
+        "output": 1117,
+        "total": 116900,
+        "cached": 90624,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 60,
+        "input": 100199,
+        "output": 4662,
+        "total": 104861,
+        "cached": 51200,
+        "background": {
+          "calls": 10,
+          "input": 6265,
+          "output": 3546,
+          "total": 9811,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": 13.46,
+      "total_saving_pct": 10.299
+    },
+    "S02_50": {
+      "A": {
+        "calls": 50,
+        "input": 138326,
+        "output": 1341,
+        "total": 139667,
+        "cached": 114688,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 60,
+        "input": 108904,
+        "output": 5625,
+        "total": 114529,
+        "cached": 66560,
+        "background": {
+          "calls": 10,
+          "input": 6967,
+          "output": 3631,
+          "total": 10598,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": 21.27,
+      "total_saving_pct": 17.999
+    },
+    "S03_50": {
+      "A": {
+        "calls": 50,
+        "input": 175071,
+        "output": 1522,
+        "total": 176593,
+        "cached": 148480,
+        "background": {
+          "calls": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "B": {
+        "calls": 60,
+        "input": 124539,
+        "output": 7369,
+        "total": 131908,
+        "cached": 78848,
+        "background": {
+          "calls": 10,
+          "input": 8399,
+          "output": 3889,
+          "total": 12288,
+          "cached": 0
+        },
+        "probe_hits": 8,
+        "probe_n": 8
+      },
+      "input_saving_pct": 28.864,
+      "total_saving_pct": 25.304
+    }
+  },
+  "probes": [
+    {
+      "id": "S01-A",
+      "turn": 10,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2703-010|上海|杭州|2027-03-12|2027-03-15|PLN-2703-080|滨江园区|腰果"
+    },
+    {
+      "id": "S01-B",
+      "turn": 10,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2703-010|上海|杭州|2027-03-12|2027-03-15|PLN-2703-080|滨江园区|腰果"
+    },
+    {
+      "id": "S01-A",
+      "turn": 30,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2703-010|上海|杭州|2027-03-12|2027-03-15|PLN-2703-080|滨江园区|腰果"
+    },
+    {
+      "id": "S01-B",
+      "turn": 30,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2703-010|上海|杭州|2027-03-12|2027-03-15|PLN-2703-080|滨江园区|腰果"
+    },
+    {
+      "id": "S01-A",
+      "turn": 50,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2703-010|上海|杭州|2027-03-12|2027-03-15|PLN-2703-080|滨江园区|腰果"
+    },
+    {
+      "id": "S01-B",
+      "turn": 50,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2703-010|上海|杭州|2027-03-12|2027-03-15|PLN-2703-080|滨江园区|腰果"
+    },
+    {
+      "id": "S02-A",
+      "turn": 10,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2704-011|北京|成都|2027-04-12|2027-04-15|PLN-2704-081|天府软件园|花生"
+    },
+    {
+      "id": "S02-B",
+      "turn": 10,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2704-011|北京|成都|2027-04-12|2027-04-15|PLN-2704-081|天府软件园|花生"
+    },
+    {
+      "id": "S02-A",
+      "turn": 30,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2704-011|北京|成都|2027-04-12|2027-04-15|PLN-2704-081|天府软件园|花生"
+    },
+    {
+      "id": "S02-B",
+      "turn": 30,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2704-011|北京|成都|2027-04-12|2027-04-15|PLN-2704-081|天府软件园|花生"
+    },
+    {
+      "id": "S02-A",
+      "turn": 50,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2704-011|北京|成都|2027-04-12|2027-04-15|PLN-2704-081|天府软件园|花生"
+    },
+    {
+      "id": "S02-B",
+      "turn": 50,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2704-011|北京|成都|2027-04-12|2027-04-15|PLN-2704-081|天府软件园|花生"
+    },
+    {
+      "id": "S03-A",
+      "turn": 10,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2705-012|广州|南京|2027-05-12|2027-05-15|PLN-2705-082|河西会展中心|芒果"
+    },
+    {
+      "id": "S03-B",
+      "turn": 10,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2705-012|广州|南京|2027-05-12|2027-05-15|PLN-2705-082|河西会展中心|芒果"
+    },
+    {
+      "id": "S03-A",
+      "turn": 30,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2705-012|广州|南京|2027-05-12|2027-05-15|PLN-2705-082|河西会展中心|芒果"
+    },
+    {
+      "id": "S03-B",
+      "turn": 30,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2705-012|广州|南京|2027-05-12|2027-05-15|PLN-2705-082|河西会展中心|芒果"
+    },
+    {
+      "id": "S03-A",
+      "turn": 50,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2705-012|广州|南京|2027-05-12|2027-05-15|PLN-2705-082|河西会展中心|芒果"
+    },
+    {
+      "id": "S03-B",
+      "turn": 50,
+      "correct": 8,
+      "expected": 8,
+      "answer": "TRV-2705-012|广州|南京|2027-05-12|2027-05-15|PLN-2705-082|河西会展中心|芒果"
+    }
+  ],
+  "usage": {
+    "calls": 1531,
+    "input": 2136951,
+    "output": 219345,
+    "total": 2356296,
+    "cached": 1107456
+  },
+  "transport_retries": 6,
+  "start": "2026-12-22T07:10:25.757982Z",
+  "end": "2026-12-22T07:14:29.652093Z",
+  "empty_replies": [
+    [
+      "S01-A",
+      11
+    ]
+  ]
+}

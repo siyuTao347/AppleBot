@@ -36,4 +36,10 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/middleware/travelHook/StaysQueryGuardMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TrainQueryGuardMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/planner/DeterministicPlannerLiveE2ETest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/planner/ItineraryPlannerEngineTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/planner/SearchCandidateStoreTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/planner/SearchResultConverterTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/planner/TravelSearchFacadeTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/policy/TravelPolicyTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/tools/review/ObjectiveReviewEngineTest.java

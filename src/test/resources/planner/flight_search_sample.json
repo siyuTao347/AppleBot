@@ -1,0 +1,41 @@
+{
+  "flights": [
+    {
+      "flight_number": "MU5101",
+      "airline": "中国东航",
+      "departure_airport": "PEK",
+      "arrival_airport": "SHA",
+      "departure_time": "2026-12-25 08:30",
+      "arrival_time": "2026-12-25 10:45",
+      "duration_minutes": 135,
+      "cabin_class": "ECONOMY",
+      "currency": "CNY",
+      "price": 980
+    },
+    {
+      "legs": [
+        {
+          "flight_number": "CA1501",
+          "airline": "中国国航",
+          "departure_airport": "PEK",
+          "arrival_airport": "HGH",
+          "departure_time": "22:50",
+          "arrival_time": "01:10",
+          "duration": "2h 20m"
+        }
+      ],
+      "cabin_class": "ECONOMY",
+      "price": {"amount": 860, "currency": "CNY"}
+    },
+    {
+      "flight_number": "DL999",
+      "airline": "Delta",
+      "departure_airport": "PEK",
+      "arrival_airport": "SHA",
+      "departure_time": "14:00",
+      "arrival_time": "16:20",
+      "currency": "USD",
+      "price": 150
+    }
+  ]
+}

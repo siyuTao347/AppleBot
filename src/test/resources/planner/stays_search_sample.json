@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "hotels": [
+    {
+      "entity_key": "htl-jingan-1",
+      "name": "上海静安协议商务酒店",
+      "area": "静安区",
+      "currency": "CNY",
+      "display_price": "¥580",
+      "rating": 4.7,
+      "property_type": "HOTELS"
+    },
+    {
+      "entity_key": "htl-pudong-2",
+      "name": "上海浦东丽思酒店",
+      "area": "浦东新区",
+      "currency": "CNY",
+      "display_price": 1280,
+      "rating": 4.9,
+      "property_type": "HOTELS",
+      "rooms": [
+        {"name": "豪华大床房", "price": 1180, "currency": "CNY"}
+      ]
+    },
+    {
+      "entity_key": "htl-usd-3",
+      "name": "Foreign Currency Hotel",
+      "area": "黄浦区",
+      "currency": "USD",
+      "display_price": 90,
+      "rating": 4.2,
+      "property_type": "HOTELS"
+    }
+  ]
+}

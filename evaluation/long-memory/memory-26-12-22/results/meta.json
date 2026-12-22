@@ -1,0 +1,32 @@
+{
+  "model": "qwen3.8-flash",
+  "temperature": 0,
+  "enable_thinking": false,
+  "baseline": "9d88116",
+  "cases_sha256": "83c41e17e48b58eff2a2b9908a9057cb5f832cceb9e9e8d55c0ab3d41219d290",
+  "source_sha256": {
+    "src/test/java/MemoryReplayTest.java": "b05380a6bc1d9dfba3245641bb08048859b97e36297ce3fd57f2c11b32709762",
+    "src/test/java/OldDreamPromptBuilder.java": "a2690f440706c3d5f3b9e4db27de967fbd79e81df127141b40151de26bc78e75",
+    "src/test/java/OldMemoryDreamingService.java": "7ab771682f971ed9068da7253a2fcefb6c0645ba34efeac9f4bdbc7cdf9be26c",
+    "src/main/java/com/example/AppleBot/memory/UserPreferenceMiddleware.java": "0a9a65c41136711c49a9e55592954d25231869f0c654d79dd47c0969a52f0afe",
+    "src/main/java/com/example/AppleBot/memory/DreamingScheduler.java": "2c67c0c4e57d47adcb6c5c0c6b74085a808d0978f67e5009295175d0cc1cd642",
+    "src/main/java/com/example/AppleBot/memory/MemorySafetyFilter.java": "891f727c7bd09fb4c66673a817d88323cbb82b1240e09b198d9f21583f9611e3",
+    "src/main/java/com/example/AppleBot/memory/DreamPromptBuilder.java": "b4a3951a02748d24d765a45fda6e4497a5ed4113caebc6c9326e266c0aaf49ff",
+    "src/main/java/com/example/AppleBot/memory/MemoryDreamingService.java": "34732342fbf2a48a24df34147223c1dab3d5dfff97bcc25f1da6decc4e9c4691",
+    "src/main/java/com/example/AppleBot/memory/EpisodicMemoryStore.java": "7fa8262f15aef3c95fe552128ae20fc9f6cf18074d7a72d749eb0e19bb1a9651",
+    "src/main/java/com/example/AppleBot/memory/EpisodicMemoryExtractor.java": "056bac09fdd614e98f87f66546d82362016ae56c9cdbb35b8ef542456d5e6301",
+    "src/main/java/com/example/AppleBot/memory/GoldenProfileCache.java": "88746604822663efc8d86b0139856ac1119b3784278c4e7860c072f10175efec",
+    "src/main/java/com/example/AppleBot/memory/DreamResult.java": "be0b35f01778cf7f9c049b2be246a7d6496a794f17f0e92b2a3293e6423a4068",
+    "src/main/java/com/example/AppleBot/memory/EpisodicMemoryScheduler.java": "aaa614feb43d042f75bde4f0e21f0a47c9adb5a07c843a21893b642053cb6c2e",
+    "src/main/java/com/example/AppleBot/conversation/ConversationHistoryMiddleware.java": "94140a88390ae3cb09f4f560901bf92c139903a301c30ff6b99134406d606ecc",
+    "src/main/java/com/example/AppleBot/conversation/SessionSummaryService.java": "6a354517b47949571ed16ba629c13bf6e5857f5f77050d31e1399b25daf0798f",
+    "src/main/java/com/example/AppleBot/conversation/SessionWorkState.java": "6c3d72d9b3ea636dc39f3644ba38ad9e9ebb8e1f09e7198c1d3bb6dbe5d735a9",
+    "src/main/java/com/example/AppleBot/conversation/RedisAgentStateStore.java": "128845674257d4146e5425ee0b52467eb5e2134ef09c6fcbd603949dc284d6c3",
+    "src/main/java/com/example/AppleBot/conversation/SessionWorkStateStore.java": "b907e2bd026939d7761de5ac0ae10b52cf1f089067939a6bbaf1c5ffd9bee57d",
+    "src/main/java/com/example/AppleBot/config/AgentGatewayConfig.java": "2d6c9da12585f562a1962e721799917750ab6f7b3763ef656381e3c0ce545dba",
+    "src/main/java/com/example/AppleBot/config/ConversationProperties.java": "bd16d0ec6b4fa61b52a9b27e6453e95ce36f7ae5ef5dc7312628867a5aaeaa71",
+    "src/main/java/com/example/AppleBot/config/AppleMemoryProperties.java": "400a54bf89d97f7ecceb1ef78903c0a8d881109b87cf4d7cadf30edd177f3cce",
+    "src/main/java/com/example/AppleBot/tools/middleware/travelHook/SessionWorkStateMiddleware.java": "6c9a661daa7de4f5fe1f50e3cef32ddc1e777eddabdb42346116966dc1c5a57d",
+    "src/main/java/com/example/AppleBot/tools/middleware/travelHook/PromptInjectionGuardMiddleware.java": "f5a5c25a1f4ad5f7d47b8d0e6f9c3a6e08db145b588d602fec5613ae6a3f8e7f"
+  }
+}

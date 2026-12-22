@@ -4,16 +4,20 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.ItineraryPlanReviewStatus;
+import com.example.AppleBot.enums.PricingMode;
 import com.example.AppleBot.enums.TravelOrderStatus;
 import com.example.AppleBot.mapper.TravelItineraryPlanMapper;
 import com.example.AppleBot.service.TravelItineraryPlanService;
 import com.example.AppleBot.service.TravelOrderService;
+import com.example.AppleBot.tools.planner.ItineraryPlannerEngine;
+import com.example.AppleBot.tools.planner.model.ItineraryPlanDetail;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,11 +56,66 @@ public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryP
                 .userId(uid)
                 .planSummary(normalizedSummary)
                 .estimatedAmount(estimatedAmount)
+                .pricingMode(PricingMode.ESTIMATED.getCode())
                 .reviewStatus(ItineraryPlanReviewStatus.PENDING.getCode())
                 .selected(0)
                 .build();
         save(plan);
         return plan;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public List<TravelItineraryPlan> saveEngineGeneratedPlans(
+            String userId,
+            String orderNo,
+            List<ItineraryPlannerEngine.PlannedOption> options,
+            String extraReviewNote) {
+        Long uid = TravelOrderServiceImpl.parseUserId(userId);
+        String normalizedOrderNo = TravelOrderServiceImpl.requireText(orderNo, "差旅单号", NO_MAX_LENGTH);
+        if (options == null || options.isEmpty()) {
+            throw new IllegalArgumentException("待保存的规划方案列表不能为空");
+        }
+
+        TravelOrderRespVO order = travelOrderService.findByOrderNo(userId, normalizedOrderNo)
+                .orElseThrow(() -> new IllegalStateException("未找到该差旅申请单"));
+        if (TravelOrderStatus.CANCELLED.matches(order.getStatus())) {
+            throw new IllegalStateException("已取消的差旅申请单无法规划行程方案");
+        }
+
+        List<TravelItineraryPlan> saved = new ArrayList<>(options.size());
+        for (ItineraryPlannerEngine.PlannedOption option : options) {
+            if (option == null || option.totalAmount() == null
+                    || option.totalAmount().compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+            String summary = TravelOrderServiceImpl.requireText(
+                    option.planSummary(), "行程方案内容", TEXT_MAX_LENGTH);
+            ItineraryPlanDetail detail = option.detail();
+            String pricingMode = detail != null && StringUtils.hasText(detail.pricingMode())
+                    ? detail.pricingMode()
+                    : PricingMode.REALTIME.getCode();
+            String reviewComment = buildEngineReviewComment(detail, extraReviewNote);
+
+            TravelItineraryPlan plan = TravelItineraryPlan.builder()
+                    .planNo(TravelOrderServiceImpl.generateBizNo(PLAN_NO_PREFIX))
+                    .orderNo(normalizedOrderNo)
+                    .userId(uid)
+                    .planSummary(summary)
+                    .planDetailJson(detail != null ? detail.toJson() : null)
+                    .estimatedAmount(option.totalAmount())
+                    .pricingMode(pricingMode)
+                    .candidateExpiresAt(detail != null ? detail.candidateExpiresAt() : null)
+                    .reviewStatus(option.withinPolicy()
+                            ? ItineraryPlanReviewStatus.PASSED.getCode()
+                            : ItineraryPlanReviewStatus.REJECTED.getCode())
+                    .reviewComment(reviewComment)
+                    .selected(0)
+                    .build();
+            save(plan);
+            saved.add(plan);
+        }
+        return List.copyOf(saved);
     }
 
     @Override
@@ -78,6 +137,22 @@ public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryP
         }
         Long uid = TravelOrderServiceImpl.parseUserId(userId);
         return findOwnedPlan(uid, planNo.trim());
+    }
+
+    @Override
+    public Optional<TravelItineraryPlan> findSelectedByOrder(String userId, String orderNo) {
+        if (!StringUtils.hasText(userId) || !StringUtils.hasText(orderNo)) {
+            return Optional.empty();
+        }
+        Long uid = TravelOrderServiceImpl.parseUserId(userId);
+        return lambdaQuery()
+                .eq(TravelItineraryPlan::getUserId, uid)
+                .eq(TravelItineraryPlan::getOrderNo, orderNo.trim())
+                .eq(TravelItineraryPlan::getSelected, 1)
+                .orderByDesc(TravelItineraryPlan::getUpdatedAt)
+                .orderByDesc(TravelItineraryPlan::getId)
+                .last("LIMIT 1")
+                .oneOpt();
     }
 
     @Override
@@ -150,5 +225,18 @@ public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryP
                 .eq(TravelItineraryPlan::getUserId, userId)
                 .eq(TravelItineraryPlan::getPlanNo, planNo)
                 .oneOpt();
+    }
+
+    private static String buildEngineReviewComment(ItineraryPlanDetail detail, String extraReviewNote) {
+        StringBuilder sb = new StringBuilder("【确定性引擎校验】");
+        if (detail != null && detail.policyNotes() != null && !detail.policyNotes().isEmpty()) {
+            sb.append(String.join("；", detail.policyNotes()));
+        } else {
+            sb.append("已完成实时算价与差标核验");
+        }
+        if (StringUtils.hasText(extraReviewNote)) {
+            sb.append("；").append(extraReviewNote.trim());
+        }
+        return sb.toString();
     }
 }

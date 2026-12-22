@@ -2,6 +2,7 @@ package com.example.AppleBot.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
+import com.example.AppleBot.tools.planner.ItineraryPlannerEngine;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -14,9 +15,17 @@ public interface TravelItineraryPlanService extends IService<TravelItineraryPlan
                                    String planSummary,
                                    BigDecimal estimatedAmount);
 
+    List<TravelItineraryPlan> saveEngineGeneratedPlans(
+            String userId,
+            String orderNo,
+            List<ItineraryPlannerEngine.PlannedOption> options,
+            String extraReviewNote);
+
     List<TravelItineraryPlan> listPlansByOrder(String userId, String orderNo);
 
     Optional<TravelItineraryPlan> findByPlanNo(String userId, String planNo);
+
+    Optional<TravelItineraryPlan> findSelectedByOrder(String userId, String orderNo);
 
     TravelItineraryPlan updateReviewResult(String userId,
                                          String planNo,

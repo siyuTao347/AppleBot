@@ -13,9 +13,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-import java.time.Duration;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,29 +38,11 @@ public class TrainQueryGuardMiddleware implements MiddlewareBase {
             "get-stations-code-in-city",
             "get-station-by-telecode",
             "get-current-date");
-    private static final Duration DEDUPE_WINDOW = Duration.ofSeconds(30);
-    private static final int CIRCUIT_FAILURE_THRESHOLD = 3;
-    private static final Duration CIRCUIT_OPEN_DURATION = Duration.ofSeconds(60);
-    private static final String DEDUPE_KEY_PREFIX = "applebot:mcp:12306:dedupe:";
-    private static final String CIRCUIT_FAIL_KEY = "applebot:mcp:12306:cb:failures";
-    private static final String CIRCUIT_OPEN_KEY = "applebot:mcp:12306:cb:open";
-    private static final ZoneId CHINA_ZONE = ZoneId.of("Asia/Shanghai"); // 12306 预售期统一按北京时间计算
 
     private final McpQueryGuardSupport guardSupport;
 
     public TrainQueryGuardMiddleware(RedissonClient redissonClient) {
-        this.guardSupport = new McpQueryGuardSupport(
-                redissonClient,
-                "12306",
-                ALL_TRAIN_MCP_TOOLS,
-                DEDUPE_KEY_PREFIX,
-                DEDUPE_WINDOW,
-                CIRCUIT_FAIL_KEY,
-                CIRCUIT_OPEN_KEY,
-                CIRCUIT_FAILURE_THRESHOLD,
-                CIRCUIT_OPEN_DURATION,
-                Set.of("fromStation", "toStation", "middleStation"),
-                Set.of());
+        this.guardSupport = McpQueryGuardSupport.forTrain(redissonClient);
     }
 
     @Override
@@ -150,7 +130,7 @@ public class TrainQueryGuardMiddleware implements MiddlewareBase {
         } catch (DateTimeParseException e) {
             return Optional.of("车票查询未执行：date必须为 yyyy-MM-dd 格式；若不确定今天日期请先调用get-current-date。");
         }
-        LocalDate today = LocalDate.now(CHINA_ZONE);
+        LocalDate today = LocalDate.now(McpQueryGuardSupport.CHINA_ZONE);
         if (date.isBefore(today) || date.isAfter(today.plusDays(PRESALE_DAYS - 1))) {
             return Optional.of("车票查询未执行：12306仅支持查询今天起 " + PRESALE_DAYS + " 天内（"
                     + today + " 至 " + today.plusDays(PRESALE_DAYS - 1) + "）的车票。");

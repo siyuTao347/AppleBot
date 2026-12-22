@@ -22,6 +22,7 @@ public enum FeishuRedisKey {
     LTM_EPISODIC_LOCK("applebot:ltm:episodic:lock:", Duration.ofSeconds(60)),
     STM_SUMMARY_LOCK("applebot:stm:summary:lock:", Duration.ofSeconds(60)),
     PENDING_INTERACTION("applebot:hitl:pending:", Duration.ofMinutes(60)),
+    PLANNER_CANDIDATES("applebot:planner:candidates:", Duration.ofMinutes(30)),
     TURN_INTERRUPT_TOPIC("applebot:turn:interrupt", null);
     private final String prefix;
     private final Duration ttl;

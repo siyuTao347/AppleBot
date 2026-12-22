@@ -1,0 +1,25 @@
+{
+  "trains": [
+    {
+      "station_train_code": "G1",
+      "from_station_name": "北京南",
+      "to_station_name": "上海虹桥",
+      "start_time": "07:00",
+      "arrive_time": "11:28",
+      "lishi": "04:28",
+      "prices": [
+        {"seat_name": "二等座", "price": 662},
+        {"seat_name": "一等座", "price": 1060}
+      ]
+    },
+    {
+      "station_train_code": "D701",
+      "from_station_name": "北京",
+      "to_station_name": "上海",
+      "start_time": "21:15",
+      "arrive_time": "09:20",
+      "lishi": "12:05",
+      "ze_price": 465
+    }
+  ]
+}

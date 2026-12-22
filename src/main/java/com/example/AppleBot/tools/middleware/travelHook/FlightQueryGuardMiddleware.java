@@ -1,5 +1,6 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
+import com.example.AppleBot.tools.policy.TravelPolicy;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
@@ -15,9 +16,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-import java.time.Duration;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -43,7 +42,6 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
     private static final Set<String> FLIGHT_TOOLS =
             Set.of("search_flights", "search_dates", "search_explore");
     private static final Pattern IATA_SINGLE_PATTERN = Pattern.compile("^[A-Za-z]{3}$");
-    private static final ZoneId CHINA_ZONE = ZoneId.of("Asia/Shanghai");
     // 民航常见远期售票窗口约 11 个月，切勿照抄 12306 的 15 天预售期
     private static final int MAX_ADVANCE_DAYS = 330;
     private static final int MAX_CALLS_PER_TURN = 1;
@@ -51,34 +49,11 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
     private static final Set<String> KNOWN_CABIN_CLASSES =
             Set.of("ECONOMY", "PREMIUM_ECONOMY", "BUSINESS", "FIRST");
     private static final List<String> CABIN_ARG_KEYS = List.of("cabin_class", "seat_type", "seatType");
-    private static final String ALLOWED_CABIN_DEFAULT = "ECONOMY";
-    private static final String ALLOWED_CURRENCY = "CNY";
-
-    private static final Duration DEDUPE_WINDOW = Duration.ofSeconds(30);
-    private static final int CIRCUIT_FAILURE_THRESHOLD = 3;
-    private static final Duration CIRCUIT_OPEN_DURATION = Duration.ofSeconds(60);
-    private static final long GLOBAL_RATE_LIMIT_PER_MINUTE = 20L;
-
-    private static final String DEDUPE_KEY_PREFIX = "applebot:mcp:flight:dedupe:";
-    private static final String CIRCUIT_FAIL_KEY = "applebot:mcp:flight:cb:failures";
-    private static final String CIRCUIT_OPEN_KEY = "applebot:mcp:flight:cb:open";
-    private static final String GLOBAL_RATE_LIMIT_KEY = "applebot:mcp:flight:rate:global";
 
     private final McpQueryGuardSupport guardSupport;
 
     public FlightQueryGuardMiddleware(RedissonClient redissonClient) {
-        this.guardSupport = new McpQueryGuardSupport(
-                redissonClient,
-                "fli 机票",
-                FLIGHT_TOOLS,
-                DEDUPE_KEY_PREFIX,
-                DEDUPE_WINDOW,
-                CIRCUIT_FAIL_KEY,
-                CIRCUIT_OPEN_KEY,
-                CIRCUIT_FAILURE_THRESHOLD,
-                CIRCUIT_OPEN_DURATION,
-                Set.of("cabin_class", "seat_type", "seatType", "currency"),
-                Set.of("origin", "destination"));
+        this.guardSupport = McpQueryGuardSupport.forFlight(redissonClient);
     }
 
     @Override
@@ -145,7 +120,7 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
                 continue;
             }
 
-            if (guardSupport.isGlobalRateLimited(GLOBAL_RATE_LIMIT_KEY, GLOBAL_RATE_LIMIT_PER_MINUTE)) {
+            if (guardSupport.tryAcquireGlobalRateLimit()) {
                 rejected.add(TravelOrderGuardMiddleware.rejectToolCall(
                         agent, ctx, call,
                         "机票查询未执行：当前机票查询已触发全局限流保护，请稍后再试或优先参考高铁车次。"));
@@ -160,7 +135,7 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
 
     private Optional<String> validateParams(String toolName, Map<String, Object> args) {
         Map<String, Object> safeArgs = args == null ? Map.of() : args;
-        LocalDate today = LocalDate.now(CHINA_ZONE);
+        LocalDate today = LocalDate.now(McpQueryGuardSupport.CHINA_ZONE);
         LocalDate maxDate = today.plusDays(MAX_ADVANCE_DAYS);
 
         return switch (toolName) {
@@ -185,15 +160,18 @@ public class FlightQueryGuardMiddleware implements MiddlewareBase {
                         + "」，合法值为 ECONOMY、PREMIUM_ECONOMY、BUSINESS 或 FIRST。");
             }
             // shortcut: 默认全员按经济舱差标拦截，接入员工职级或审批特批标记后改为按人放行
-            if (!ALLOWED_CABIN_DEFAULT.equals(normalizedCabin)) {
-                return Optional.of("机票查询未执行：根据企业差旅标准，航班默认仅支持查询经济舱（ECONOMY）；"
+            if (!TravelPolicy.DEFAULT_FLIGHT_CABINS.contains(normalizedCabin)) {
+                return Optional.of("机票查询未执行：根据企业差旅标准，航班默认仅支持查询经济舱（"
+                        + String.join("/", TravelPolicy.DEFAULT_FLIGHT_CABINS) + "）；"
                         + "如需查询更高舱位（" + normalizedCabin + "），请先在差旅单备注并取得审批特批。");
             }
         }
 
         String currency = McpQueryGuardSupport.textOf(safeArgs.get("currency"));
-        if (StringUtils.hasText(currency) && !ALLOWED_CURRENCY.equalsIgnoreCase(currency)) {
-            return Optional.of("机票查询未执行：企业差旅比价与入账统一使用 CNY（人民币），请传入 CNY 或留空默认。");
+        if (StringUtils.hasText(currency) && !TravelPolicy.ALLOWED_CURRENCY.equalsIgnoreCase(currency)) {
+            return Optional.of("机票查询未执行：企业差旅比价与入账统一使用 "
+                    + TravelPolicy.ALLOWED_CURRENCY + "（人民币），请传入 "
+                    + TravelPolicy.ALLOWED_CURRENCY + " 或留空默认。");
         }
         return Optional.empty();
     }

@@ -1,5 +1,6 @@
 package com.example.AppleBot.tools;
 
+import com.example.AppleBot.tools.policy.TravelPolicy;
 import com.example.AppleBot.tools.spi.TravelPolicyProvider;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.tool.Tool;
@@ -44,7 +45,10 @@ public class TravelPolicyTools {
     public static String defaultBaselinePolicy(String topic, String city) {
         String cityScope = StringUtils.hasText(city) ? city + "（请结合城市等级核对）" : "通用城市";
         return "【企业差旅基础标准｜" + cityScope + "｜咨询主题：" + topic + "】\n"
-                + "1. 住宿基准：一线城市（北/上/广/深）建议不超过 700 元/晚，新一线及省会城市建议不超过 550 元/晚，其他城市不超过 450 元/晚（具体以员工职级上浮或公司最新制度为准）。\n"
+                + "1. 住宿基准：一线城市（北/上/广/深）建议不超过 " + TravelPolicy.TIER_1_HOTEL_CAP.toPlainString()
+                + " 元/晚，新一线及省会城市建议不超过 " + TravelPolicy.NEW_TIER_1_HOTEL_CAP.toPlainString()
+                + " 元/晚，其他城市不超过 " + TravelPolicy.OTHER_HOTEL_CAP.toPlainString()
+                + " 元/晚（具体以员工职级上浮或公司最新制度为准）。\n"
                 + "2. 交通席别：国内航班默认经济舱，高铁/动车默认二等座；特殊情况需提前在差旅单备注并经审批。\n"
                 + "3. 补贴与发票：差旅补贴与市内交通按实际出差天数及有效合规电子发票实报实销。\n"
                 + "（注：当前为基础规则占位输出，接入职级规则库或 RAG 知识库后将自动补充精准条款。）";

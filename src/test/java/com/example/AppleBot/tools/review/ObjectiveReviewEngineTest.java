@@ -2,12 +2,18 @@ package com.example.AppleBot.tools.review;
 
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
+import com.example.AppleBot.enums.PricingMode;
 import com.example.AppleBot.enums.TravelOrderStatus;
+import com.example.AppleBot.tools.planner.model.HotelCandidate;
+import com.example.AppleBot.tools.planner.model.ItineraryPlanDetail;
+import com.example.AppleBot.tools.policy.TravelPolicy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -91,5 +97,36 @@ class ObjectiveReviewEngineTest {
                 .build();
 
         assertTrue(engine.review(singleDay, plan).passed());
+    }
+
+    @Test
+    @DisplayName("含结构化明细 JSON 时校验总价一致与单晚住宿不超城市差标")
+    void review_withPlanDetailJson_checksConsistencyAndHotelNightlyCap() {
+        TravelOrderRespVO order = TravelOrderRespVO.builder()
+                .orderNo("TRV-20261205-0001")
+                .originCity("北京")
+                .destCity("杭州")
+                .startDate(LocalDate.of(2026, 12, 5))
+                .endDate(LocalDate.of(2026, 12, 7))
+                .status(TravelOrderStatus.APPROVED.getCode())
+                .build();
+        HotelCandidate overCapHotel = new HotelCandidate(
+                "h1", "ent-1", "西湖超标酒店", "西湖区",
+                new BigDecimal("680"), 2, new BigDecimal("1360"), 4.8, "HOTELS", "ROOM_EXACT");
+        ItineraryPlanDetail detail = new ItineraryPlanDetail(
+                null, null, overCapHotel,
+                new BigDecimal("800"), new BigDecimal("1360"), new BigDecimal("2160"),
+                PricingMode.REALTIME.getCode(), List.of(), List.of(), Map.of(), null);
+
+        TravelItineraryPlan plan = TravelItineraryPlan.builder()
+                .planSummary("高铁G7301前往杭州，入住西湖超标酒店两晚")
+                .planDetailJson(detail.toJson())
+                .estimatedAmount(new BigDecimal("2200"))
+                .build();
+
+        var result = engine.review(order, plan, TravelPolicy.defaultForCity("杭州"));
+        assertFalse(result.passed());
+        assertTrue(result.summary().contains("结构化明细总费用"));
+        assertTrue(result.summary().contains("超出城市住宿上限"));
     }
 }

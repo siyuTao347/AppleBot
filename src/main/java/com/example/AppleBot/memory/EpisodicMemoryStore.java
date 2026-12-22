@@ -51,11 +51,12 @@ public class EpisodicMemoryStore {
     private static final String UPSERT_SQL = """
             INSERT INTO user_episodic_memory
                 (user_id, memory_type, city, entity_name, content, content_hash,
-                 source_session_id, embedding_model, embedding, importance, status, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::vector, ?, 'ACTIVE', ?)
+                 source_session_id, embedding_model, embedding, importance, polarity, status, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::vector, ?, ?, 'ACTIVE', ?)
             ON CONFLICT (user_id, content_hash) DO UPDATE SET
                 status = 'ACTIVE',
                 importance = GREATEST(user_episodic_memory.importance, EXCLUDED.importance),
+                polarity = EXCLUDED.polarity,
                 expires_at = EXCLUDED.expires_at,
                 updated_at = CURRENT_TIMESTAMP
             """;
@@ -110,7 +111,7 @@ public class EpisodicMemoryStore {
         String normalizedEntity = blankToNull(entityName);
         if (normalizedEntity != null) {
             String byEntitySql = """
-                    SELECT id, memory_type, city, entity_name, content, importance, updated_at, 1.0 AS final_score
+                    SELECT id, memory_type, city, entity_name, content, importance, polarity, updated_at, 1.0 AS final_score
                     FROM user_episodic_memory
                     WHERE user_id = ?
                       AND status = 'ACTIVE'
@@ -130,7 +131,7 @@ public class EpisodicMemoryStore {
         if (vector != null && !vector.isEmpty() && merged.size() < maxCandidates) {
             String vec = IntentVectorMatcher.toVectorString(vector);
             String bySimSql = """
-                    SELECT id, memory_type, city, entity_name, content, importance, updated_at,
+                    SELECT id, memory_type, city, entity_name, content, importance, polarity, updated_at,
                            (1 - (embedding <=> ?::vector)) AS final_score
                     FROM user_episodic_memory
                     WHERE user_id = ?
@@ -195,7 +196,9 @@ public class EpisodicMemoryStore {
                 blankToNull(item.entityName()),
                 item.content(), contentHash(item.content()), blankToNull(sourceSessionId),
                 model, IntentVectorMatcher.toVectorString(vector),
-                Math.clamp(item.importance(), 1, 5), expiresAt);
+                Math.clamp(item.importance(), 1, 5),
+                EpisodicMemoryRecord.normalizePolarity(item.polarity()),
+                expiresAt);
     }
 
     private String embeddingModel() {
@@ -258,7 +261,7 @@ public class EpisodicMemoryStore {
         double minScore = memoryProps.getEpisodicMinScore();
         boolean byCity = StringUtils.hasText(city);
         String sql = """
-                    SELECT id, memory_type, city, entity_name, content, importance, updated_at,
+                    SELECT id, memory_type, city, entity_name, content, importance, polarity, updated_at,
                            (0.75 * (1 - (embedding <=> ?::vector))
                             + 0.25 * EXP(-? * GREATEST(0, EXTRACT(EPOCH FROM (NOW() - updated_at)) / 86400.0))) AS
                             final_score
@@ -281,14 +284,45 @@ public class EpisodicMemoryStore {
         return new EpisodicMemoryRecord(
                 rs.getLong("id"), rs.getString("memory_type"), rs.getString("city"),
                 rs.getString("entity_name"), rs.getString("content"), rs.getInt("importance"),
-                null, rs.getObject("updated_at", OffsetDateTime.class), rs.getDouble("final_score"));
+                null, rs.getObject("updated_at", OffsetDateTime.class), rs.getDouble("final_score"),
+                rs.getString("polarity"));
     }
+
+    /** 确定性按城市及跨城通用实体直查活跃情景记忆（不调向量接口，零额外模型耗时）。 */
+    public List<EpisodicMemoryRecord> listActiveByCity(Long userId, String city) {
+        if (pgJdbc == null || userId == null || !StringUtils.hasText(city)
+                || (memoryProps != null && !memoryProps.isEpisodicEnabled())) {
+            return List.of();
+        }
+        String normalizedCity = normalizeCity(city);
+        String sql = """
+                SELECT id, memory_type, city, entity_name, content, importance, polarity, updated_at, 0.0 AS final_score
+                FROM user_episodic_memory
+                WHERE user_id = ?
+                  AND status = 'ACTIVE'
+                  AND (expires_at IS NULL OR expires_at > NOW())
+                  AND (city = ? OR city IS NULL)
+                  AND entity_name IS NOT NULL
+                ORDER BY updated_at DESC
+                LIMIT 50
+                """;
+        return pgJdbc.query(sql, this::mapRow, userId, normalizedCity);
+    }
+
+    private static String normalizeCity(String raw) {
+        String trimmed = raw.trim();
+        if (trimmed.length() > 2 && trimmed.endsWith("市")) {
+            return trimmed.substring(0, trimmed.length() - 1);
+        }
+        return trimmed;
+    }
+
     public List<EpisodicMemoryRecord> listRecentActive(Long userId, int limit) {
         if (pgJdbc == null || userId == null || limit <= 0) {
             return List.of();
         }
         String sql = """
-                    SELECT id, memory_type, city, entity_name, content, importance, updated_at, 0.0 AS final_score
+                    SELECT id, memory_type, city, entity_name, content, importance, polarity, updated_at, 0.0 AS final_score
                     FROM user_episodic_memory
                     WHERE user_id = ? AND status = 'ACTIVE'
                       AND (expires_at IS NULL OR expires_at > NOW())

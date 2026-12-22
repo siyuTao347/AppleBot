@@ -1,14 +1,14 @@
 -------------------------------------------------------------------------------
 Test set: com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest
 -------------------------------------------------------------------------------
-Tests run: 12, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.869 s <<< FAILURE! -- in com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest
-com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall -- Time elapsed: 0.783 s <<< ERROR!
+Tests run: 12, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.815 s <<< FAILURE! -- in com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest
+com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall -- Time elapsed: 0.727 s <<< ERROR!
 org.mockito.exceptions.misusing.PotentialStubbingProblem: 
 
 Strict stubbing argument mismatch. Please check:
  - this invocation of 'stream' method:
     model.stream(
-    [io.agentscope.core.message.Msg@7146abed, io.agentscope.core.message.Msg@1cacf91b],
+    [io.agentscope.core.message.Msg@4c7f0f47, io.agentscope.core.message.Msg@309bd79f],
     null,
     null
 );

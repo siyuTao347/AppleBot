@@ -1,12 +1,22 @@
 package com.example.AppleBot.tools;
 
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
+import com.example.AppleBot.entity.record.EpisodicMemoryRecord;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
 import com.example.AppleBot.enums.ItineraryPlanReviewStatus;
+import com.example.AppleBot.enums.PricingMode;
 import com.example.AppleBot.enums.TravelOrderStatus;
+import com.example.AppleBot.memory.EpisodicMemoryStore;
 import com.example.AppleBot.service.TravelItineraryPlanService;
 import com.example.AppleBot.service.TravelOrderService;
+import com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport;
+import com.example.AppleBot.tools.planner.ItineraryPlannerEngine;
+import com.example.AppleBot.tools.planner.TravelSearchFacade;
+import com.example.AppleBot.tools.planner.model.ItineraryPlanDetail;
+import com.example.AppleBot.tools.planner.model.SearchCandidateBundle;
+import com.example.AppleBot.tools.policy.TravelPolicy;
 import com.example.AppleBot.tools.review.ObjectiveReviewEngine;
+import com.example.AppleBot.tools.spi.TravelPolicyProvider;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.model.ChatResponse;
@@ -16,19 +26,24 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 import reactor.core.publisher.Flux;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -170,6 +185,112 @@ class ItineraryPlanToolsTest {
         String reply = tools.reviewItineraryTool(ctx, plan.getPlanNo()).block(Duration.ofSeconds(5));
         assertTrue(reply != null && reply.contains("PASSED"));
         assertTrue(reply.contains("降级"));
+    }
+
+    @Test
+    @DisplayName("确定性规划主入口：成功保存 Top 方案并返回 PASSED 列表；候选不足时引导手工兜底")
+    void planItineraryOptionsTool_savesStructuredOptionsOrDegradesToManual() {
+        TravelOrderRespVO order = sampleOrder();
+        TravelSearchFacade searchFacade = mock(TravelSearchFacade.class);
+        ItineraryPlannerEngine plannerEngine = mock(ItineraryPlannerEngine.class);
+        TravelPolicyProvider policyProvider = (uid, topic, city) -> "";
+
+        when(orderService.findByOrderNo("1", order.getOrderNo())).thenReturn(Optional.of(order));
+        SearchCandidateBundle bundle = new SearchCandidateBundle(
+                List.of(), List.of(), List.of(), List.of(),
+                LocalDateTime.now(), LocalDateTime.now().plusMinutes(30));
+        when(searchFacade.searchCandidates(eq("1"), eq(order), eq("ANY"), eq("静安区"), eq(false)))
+                .thenReturn(bundle);
+
+        ItineraryPlanDetail detail = new ItineraryPlanDetail(
+                null, null, null,
+                new BigDecimal("1324"), new BigDecimal("1160"), new BigDecimal("2484"),
+                PricingMode.REALTIME.getCode(), List.of("符合差标"),
+                List.of("偏好加分(2026-12-10): 静安协议酒店 - 近客户"),
+                Map.of(),
+                LocalDateTime.now(McpQueryGuardSupport.CHINA_ZONE).plusMinutes(25));
+        List<ItineraryPlannerEngine.PlannedOption> options = List.of(
+                new ItineraryPlannerEngine.PlannedOption(
+                        "综合推荐", "北京→上海 高铁+酒店 2484元", new BigDecimal("2484"), true, detail));
+        List<EpisodicMemoryRecord> memories = List.of(
+                new EpisodicMemoryRecord(1L, "EPISODIC", "上海", "静安协议酒店", "近客户", 4, null, null, 0.0, "PREFER"));
+        when(plannerEngine.plan(eq(order), any(TravelPolicy.class), eq(bundle), eq(3), eq(memories)))
+                .thenReturn(new ItineraryPlannerEngine.PlanningResult(false, options, List.of()));
+
+        TravelItineraryPlan persisted = TravelItineraryPlan.builder()
+                .planNo("PLN-ENGINE-001")
+                .orderNo(order.getOrderNo())
+                .planSummary("北京→上海 高铁+酒店 2484元")
+                .planDetailJson(detail.toJson())
+                .estimatedAmount(new BigDecimal("2484"))
+                .pricingMode(PricingMode.REALTIME.getCode())
+                .reviewStatus(ItineraryPlanReviewStatus.PASSED.getCode())
+                .selected(0)
+                .build();
+        when(planService.saveEngineGeneratedPlans(eq("1"), eq(order.getOrderNo()), eq(options), eq(null)))
+                .thenReturn(List.of(persisted));
+
+        EpisodicMemoryStore episodicStore = mock(EpisodicMemoryStore.class);
+        when(episodicStore.listActiveByCity(1L, "上海")).thenReturn(memories);
+
+        ItineraryPlanTools tools = new ItineraryPlanTools(
+                planService, orderService, objectiveReviewEngine, model,
+                searchFacade, plannerEngine, policyProvider);
+        ReflectionTestUtils.setField(tools, "episodicMemoryStore", episodicStore);
+        RuntimeContext ctx = RuntimeContext.builder().userId("1").sessionId("s-1").build();
+
+        String reply = tools.planItineraryOptionsTool(ctx, order.getOrderNo(), null, "静安区", null, null);
+        assertTrue(reply.contains("PLN-ENGINE-001"));
+        assertTrue(reply.contains("PASSED"));
+        assertTrue(reply.contains("实时报价"));
+        assertTrue(reply.contains("记忆依据"));
+        verifyNoInteractions(model);
+
+        // 当候选不足触发降级、且情景记忆库异常时仍正常降级不阻塞
+        when(episodicStore.listActiveByCity(1L, "上海")).thenThrow(new RuntimeException("pg down"));
+        when(searchFacade.searchCandidates(eq("1"), eq(order), eq("TRAIN"), eq(null), eq(false)))
+                .thenReturn(bundle);
+        when(plannerEngine.plan(eq(order), any(TravelPolicy.class), eq(bundle), anyInt(), eq(List.of())))
+                .thenReturn(new ItineraryPlannerEngine.PlanningResult(
+                        true, List.of(), List.of("可用实时交通候选不足")));
+        String degraded = tools.planItineraryOptionsTool(ctx, order.getOrderNo(), "TRAIN", null, 2, false);
+        assertTrue(degraded.contains(ItineraryPlanTools.SAVE_ITINERARY_PLAN));
+        assertTrue(degraded.contains("可用实时交通候选不足"));
+    }
+
+    @Test
+    @DisplayName("确定性引擎生成的 REALTIME 方案跳过二次 LLM 主观评估，过期选定给出核价提示")
+    void reviewRealtimePlanSkipsLlm_andSelectExpiredWarnsRepirce() {
+        TravelOrderRespVO order = sampleOrder();
+        LocalDateTime expired = LocalDateTime.now(McpQueryGuardSupport.CHINA_ZONE).minusMinutes(5);
+        TravelItineraryPlan realtimePlan = TravelItineraryPlan.builder()
+                .planNo("PLN-RT-001")
+                .orderNo(order.getOrderNo())
+                .userId(1L)
+                .planSummary("北京前往上海 高铁G1 2晚协议酒店")
+                .estimatedAmount(new BigDecimal("2484"))
+                .pricingMode(PricingMode.REALTIME.getCode())
+                .candidateExpiresAt(expired)
+                .reviewStatus(ItineraryPlanReviewStatus.PASSED.getCode())
+                .selected(1)
+                .build();
+
+        when(planService.findByPlanNo("1", "PLN-RT-001")).thenReturn(Optional.of(realtimePlan));
+        when(orderService.findByOrderNo("1", order.getOrderNo())).thenReturn(Optional.of(order));
+        when(planService.updateReviewResult(eq("1"), eq("PLN-RT-001"), eq(true), any()))
+                .thenReturn(realtimePlan);
+
+        ItineraryPlanTools tools = new ItineraryPlanTools(planService, orderService, objectiveReviewEngine, model);
+        RuntimeContext ctx = RuntimeContext.builder().userId("1").sessionId("s-1").build();
+
+        String reviewReply = tools.reviewItineraryTool(ctx, "PLN-RT-001").block(Duration.ofSeconds(5));
+        assertTrue(reviewReply != null && reviewReply.contains("PASSED"));
+        assertTrue(reviewReply.contains("无需重复主观评审"));
+        verifyNoInteractions(model);
+
+        when(planService.selectPlan("1", "PLN-RT-001")).thenReturn(realtimePlan);
+        String selectReply = tools.selectItineraryPlanTool(ctx, "PLN-RT-001");
+        assertTrue(selectReply.contains("已过有效期"));
     }
 
     private TravelOrderRespVO sampleOrder() {

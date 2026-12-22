@@ -54,6 +54,9 @@ public class EpisodicMemoryTools {
             StringBuilder body = new StringBuilder();
             for (EpisodicMemoryRecord r : hits) {
                 body.append("- [").append(r.memoryType()).append(']');
+                if ("AVOID".equals(r.polarity()) || "PREFER".equals(r.polarity())) {
+                    body.append('[').append(r.polarity()).append(']');
+                }
                 if (StringUtils.hasText(r.city())) {
                     body.append('[').append(r.city()).append(']');
                 }

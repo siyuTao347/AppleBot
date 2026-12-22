@@ -217,12 +217,13 @@ class TravelOrderGuardMiddlewareTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            ItineraryPlanTools.PLAN_ITINERARY_OPTIONS,
             ItineraryPlanTools.SAVE_ITINERARY_PLAN,
             ItineraryPlanTools.REVIEW_ITINERARY,
             ItineraryPlanTools.SELECT_ITINERARY_PLAN,
             ItineraryPlanTools.QUERY_ITINERARY_PLANS
     })
-    @DisplayName("账号停用时行程规划四个工具均拒绝执行")
+    @DisplayName("账号停用时行程规划五个工具均拒绝执行")
     void disabledAccount_isDeniedForEveryItineraryPlanTool(String toolName) {
         stubAccount(UserAgentStatus.STATUS_DISABLED);
 
@@ -233,6 +234,7 @@ class TravelOrderGuardMiddlewareTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            TravelBookingTools.LOAD_SELECTED_PLAN,
             TravelBookingTools.BOOK_TRAVEL,
             TravelBookingTools.CANCEL_BOOKING,
             TravelBookingTools.QUERY_MY_BOOKINGS,
@@ -264,6 +266,42 @@ class TravelOrderGuardMiddlewareTest {
         ToolUseBlock queryBookingsWithoutOrder = toolCall("query-all-bookings", TravelBookingTools.QUERY_MY_BOOKINGS,
                 Map.of());
         ActingInput input = new ActingInput(List.of(queryBookingsWithoutOrder));
+        when(next.apply(input)).thenReturn(Flux.empty());
+
+        assertTrue(run(input).isEmpty());
+        verify(next).apply(input);
+    }
+
+    @Test
+    @DisplayName("确定性规划主入口仅传 order_no 即可放行（可选参数不强制），缺 order_no 拦截")
+    void planItineraryOptionsTool_allowsOptionalParamsOmittedAndRejectsMissingOrderNo() {
+        stubAccount(UserAgentStatus.STATUS_ENABLED);
+        ToolUseBlock missingOrder = toolCall("plan-no-order", ItineraryPlanTools.PLAN_ITINERARY_OPTIONS,
+                Map.of("transport_pref", "TRAIN"));
+        assertDenied(missingOrder, "关联差旅单号");
+        verifyNoInteractions(next);
+
+        ToolUseBlock validPlanCall = toolCall("plan-ok", ItineraryPlanTools.PLAN_ITINERARY_OPTIONS,
+                Map.of("order_no", "TRV-20261205-0001"));
+        ActingInput input = new ActingInput(List.of(validPlanCall));
+        when(next.apply(input)).thenReturn(Flux.empty());
+
+        assertTrue(run(input).isEmpty());
+        verify(next).apply(input);
+    }
+
+    @Test
+    @DisplayName("预订读取已选方案工具仅传 order_no 即可放行（plan_no 可选），缺 order_no 拦截")
+    void loadSelectedItineraryPlanTool_allowsOptionalPlanNoAndRejectsMissingOrderNo() {
+        stubAccount(UserAgentStatus.STATUS_ENABLED);
+        ToolUseBlock missingOrder = toolCall("load-no-order", TravelBookingTools.LOAD_SELECTED_PLAN,
+                Map.of("plan_no", "PLN-1"));
+        assertDenied(missingOrder, "关联差旅单号");
+        verifyNoInteractions(next);
+
+        ToolUseBlock validLoadCall = toolCall("load-ok", TravelBookingTools.LOAD_SELECTED_PLAN,
+                Map.of("order_no", "TRV-20261205-0001"));
+        ActingInput input = new ActingInput(List.of(validLoadCall));
         when(next.apply(input)).thenReturn(Flux.empty());
 
         assertTrue(run(input).isEmpty());

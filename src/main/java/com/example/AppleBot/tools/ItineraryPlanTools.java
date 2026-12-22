@@ -3,11 +3,23 @@ package com.example.AppleBot.tools;
 import com.example.AppleBot.conversation.SessionWorkState;
 import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
+import com.example.AppleBot.entity.record.EpisodicMemoryRecord;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
+import com.example.AppleBot.enums.ItineraryPlanReviewStatus;
+import com.example.AppleBot.enums.PricingMode;
+import com.example.AppleBot.enums.TravelOrderStatus;
+import com.example.AppleBot.memory.EpisodicMemoryStore;
 import com.example.AppleBot.service.TravelItineraryPlanService;
 import com.example.AppleBot.service.TravelOrderService;
+import com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport;
 import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
+import com.example.AppleBot.tools.planner.ItineraryPlannerEngine;
+import com.example.AppleBot.tools.planner.TravelSearchFacade;
+import com.example.AppleBot.tools.planner.model.ItineraryPlanDetail;
+import com.example.AppleBot.tools.planner.model.SearchCandidateBundle;
+import com.example.AppleBot.tools.policy.TravelPolicy;
 import com.example.AppleBot.tools.review.ObjectiveReviewEngine;
+import com.example.AppleBot.tools.spi.TravelPolicyProvider;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.message.Msg;
@@ -24,6 +36,8 @@ import reactor.core.scheduler.Schedulers;
 
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,10 +53,15 @@ public class ItineraryPlanTools {
 
     @Autowired(required = false)
     private SessionWorkStateStore sessionWorkStateStore;
+    @Autowired(required = false)
+    private EpisodicMemoryStore episodicMemoryStore;
+    public static final String PLAN_ITINERARY_OPTIONS = "plan_itinerary_options_tool";
     public static final String SAVE_ITINERARY_PLAN = "save_itinerary_plan_tool";
     public static final String REVIEW_ITINERARY = "review_itinerary_tool";
     public static final String SELECT_ITINERARY_PLAN = "select_itinerary_plan_tool";
     public static final String QUERY_ITINERARY_PLANS = "query_itinerary_plans_tool";
+
+    private static final DateTimeFormatter EXPIRE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private static final Duration REVIEW_TIMEOUT = Duration.ofSeconds(15);
     private static final String ASSESSOR_SYSTEM_PROMPT = """
@@ -70,16 +89,85 @@ public class ItineraryPlanTools {
     private final TravelOrderService travelOrderService;
     private final ObjectiveReviewEngine objectiveReviewEngine;
     private final Model model;
+    private final TravelSearchFacade travelSearchFacade;
+    private final ItineraryPlannerEngine itineraryPlannerEngine;
+    private final TravelPolicyProvider travelPolicyProvider;
 
     public ItineraryPlanTools(
             TravelItineraryPlanService travelItineraryPlanService,
             TravelOrderService travelOrderService,
             ObjectiveReviewEngine objectiveReviewEngine,
-            @Autowired(required = false) Model model) {
+            Model model) {
+        this(travelItineraryPlanService, travelOrderService, objectiveReviewEngine,
+                model, null, null, null);
+    }
+
+    @Autowired
+    public ItineraryPlanTools(
+            TravelItineraryPlanService travelItineraryPlanService,
+            TravelOrderService travelOrderService,
+            ObjectiveReviewEngine objectiveReviewEngine,
+            @Autowired(required = false) Model model,
+            @Autowired(required = false) TravelSearchFacade travelSearchFacade,
+            @Autowired(required = false) ItineraryPlannerEngine itineraryPlannerEngine,
+            @Autowired(required = false) TravelPolicyProvider travelPolicyProvider) {
         this.travelItineraryPlanService = travelItineraryPlanService;
         this.travelOrderService = travelOrderService;
         this.objectiveReviewEngine = objectiveReviewEngine;
         this.model = model;
+        this.travelSearchFacade = travelSearchFacade;
+        this.itineraryPlannerEngine = itineraryPlannerEngine;
+        this.travelPolicyProvider = travelPolicyProvider;
+    }
+
+    @Tool(name = PLAN_ITINERARY_OPTIONS, description = "优先使用！基于关联差旅单实时检索高铁/航班与酒店候选，在 Java 引擎内完成企业差标过滤、往返交通+酒店精确算价与排序，并持久化最多 3 套结构化行程方案（合规方案自动置为 PASSED）。仅当实时查询通道全部不可用时再退回 save_itinerary_plan_tool。")
+    public String planItineraryOptionsTool(
+            RuntimeContext ctx,
+            @ToolParam(name = "order_no", description = "关联差旅单号，如：TRV-20261128-0001") String orderNo,
+            @ToolParam(name = "transport_pref", required = false, description = "可选，交通偏好：FLIGHT（仅机票）、TRAIN（仅火车/高铁）或 ANY（不限，默认）") String transportPref,
+            @ToolParam(name = "hotel_area_hint", required = false, description = "可选，酒店偏好商圈或区域关键词（如：静安区、南山科技园）") String hotelAreaHint,
+            @ToolParam(name = "max_options", required = false, description = "可选，返回候选方案数量（1～5，默认 3）") Integer maxOptions,
+            @ToolParam(name = "force_refresh", required = false, description = "可选，是否忽略 30 分钟候选缓存强制重查，默认 false") Boolean forceRefresh) {
+        if (hasNoUserIdentity(ctx)) {
+            return "无法识别当前用户身份，请重新发起会话后再试";
+        }
+        if (!StringUtils.hasText(orderNo)) {
+            return "差旅单号不能为空，请先提供有效的 order_no";
+        }
+        if (travelSearchFacade == null || itineraryPlannerEngine == null) {
+            return "确定性行程规划引擎尚未启用，请改用 " + SAVE_ITINERARY_PLAN + " 制定并保存方案。";
+        }
+        String userId = ctx.getUserId();
+        String normalizedOrderNo = orderNo.trim();
+        TravelOrderRespVO order = travelOrderService.findByOrderNo(userId, normalizedOrderNo).orElse(null);
+        if (order == null) {
+            return "规划行程失败：未找到差旅单 " + normalizedOrderNo;
+        }
+        if (TravelOrderStatus.CANCELLED.matches(order.getStatus())) {
+            return "规划行程失败：差旅单 " + normalizedOrderNo + " 已取消，无法规划方案";
+        }
+
+        TravelPolicy policy = resolvePolicy(userId, order.getDestCity());
+        String pref = StringUtils.hasText(transportPref) ? transportPref.trim().toUpperCase() : "ANY";
+        int limit = maxOptions != null ? maxOptions : 3;
+
+        SearchCandidateBundle bundle = travelSearchFacade.searchCandidates(
+                userId, order, pref, hotelAreaHint, Boolean.TRUE.equals(forceRefresh));
+        List<EpisodicMemoryRecord> cityMemories = loadCityEpisodicMemories(userId, order.getDestCity());
+        ItineraryPlannerEngine.PlanningResult result =
+                itineraryPlannerEngine.plan(order, policy, bundle, limit, cityMemories);
+
+        if (result.degradedToManual() || result.options().isEmpty()) {
+            String notes = result.notes().isEmpty() ? "实时交通候选不足" : String.join("；", result.notes());
+            return "暂未能通过实时票务生成确定性方案（原因：" + notes + "）。"
+                    + "请向用户说明原因，或先使用 " + SAVE_ITINERARY_PLAN + " 与 " + REVIEW_ITINERARY + " 生成预估兜底方案。";
+        }
+
+        String extraNote = result.notes().isEmpty() ? null : String.join("；", result.notes());
+        List<TravelItineraryPlan> savedPlans = travelItineraryPlanService.saveEngineGeneratedPlans(
+                userId, normalizedOrderNo, result.options(), extraNote);
+        syncOrderToWorkState(ctx, normalizedOrderNo);
+        return formatEnginePlanOutput(order, savedPlans, result.notes());
     }
 
     @Tool(name = SAVE_ITINERARY_PLAN, description = "保存一套候选差旅行程规划方案到数据库并返回方案编号（plan_no，初始审核状态为 PENDING）。要求关联的差旅单存在且未取消；保存后须立即调用 review_itinerary_tool 完成审核，未审核方案不可选定。")
@@ -130,9 +218,14 @@ public class ItineraryPlanTools {
         return Mono.fromCallable(() -> loadPlanAndOrder(userId, normalizedPlanNo))
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(pair -> {
+                    TravelPolicy policy = resolvePolicy(userId, pair.order().getDestCity());
                     Mono<ObjectiveReviewEngine.ObjectiveReviewResult> objMono =
-                            Mono.fromCallable(() -> objectiveReviewEngine.review(pair.order(), pair.plan()));
-                    Mono<String> subjMono = assessSubjectively(pair.order(), pair.plan());
+                            Mono.fromCallable(() -> objectiveReviewEngine.review(pair.order(), pair.plan(), policy));
+                    boolean engineSized = PricingMode.REALTIME.matches(pair.plan().getPricingMode())
+                            || PricingMode.PARTIAL_ESTIMATE.matches(pair.plan().getPricingMode());
+                    Mono<String> subjMono = engineSized
+                            ? Mono.just("结论：推荐\n已由确定性规划引擎完成实时算价、作息时段与差标核算，无需重复主观评审")
+                            : assessSubjectively(pair.order(), pair.plan());
 
                     return Mono.zip(objMono, subjMono)
                             .flatMap(tuple -> persistAndFormatReview(userId, pair.plan(), tuple.getT1(), tuple.getT2()));
@@ -156,7 +249,8 @@ public class ItineraryPlanTools {
             return "已选定行程方案 " + selected.getPlanNo()
                     + "（关联差旅单 " + selected.getOrderNo()
                     + "，预估费用 " + selected.getEstimatedAmount().stripTrailingZeros().toPlainString()
-                    + " 元），后续可委派预订助手办理出票与订房。";
+                    + " 元）" + buildValiditySuffix(selected)
+                    + "，后续可委派预订助手办理出票与订房。";
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "选定行程方案失败：" + e.getMessage();
         }
@@ -258,15 +352,118 @@ public class ItineraryPlanTools {
 
     private String formatPlanLine(TravelItineraryPlan plan) {
         String selectedFlag = Integer.valueOf(1).equals(plan.getSelected()) ? "（已选定）" : "";
+        String pricingLabel = StringUtils.hasText(plan.getPricingMode())
+                ? " | 定价：" + PricingMode.resolveLabel(plan.getPricingMode())
+                : "";
+        String memoryNote = extractMemoryNote(plan);
         return "- 方案 " + plan.getPlanNo() + selectedFlag
                 + " | 状态：" + plan.getReviewStatus()
-                + " | 预估费用：" + plan.getEstimatedAmount().stripTrailingZeros().toPlainString() + " 元"
+                + pricingLabel
+                + " | 总费用：" + plan.getEstimatedAmount().stripTrailingZeros().toPlainString() + " 元"
                 + " | 详情：" + plan.getPlanSummary()
-                + (StringUtils.hasText(plan.getReviewComment()) ? " | 审核意见：" + plan.getReviewComment() : "");
+                + (StringUtils.hasText(plan.getReviewComment()) ? " | 审核意见：" + plan.getReviewComment() : "")
+                + memoryNote;
+    }
+
+    private List<EpisodicMemoryRecord> loadCityEpisodicMemories(String userId, String destCity) {
+        if (episodicMemoryStore == null || !StringUtils.hasText(destCity)) {
+            return List.of();
+        }
+        try {
+            long uid = Long.parseLong(userId.trim());
+            return episodicMemoryStore.listActiveByCity(uid, destCity);
+        } catch (Exception e) {
+            log.warn("读取目的地情景记忆失败，降级忽略记忆加权: userId={}, city={}, err={}",
+                    userId, destCity, e.getMessage());
+            return List.of();
+        }
+    }
+
+    private String extractMemoryNote(TravelItineraryPlan plan) {
+        if (!StringUtils.hasText(plan.getPlanDetailJson())) {
+            return "";
+        }
+        try {
+            ItineraryPlanDetail detail = ItineraryPlanDetail.fromJson(plan.getPlanDetailJson());
+            if (detail != null && detail.memoryHits() != null && !detail.memoryHits().isEmpty()) {
+                return " | 记忆依据：" + String.join("；", detail.memoryHits());
+            }
+        } catch (IllegalStateException ignored) {
+            // 仅作展示补充
+        }
+        return "";
+    }
+
+    private String formatEnginePlanOutput(
+            TravelOrderRespVO order, List<TravelItineraryPlan> plans, List<String> notes) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("已为差旅单 ").append(order.getOrderNo())
+                .append("（").append(order.getOriginCity()).append(" -> ").append(order.getDestCity())
+                .append("，").append(order.getStartDate())
+                .append(order.getEndDate() != null ? " 至 " + order.getEndDate() : "")
+                .append("）生成 ").append(plans.size()).append(" 套结构化行程方案：\n");
+        boolean hasPassed = false;
+        for (TravelItineraryPlan plan : plans) {
+            if (ItineraryPlanReviewStatus.PASSED.matches(plan.getReviewStatus())) {
+                hasPassed = true;
+            }
+            sb.append(formatPlanLine(plan)).append('\n');
+        }
+        if (notes != null && !notes.isEmpty()) {
+            sb.append("说明：").append(String.join("；", notes)).append('\n');
+        }
+        if (hasPassed) {
+            sb.append("请优先通过 ask_user 向用户展示上述 PASSED 方案供选择，待用户确认后再调用 ")
+                    .append(SELECT_ITINERARY_PLAN).append(" 锁定方案。");
+        } else {
+            sb.append("注意：当前候选项均未通过差旅标准校验，暂不可选定，请提示用户申请特批或调整出行日期。");
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    private TravelPolicy resolvePolicy(String userId, String destCity) {
+        if (travelPolicyProvider != null) {
+            TravelPolicy resolved = travelPolicyProvider.resolvePolicy(userId, destCity);
+            if (resolved != null) {
+                return resolved;
+            }
+        }
+        return TravelPolicy.defaultForCity(destCity);
+    }
+
+    private String buildValiditySuffix(TravelItineraryPlan plan) {
+        if (PricingMode.PARTIAL_ESTIMATE.matches(plan.getPricingMode())) {
+            return "（注意：住宿费用为城市差标参考估算，下单前须实时核实酒店房价）";
+        }
+        LocalDateTime expiresAt = plan.getCandidateExpiresAt();
+        if (expiresAt == null && StringUtils.hasText(plan.getPlanDetailJson())) {
+            try {
+                ItineraryPlanDetail detail = ItineraryPlanDetail.fromJson(plan.getPlanDetailJson());
+                expiresAt = detail != null ? detail.candidateExpiresAt() : null;
+            } catch (IllegalStateException ignored) {
+                // 仅作展示后缀补充，明细解析失败不阻断选定主流程
+            }
+        }
+        if (expiresAt == null) {
+            return "";
+        }
+        if (!expiresAt.isAfter(LocalDateTime.now(McpQueryGuardSupport.CHINA_ZONE))) {
+            return "（注意：该方案实时候选报价已过有效期，预订前须刷新核价）";
+        }
+        return "（实时报价有效至 " + expiresAt.format(EXPIRE_FMT) + "）";
     }
 
     private boolean hasNoUserIdentity(RuntimeContext ctx) {
         return ctx == null || !StringUtils.hasText(ctx.getUserId());
+    }
+
+    private void syncOrderToWorkState(RuntimeContext ctx, String orderNo) {
+        if (sessionWorkStateStore == null || !StringUtils.hasText(orderNo)) {
+            return;
+        }
+        Map<String, String> patch = new HashMap<>();
+        patch.put(SessionWorkState.KEY_ORDER_NO, orderNo);
+        sessionWorkStateStore.mergeFromContext(ctx, patch);
     }
     private void syncPlanToWorkState(RuntimeContext ctx, TravelItineraryPlan plan) {
         if (sessionWorkStateStore == null || plan == null) {

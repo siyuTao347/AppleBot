@@ -37,8 +37,17 @@ public class TravelItineraryPlan {
     /** 方案详情（交通/酒店/时间安排） */
     private String planSummary;
 
+    /** 结构化行程明细 JSON */
+    private String planDetailJson;
+
     /** 预估总费用（元） */
     private BigDecimal estimatedAmount;
+
+    /** 定价模式：REALTIME / PARTIAL_ESTIMATE / ESTIMATED */
+    private String pricingMode;
+
+    /** 实时候选报价有效截止时间 */
+    private LocalDateTime candidateExpiresAt;
 
     /** 审核状态：PENDING-待审，PASSED-通过，REJECTED-驳回 */
     private String reviewStatus;

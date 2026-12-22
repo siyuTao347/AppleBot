@@ -33,6 +33,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,13 +54,18 @@ import java.util.stream.Collectors;
  * 外部查询类 MCP（12306 / fli 机票 / stays 酒店等）共用的 Redis 防抖、限流、分布式熔断与校验支撑组件。
  */
 @Slf4j
-final class McpQueryGuardSupport {
+public final class McpQueryGuardSupport {
 
-    record PartitionResult(List<ToolUseBlock> allowed, List<Flux<AgentEvent>> rejected) {}
+    public static final ZoneId CHINA_ZONE = ZoneId.of("Asia/Shanghai");
 
-    record DateCheck(LocalDate date, Optional<String> error) {
-        static DateCheck ok(LocalDate date) { return new DateCheck(date, Optional.empty()); }
-        static DateCheck fail(String msg) { return new DateCheck(null, Optional.of(msg)); }
+    private final String globalRateLimitKey;
+    private final long globalRateLimitPerMinute;
+
+    public record PartitionResult(List<ToolUseBlock> allowed, List<Flux<AgentEvent>> rejected) {}
+
+    public record DateCheck(LocalDate date, Optional<String> error) {
+        public static DateCheck ok(LocalDate date) { return new DateCheck(date, Optional.empty()); }
+        public static DateCheck fail(String msg) { return new DateCheck(null, Optional.of(msg)); }
     }
 
     private static final int MAX_SOFT_FAILURE_SNIPPET_CHARS = 512;
@@ -92,7 +98,9 @@ final class McpQueryGuardSupport {
             int circuitFailureThreshold,
             Duration circuitOpenDuration,
             Set<String> uppercaseArgKeys,
-            Set<String> commaSortedArgKeys) {
+            Set<String> commaSortedArgKeys,
+            String globalRateLimitKey,
+            long globalRateLimitPerMinute) {
         this.redissonClient = redissonClient;
         this.label = label;
         this.guardedTools = Set.copyOf(guardedTools);
@@ -104,6 +112,61 @@ final class McpQueryGuardSupport {
         this.circuitOpenDuration = circuitOpenDuration;
         this.uppercaseArgKeys = Set.copyOf(uppercaseArgKeys);
         this.commaSortedArgKeys = Set.copyOf(commaSortedArgKeys);
+        this.globalRateLimitKey = globalRateLimitKey;
+        this.globalRateLimitPerMinute = globalRateLimitPerMinute;
+    }
+
+    public static McpQueryGuardSupport forTrain(RedissonClient redissonClient) {
+        return new McpQueryGuardSupport(
+                redissonClient,
+                "12306",
+                Set.of("get-tickets", "get-interline-tickets", "get-train-route-stations",
+                        "get-station-code-by-names", "get-station-code-of-citys",
+                        "get-stations-code-in-city", "get-station-by-telecode", "get-current-date"),
+                "applebot:mcp:12306:dedupe:",
+                Duration.ofSeconds(30),
+                "applebot:mcp:12306:cb:failures",
+                "applebot:mcp:12306:cb:open",
+                3,
+                Duration.ofSeconds(60),
+                Set.of("fromStation", "toStation", "middleStation"),
+                Set.of(),
+                null,
+                0L);
+    }
+
+    public static McpQueryGuardSupport forFlight(RedissonClient redissonClient) {
+        return new McpQueryGuardSupport(
+                redissonClient,
+                "fli 机票",
+                Set.of("search_flights", "search_dates", "search_explore"),
+                "applebot:mcp:flight:dedupe:",
+                Duration.ofSeconds(30),
+                "applebot:mcp:flight:cb:failures",
+                "applebot:mcp:flight:cb:open",
+                3,
+                Duration.ofSeconds(60),
+                Set.of("cabin_class", "seat_type", "seatType", "currency"),
+                Set.of("origin", "destination"),
+                "applebot:mcp:flight:rate:global",
+                20L);
+    }
+
+    public static McpQueryGuardSupport forStays(RedissonClient redissonClient) {
+        return new McpQueryGuardSupport(
+                redissonClient,
+                "stays 酒店",
+                Set.of("search_hotels", "get_hotel_details", "search_hotels_with_details"),
+                "applebot:mcp:stays:dedupe:",
+                Duration.ofSeconds(30),
+                "applebot:mcp:stays:cb:failures",
+                "applebot:mcp:stays:cb:open",
+                3,
+                Duration.ofSeconds(60),
+                Set.of("currency", "property_type", "sort_by"),
+                Set.of(),
+                "applebot:mcp:stays:rate:global",
+                20L);
     }
 
     Flux<AgentEvent> emitCalls(
@@ -165,7 +228,10 @@ final class McpQueryGuardSupport {
                 });
     }
 
-    boolean isCircuitOpen() {
+    public boolean isCircuitOpen() {
+        if (redissonClient == null) {
+            return false;
+        }
         try {
             return redissonClient.getBucket(circuitOpenKey, StringCodec.INSTANCE).isExists();
         } catch (Exception e) {
@@ -175,6 +241,9 @@ final class McpQueryGuardSupport {
     }
 
     boolean isDuplicateQuery(RuntimeContext ctx, ToolUseBlock call) {
+        if (redissonClient == null) {
+            return false;
+        }
         String userId = ctx != null && StringUtils.hasText(ctx.getUserId())
                 ? ctx.getUserId().trim() : "anonymous";
         String sessionId = ctx != null && StringUtils.hasText(ctx.getSessionId())
@@ -226,11 +295,36 @@ final class McpQueryGuardSupport {
                 .subscribe();
     }
 
-    private static boolean isSoftFailure(String snippet) {
+    public static boolean isSoftFailure(String snippet) {
         return StringUtils.hasText(snippet) && SOFT_FAILURE_PATTERN.matcher(snippet).find();
     }
 
-    boolean isGlobalRateLimited(String rateLimitKey, long maxPerMinute) {
+    /** Java 侧直调 MCP 拿到结果后同步刷新分布式熔断状态（含软错误检测）。 */
+    public void recordDirectOutcome(boolean isError, String responseText) {
+        if (redissonClient == null) {
+            return;
+        }
+        String snippet = "";
+        if (StringUtils.hasText(responseText)) {
+            snippet = responseText.substring(0, Math.min(responseText.length(), MAX_SOFT_FAILURE_SNIPPET_CHARS));
+        }
+        ToolResultState effectiveState = (isError || isSoftFailure(snippet))
+                ? ToolResultState.ERROR
+                : ToolResultState.SUCCESS;
+        updateCircuitCounter(effectiveState);
+    }
+
+    public boolean tryAcquireGlobalRateLimit() {
+        if (!StringUtils.hasText(globalRateLimitKey) || globalRateLimitPerMinute <= 0) {
+            return false;
+        }
+        return isGlobalRateLimited(globalRateLimitKey, globalRateLimitPerMinute);
+    }
+
+    public boolean isGlobalRateLimited(String rateLimitKey, long maxPerMinute) {
+        if (redissonClient == null) {
+            return false;
+        }
         try {
             RRateLimiter limiter = redissonClient.getRateLimiter(rateLimitKey);
             limiter.trySetRate(RateType.OVERALL, maxPerMinute, 1L, RateIntervalUnit.MINUTES);
@@ -241,7 +335,7 @@ final class McpQueryGuardSupport {
         }
     }
 
-    static DateCheck parseWindowDate(
+    public static DateCheck parseWindowDate(
             Object raw, String field, LocalDate today, LocalDate maxDate, String prefix, int maxAdvanceDays) {
         String text = textOf(raw);
         LocalDate date;
@@ -257,7 +351,7 @@ final class McpQueryGuardSupport {
         return DateCheck.ok(date);
     }
 
-    static String firstNonBlank(Map<String, Object> args, List<String> keys) {
+    public static String firstNonBlank(Map<String, Object> args, List<String> keys) {
         for (String key : keys) {
             String value = textOf(args.get(key));
             if (StringUtils.hasText(value)) {
@@ -267,11 +361,11 @@ final class McpQueryGuardSupport {
         return "";
     }
 
-    static String textOf(Object value) {
+    public static String textOf(Object value) {
         return value == null ? "" : value.toString().trim();
     }
 
-    private String hashArgs(Map<String, Object> args) {
+    public String hashArgs(Map<String, Object> args) {
         TreeMap<String, String> normalized = new TreeMap<>();
         if (args != null) {
             for (Map.Entry<String, Object> entry : args.entrySet()) {
@@ -306,6 +400,9 @@ final class McpQueryGuardSupport {
     }
 
     private void updateCircuitCounter(ToolResultState state) {
+        if (redissonClient == null) {
+            return;
+        }
         try {
             RAtomicLong failures = redissonClient.getAtomicLong(circuitFailKey);
             if (state == ToolResultState.ERROR) {

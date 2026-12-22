@@ -9,7 +9,10 @@
         <result column="order_no" property="orderNo"/>
         <result column="user_id" property="userId"/>
         <result column="plan_summary" property="planSummary"/>
+        <result column="plan_detail_json" property="planDetailJson"/>
         <result column="estimated_amount" property="estimatedAmount"/>
+        <result column="pricing_mode" property="pricingMode"/>
+        <result column="candidate_expires_at" property="candidateExpiresAt"/>
         <result column="review_status" property="reviewStatus"/>
         <result column="review_comment" property="reviewComment"/>
         <result column="selected" property="selected"/>
@@ -18,7 +21,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, plan_no, order_no, user_id, plan_summary, estimated_amount, review_status, review_comment, selected, created_at, updated_at
+        id, plan_no, order_no, user_id, plan_summary, plan_detail_json, estimated_amount, pricing_mode, candidate_expires_at, review_status, review_comment, selected, created_at, updated_at
     </sql>
 
 </mapper>

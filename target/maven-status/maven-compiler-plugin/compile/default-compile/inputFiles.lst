@@ -12,6 +12,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/ConversationProperties.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/PgVectorConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/RedissonConfig.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/RolePromptMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/SubAgentConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/FlightMcpConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/McpConfigSupport.java
@@ -40,6 +41,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/PendingInteraction.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/RenderedReply.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/SubagentSpec.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/TravelPolicy.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/vo/TravelOrderRespVO.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/AskUserUiType.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/BotChannelEnum.java
@@ -54,6 +56,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/FeishuReplyText.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/FeishuToastType.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/ItineraryPlanReviewStatus.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/PricingMode.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelBookingStatus.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelBookingType.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/TravelIntentEnum.java
@@ -113,6 +116,15 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelAccessService.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddleware.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/ItineraryPlannerEngine.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/SearchCandidateStore.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/SearchResultConverter.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/TravelSearchFacade.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/model/HotelCandidate.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/model/ItineraryPlanDetail.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/model/SearchCandidateBundle.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/planner/model/TransportCandidate.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/policy/TravelPolicy.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/review/ObjectiveReviewEngine.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/spi/BookingProviderGateway.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/spi/SubagentToolkitPlugin.java
