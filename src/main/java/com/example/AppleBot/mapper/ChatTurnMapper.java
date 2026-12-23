@@ -11,6 +11,16 @@ import java.util.List;
 @Mapper
 public interface ChatTurnMapper extends BaseMapper<ChatTurn> {
     @Select("""
+            SELECT id, LEFT(question, #{chars}) AS question, LEFT(answer, #{chars}) AS answer
+            FROM chat_turn
+            WHERE user_id = #{userId} AND session_id = #{sessionId}
+              AND status = 'COMPLETED' AND id > #{after}
+            ORDER BY id LIMIT #{limit}
+            """)
+    List<ChatTurn> selectPendingTurns(@Param("userId") Long userId, @Param("sessionId") String sessionId,
+                                      @Param("after") long after, @Param("chars") int chars, @Param("limit") int limit);
+
+    @Select("""
             SELECT t.id, LEFT(t.question, #{chars}) AS question, LEFT(t.answer, #{chars}) AS answer
             FROM chat_summary_segment s JOIN chat_turn t
               ON t.user_id = s.user_id AND t.session_id = s.session_id

@@ -7,6 +7,7 @@ import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.intention.middle.IntentRoutingMiddleWare;
 import com.example.AppleBot.service.impl.TravelOrderServiceImpl;
 import com.example.AppleBot.tools.AskUserTool;
+import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
 import com.example.AppleBot.tools.TravelOrderTools;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lark.oapi.Client;
@@ -70,6 +71,7 @@ public class FeishuCardRenderer {
         String lastFlushedText = "";
         long lastPushMs = 0L;
         boolean failed = false;
+        boolean rejected = false;
         Map<String, StringBuilder> draftToolResults = new LinkedHashMap<>();
         Map<String, StringBuilder> todoToolResults = new LinkedHashMap<>();
         Map<String, ChildAgentSession> childSessionsBySource = new LinkedHashMap<>();
@@ -175,6 +177,8 @@ public class FeishuCardRenderer {
                     if (StringUtils.hasText(result.getSource())) {
                         continue;
                     }
+                    var metadata = result.getResult().getMetadata();
+                    rejected |= metadata != null && Boolean.TRUE.equals(metadata.get(PromptInjectionGuardMiddleware.REJECTED));
                     String finalContent = result.getResult().getTextContent();
                     if (finalContent != null && !finalContent.isEmpty() && fullText.isEmpty()) {
                         fullText.append(finalContent);
@@ -229,7 +233,7 @@ public class FeishuCardRenderer {
                 TravelOrderServiceImpl.extractOrderNo(resultText.toString()).ifPresent(orderNos::add);
             }
         }
-        ChatTurnStatus status = resolveTurnStatus(interrupted, failed, pendingHitl);
+        ChatTurnStatus status = rejected ? ChatTurnStatus.REJECTED : resolveTurnStatus(interrupted, failed, pendingHitl);
         String replyText = fullText.isEmpty() ? resolveFallbackText(pendingHitl) : fullText.toString();
         return new RenderedReply(replyText, status, List.copyOf(orderNos), pendingHitl);
     }

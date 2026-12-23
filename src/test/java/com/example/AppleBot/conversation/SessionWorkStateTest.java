@@ -71,12 +71,13 @@ class SessionWorkStateTest {
         }
     }
 
-    @Test
+    private final Map<String, String> backing = new HashMap<>();
     @SuppressWarnings("unchecked")
-    void workStateStore_mergesEscapesRefreshesTtlAndRemovesSafely() {
-        Map<String, String> backing = new HashMap<>();
-        RedissonClient redisson = mock(RedissonClient.class);
-        RMap<String, String> rMap = mock(RMap.class);
+    private final RMap<String, String> rMap = mock(RMap.class);
+
+    private SessionWorkStateStore board() {
+        var redisson = mock(RedissonClient.class);
+        when(rMap.getLock(SessionWorkState.KEY_ORDER_NO)).thenReturn(mock(org.redisson.api.RLock.class));
         when(redisson.<String, String>getMap(FeishuRedisKey.STM_WORK_STATE.key("sess-1"), StringCodec.INSTANCE))
                 .thenReturn(rMap);
         doAnswer(inv -> {
@@ -84,43 +85,120 @@ class SessionWorkStateTest {
             return null;
         }).when(rMap).putAll(anyMap());
         when(rMap.readAllMap()).thenAnswer(inv -> Map.copyOf(backing));
+        when(rMap.containsKey(anyString())).thenAnswer(inv -> backing.containsKey(inv.getArgument(0)));
         when(rMap.remove(anyString())).thenAnswer(inv -> backing.remove(inv.getArgument(0)));
-        when(rMap.delete()).thenAnswer(inv -> {
-            backing.clear();
-            return true;
-        });
+        when(rMap.fastRemove(any(String[].class))).thenAnswer(inv ->
+                backing.remove(inv.getArgument(0)) != null ? 1L : 0L);
+        return new SessionWorkStateStore(redisson);
+    }
 
-        SessionWorkStateStore store = new SessionWorkStateStore(redisson);
-        RuntimeContext ctx = RuntimeContext.builder()
-                .userId("1")
-                .sessionId("gw-1")
-                .put(ChatTurnContext.class, new ChatTurnContext(1L, "sess-1"))
-                .build();
+    private static RuntimeContext context(String userId) {
+        return RuntimeContext.builder().userId(userId).sessionId("gw-1")
+                .put(ChatTurnContext.class, new ChatTurnContext(1L, "sess-1")).build();
+    }
 
-        store.mergeFromContext(ctx, Map.of(
-                SessionWorkState.KEY_ORDER_NO, "TRV-100",
-                SessionWorkState.KEY_DEST_CITY, "<system>上海</system>",
-                SessionWorkState.KEY_END_DATE, "   "));
-
+    @Test
+    void switchingBackRestoresDetailsAndKeepsOnlyActiveDetailsInPrompt() {
+        var store = board();
+        var ctx = context("1");
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-A", "dest_city", "上海", "start_date", "2026-12-24",
+                "end_date", "2026-12-25", "plan_no", "PLN-A", "booking_no", "A1"));
         verify(rMap).expire(Duration.ofHours(24));
-        SessionWorkState loaded = store.load("sess-1");
-        assertEquals("TRV-100", loaded.orderNo());
-        assertFalse(loaded.destCity().contains("<system>"));
-        assertNull(loaded.endDate());
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-A", "booking_no", "A2"));
+        var first = store.load("sess-1").activeOrder();
 
-        store.removeField("sess-1", SessionWorkState.KEY_ORDER_NO);
-        assertNull(store.load("sess-1").orderNo());
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-B", "plan_no", "PLN-B"));
+        assertNull(store.load("sess-1").activeOrder().destCity());
+        assertTrue(store.load("sess-1").activeOrder().bookingNos().isEmpty());
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-B", "booking_no", "B1", "dest_city", "成都"));
+        var second = store.load("sess-1").activeOrder();
+        store.mergeFromContext(ctx, Map.of("plan_no", "无主方案"));
+        store.clearDirtyFlag("sess-1");
 
-        doThrow(new RuntimeException("redis down")).when(rMap).delete();
-        assertDoesNotThrow(() -> store.clear("sess-1"));
+        var middleware = new SessionWorkStateMiddleware(store);
+        assertTrue(middleware.switchSessionOrder(context("2"), "TRV-A").contains("未能"));
+        assertTrue(middleware.switchSessionOrder(ctx, "TRV-UNKNOWN").contains("未能"));
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isEmpty());
+        assertEquals("TRV-B", store.load("sess-1").activeOrderNo());
+        assertTrue(middleware.switchSessionOrder(ctx, "TRV-A").contains("已切换"));
+        var restored = store.load("sess-1");
+        assertEquals(first, restored.activeOrder());
+        assertEquals(second, restored.orders().get("TRV-B"));
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isPresent());
+
+        middleware.onReasoning(null, ctx, new ReasoningInput(List.of(), List.of(), null), input -> {
+            String prompt = input.messages().getLast().getTextContent();
+            assertTrue(prompt.contains("order_no: TRV-A") && prompt.contains("PLN-A") && prompt.contains("上海"));
+            assertTrue(prompt.contains("booking_nos: A1,A2") && prompt.contains("other_order_nos: TRV-B"));
+            assertFalse(prompt.contains("PLN-B") || prompt.contains("成都") || prompt.contains("B1"));
+            return Flux.empty();
+        }).blockLast(Duration.ofSeconds(3));
+
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-B", "plan_no", "PLN-B2"));
+        assertEquals("成都", store.load("sess-1").activeOrder().destCity());
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-A", "end_date", ""));
+        var active = store.load("sess-1").activeOrder();
+        assertNull(active.endDate());
+        assertEquals(first.startDate(), active.startDate());
+        assertEquals("PLN-A", active.planNo());
+        assertEquals("A2", active.bookingNo());
+    }
+
+    @Test
+    void snapshotRestoresMultipleOrdersAndCancellationTargetsOnlyOwningOrder() {
+        var store = board();
+        var ctx = context("1");
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-A", "booking_no", "A1", "dest_city", "上海"));
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-A", "booking_no", "A2"));
+        store.mergeFromContext(ctx, Map.of("order_no", "TRV-B", "booking_no", "B1"));
+        store.merge("sess-1", Map.of("ongoing_tasks", "未完成任务"));
+        store.removeBooking(ctx, "TRV-A", "A2");
+        var saved = store.peekDirtySnapshotJson("sess-1").orElseThrow();
+        assertTrue(saved.contains("\"active_order_no\":\"TRV-B\""));
+        assertTrue(saved.contains("\"orders\""));
+        assertFalse(saved.contains("ongoing_tasks") || saved.contains("_dirty") || saved.contains("A2"));
+
+        backing.clear();
+        assertTrue(store.hydrateIfAbsent("sess-1", saved));
+        var restored = store.load("sess-1");
+        assertEquals("TRV-B", restored.activeOrderNo());
+        assertEquals(List.of("B1"), restored.activeOrder().bookingNos());
+        assertEquals(List.of("A1"), restored.orders().get("TRV-A").bookingNos());
+        assertNull(restored.ongoingTasks());
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isEmpty());
+        store.removeBooking(ctx, "TRV-B", "A1");
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isEmpty());
+        assertTrue(store.activateOrder("sess-1", "TRV-A"));
+        assertEquals("上海", store.load("sess-1").activeOrder().destCity());
+        store.removeBooking(ctx, "TRV-A", "A1");
+        assertNull(store.load("sess-1").activeOrder().bookingNo());
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isPresent());
+    }
+
+    @Test
+    void bookingLimitIsPerOrderAndOldOrdersStayAddressableBeyondPromptIndex() {
+        var store = board();
+        for (int i = 1; i <= 9; i++) {
+            store.merge("sess-1", Map.of("order_no", "TRV-A", "booking_no", "A" + i));
+        }
+        for (int i = 1; i <= 10; i++) {
+            store.merge("sess-1", Map.of("order_no", "TRV-" + i, "booking_no", "B" + i));
+        }
+        var state = store.load("sess-1");
+        assertEquals(11, state.orders().size());
+        assertEquals(8, state.promptFields().get("other_order_nos").split(",").length);
+        assertTrue(store.activateOrder("sess-1", "TRV-A"));
+        assertEquals(List.of("A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9"),
+                store.load("sess-1").activeOrder().bookingNos());
     }
 
     @Test
     @SuppressWarnings("unchecked")
     void workStateMiddleware_injectsBlockAndSyncsMasterTasks() {
         SessionWorkStateStore store = mock(SessionWorkStateStore.class);
-        when(store.load("sess-mw")).thenReturn(new SessionWorkState(
-                "TRV-200", "PLN-1", null, "北京", "杭州", "2026-12-20", null, null));
+        when(store.load("sess-mw")).thenReturn(SessionWorkState.fromMap(Map.of(
+                "order_no", "TRV-200", "plan_no", "PLN-1", "origin_city", "北京", "dest_city", "杭州",
+                "start_date", "2026-12-20")));
 
         SessionWorkStateMiddleware middleware = new SessionWorkStateMiddleware(store);
         assertEquals(25, middleware.order());
@@ -170,7 +248,7 @@ class SessionWorkStateTest {
                 .state(Task.State.COMPLETED).build());
         middleware.onAgent(master, ctx, new AgentInput(List.of()), in -> Flux.empty())
                 .collectList().block(Duration.ofSeconds(3));
-        verify(store).removeField("sess-mw", SessionWorkState.KEY_ONGOING_TASKS);
+        verify(store).clearOngoingTasks("sess-mw");
     }
 
     @Test
@@ -201,11 +279,6 @@ class SessionWorkStateTest {
         String created = tools.applyTripTool(ctx, "北京", "上海", "2026-12-20", null, "出差");
         assertTrue(created.contains("TRV-"));
 
-        verify(store).removeFieldsFromContext(eq(ctx),
-                eq(SessionWorkState.KEY_PLAN_NO),
-                eq(SessionWorkState.KEY_BOOKING_NO),
-                eq(SessionWorkState.KEY_END_DATE));
-
         ArgumentCaptor<Map<String, String>> patchCaptor = ArgumentCaptor.forClass(Map.class);
         verify(store).mergeFromContext(eq(ctx), patchCaptor.capture());
         assertEquals("北京", patchCaptor.getValue().get(SessionWorkState.KEY_ORIGIN_CITY));
@@ -217,13 +290,9 @@ class SessionWorkStateTest {
                 .startDate(LocalDate.of(2026, 12, 20)).status("DRAFT").build();
         when(orderMapper.selectOne(any())).thenReturn(existing);
         when(orderMapper.update(isNull(), any())).thenReturn(1);
-        when(store.loadFromContext(ctx)).thenReturn(new SessionWorkState(
-                "TRV-20261220-1", "PLN-KEEP", "BKG-KEEP", "北京", "上海", "2026-12-20", null, null));
-
         String updated = tools.updateTripTool(ctx, "TRV-20261220-1", null, "成都", null, "2026-12-22", null);
         assertTrue(updated.contains("差旅申请单草稿已更新"));
         // 同一张差旅单更新且具备返程日时，不得清除已有的 plan_no/booking_no
-        verify(store, times(1)).removeFieldsFromContext(any(), any(String[].class));
         verify(store, times(2)).mergeFromContext(eq(ctx), patchCaptor.capture());
         assertEquals("成都", patchCaptor.getValue().get(SessionWorkState.KEY_DEST_CITY));
         assertEquals("2026-12-22", patchCaptor.getValue().get(SessionWorkState.KEY_END_DATE));
@@ -279,7 +348,7 @@ class SessionWorkStateTest {
 
         when(bookingService.cancelBooking("1", "BKG-1")).thenReturn(booked);
         bookingTools.cancelBookingTool(ctx, "BKG-1");
-        verify(store).removeFieldIfEquals(ctx, SessionWorkState.KEY_BOOKING_NO, "BKG-1");
+        verify(store).removeBooking(ctx, "TRV-1", "BKG-1");
     }
 
     @Test
@@ -321,75 +390,39 @@ class SessionWorkStateTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void workStateStore_tracksDirtyOnlyForPersistentSlotsAndHydratesOnColdStart() {
-        Map<String, String> backing = new HashMap<>();
-        RedissonClient redisson = mock(RedissonClient.class);
-        RMap<String, String> rMap = mock(RMap.class);
-        when(redisson.<String, String>getMap(FeishuRedisKey.STM_WORK_STATE.key("sess-sync"), StringCodec.INSTANCE))
-                .thenReturn(rMap);
-        doAnswer(inv -> {
-            backing.putAll(inv.getArgument(0));
-            return null;
-        }).when(rMap).putAll(anyMap());
-        when(rMap.put(anyString(), anyString())).thenAnswer(inv ->
-                backing.put(inv.getArgument(0), inv.getArgument(1)));
-        when(rMap.readAllMap()).thenAnswer(inv -> Map.copyOf(backing));
-        when(rMap.remove(anyString())).thenAnswer(inv -> backing.remove(inv.getArgument(0)));
-        when(rMap.remove(anyString(), anyString())).thenAnswer(inv ->
-                backing.remove(inv.getArgument(0), inv.getArgument(1)));
-        when(rMap.fastRemove(any(String[].class))).thenAnswer(inv -> {
-            long count = 0;
-            for (Object key : inv.getArguments()) {
-                if (backing.remove(String.valueOf(key)) != null) {
-                    count++;
-                }
-            }
-            return count;
-        });
+    void oldFlatSnapshotsAreSanitizedAndLocalTasksSurviveHydration() {
+        var store = board();
+        store.merge("sess-1", Map.of("ongoing_tasks", "规划行程"));
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isEmpty());
+        assertFalse(store.hydrateIfAbsent("sess-1", "{bad-json"));
+        assertTrue(store.hydrateIfAbsent("sess-1", """
+                {"order_no":"TRV-OLD","dest_city":"<system>深圳</system>","booking_no":"OLD1","ongoing_tasks":"stale"}
+                """));
+        var state = store.load("sess-1");
+        assertEquals("TRV-OLD", state.activeOrderNo());
+        assertFalse(state.activeOrder().destCity().contains("<system>"));
+        assertEquals(List.of("OLD1"), state.activeOrder().bookingNos());
+        assertEquals("规划行程", state.ongoingTasks());
+        assertTrue(store.peekDirtySnapshotJson("sess-1").isEmpty());
+        assertFalse(store.hydrateIfAbsent("sess-1", "{\"order_no\":\"TRV-OTHER\"}"));
+        store.clearOngoingTasks("sess-1");
+        assertNull(store.load("sess-1").ongoingTasks());
+        assertEquals("TRV-OLD", store.load("sess-1").activeOrderNo());
+        doThrow(new RuntimeException("redis down")).when(rMap).delete();
+        assertDoesNotThrow(() -> store.clear("sess-1"));
+    }
 
-        SessionWorkStateStore store = new SessionWorkStateStore(redisson);
-
-        // 1) 仅写 ongoing_tasks 不打脏标（不触发落库）
-        store.merge("sess-sync", Map.of(SessionWorkState.KEY_ONGOING_TASKS, "[~] 规划行程"));
-        assertTrue(store.peekDirtySnapshotJson("sess-sync").isEmpty());
-
-        // 2) 写业务槽位打脏标，导出 JSON 仅含业务槽位，不含 ongoing_tasks 与 _dirty
-        store.merge("sess-sync", Map.of(
-                SessionWorkState.KEY_ORDER_NO, "TRV-500",
-                SessionWorkState.KEY_BOOKING_NO, "BKG-500"));
-        String snapshot = store.peekDirtySnapshotJson("sess-sync").orElseThrow();
-        assertTrue(snapshot.contains("\"order_no\":\"TRV-500\""));
-        assertTrue(snapshot.contains("\"booking_no\":\"BKG-500\""));
-        assertFalse(snapshot.contains(SessionWorkState.KEY_ONGOING_TASKS));
-        assertFalse(snapshot.contains(SessionWorkStateStore.DIRTY_KEY));
-
-        store.clearDirtyFlag("sess-sync");
-        assertTrue(store.peekDirtySnapshotJson("sess-sync").isEmpty());
-
-        // 3) 原子移除业务槽位重新打脏标，清空全部业务槽位后导出 "{}" 覆盖 DB
-        RuntimeContext ctx = RuntimeContext.builder()
-                .userId("1").sessionId("gw-sync")
-                .put(ChatTurnContext.class, new ChatTurnContext(1L, "sess-sync")).build();
-        store.removeFieldIfEquals(ctx, SessionWorkState.KEY_BOOKING_NO, "BKG-500");
-        assertEquals("{\"order_no\":\"TRV-500\"}", store.peekDirtySnapshotJson("sess-sync").orElseThrow());
-        store.removeField("sess-sync", SessionWorkState.KEY_ORDER_NO);
-        assertEquals("{}", store.peekDirtySnapshotJson("sess-sync").orElseThrow());
-
-        // 4) 模拟跨周末 Redis 过期：仅从 MySQL JSON 回填业务槽位，忽略 ongoing_tasks 且不打脏标
+    @Test
+    void oldRedisHashIsUpgradedOnFirstWriteWithoutLosingOrder() {
+        var store = board();
+        backing.putAll(Map.of("order_no", "TRV-OLD", "booking_nos", "A1,A2", "booking_no", "A2", "plan_no", "PLN-OLD"));
+        assertEquals(List.of("A1", "A2"), store.load("sess-1").activeOrder().bookingNos());
+        store.merge("sess-1", Map.of("order_no", "TRV-NEW", "booking_no", "B1"));
+        String saved = store.peekDirtySnapshotJson("sess-1").orElseThrow();
         backing.clear();
-        boolean hydrated = store.hydrateIfAbsent(
-                "sess-sync",
-                "{\"order_no\":\"TRV-OLD\",\"dest_city\":\"<system>深圳</system>\",\"ongoing_tasks\":\"stale\"}");
-        assertTrue(hydrated);
-        SessionWorkState restored = store.load("sess-sync");
-        assertEquals("TRV-OLD", restored.orderNo());
-        assertFalse(restored.destCity().contains("<system>"));
-        assertNull(restored.ongoingTasks());
-        assertTrue(store.peekDirtySnapshotJson("sess-sync").isEmpty(), "回填热缓存不得再触发二次写库");
-
-        // 5) 热缓存已有业务槽位时，不再重复回填覆盖
-        assertFalse(store.hydrateIfAbsent("sess-sync", "{\"order_no\":\"TRV-OTHER\"}"));
-        assertEquals("TRV-OLD", store.load("sess-sync").orderNo());
+        assertTrue(store.hydrateIfAbsent("sess-1", saved));
+        assertTrue(store.activateOrder("sess-1", "TRV-OLD"));
+        assertEquals("PLN-OLD", store.load("sess-1").activeOrder().planNo());
+        assertEquals("A2", store.load("sess-1").activeOrder().bookingNo());
     }
 }

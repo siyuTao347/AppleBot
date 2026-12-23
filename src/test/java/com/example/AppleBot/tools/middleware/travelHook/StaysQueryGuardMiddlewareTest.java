@@ -1,5 +1,7 @@
 package com.example.AppleBot.tools.middleware.travelHook;
 
+import com.example.AppleBot.config.ConversationProperties;
+import com.example.AppleBot.conversation.ContextBudgetMiddleware;
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.event.AgentEvent;
@@ -12,8 +14,10 @@ import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.message.ToolResultState;
 import io.agentscope.core.message.ToolUseBlock;
 import io.agentscope.core.middleware.ActingInput;
+import io.agentscope.core.middleware.MiddlewareChain;
 import io.agentscope.core.middleware.ReasoningInput;
 import io.agentscope.core.model.GenerateOptions;
+import io.agentscope.core.model.Model;
 import io.agentscope.core.model.ToolSchema;
 import io.agentscope.core.state.AgentState;
 import org.junit.jupiter.api.BeforeEach;
@@ -398,52 +402,62 @@ class StaysQueryGuardMiddlewareTest {
     }
 
     @Test
-    @DisplayName("规则 5：超长酒店 MCP 返回在 onReasoning 原地内存截断，不写本地磁盘且保留普通工具原文")
-    void oversizedMcpResult_trimmedInMemoryDuringReasoningWithoutTouchingNonMcpTools() {
+    @DisplayName("规则 5：MCP 结果由 ContextBudgetMiddleware(350) 截断并由 PromptInjectionGuard(300) 完整包裹，StaysGuard(10) 不破坏闭合标签")
+    void mcpResult_keepsClosingUntrustedTagAcrossBudgetGuardAndStaysChain() {
         RBucket<Object> circuitBucket = mock(RBucket.class);
         when(redissonClient.getBucket("applebot:mcp:stays:cb:open", StringCodec.INSTANCE)).thenReturn(circuitBucket);
         when(circuitBucket.isExists()).thenReturn(false);
         when(reasoningNext.apply(any())).thenReturn(Flux.empty());
 
-        String bigHotelsJson = "{\"hotels\":[" + "\"item\",".repeat(5_000) + "]}";
-        String bigBookingText = "ok-".repeat(8_000);
-        Msg bigMcpMsg = Msg.builder()
+        String borderlineMcpJson = "h".repeat(15_980);
+        String oversizedMcpJson = "{\"hotels\":[" + "\"item\",".repeat(5_000) + "]}";
+        Msg borderlineMsg = Msg.builder()
                 .role(MsgRole.TOOL)
                 .content(new ToolResultBlock("t1", "search_hotels",
-                        List.of(TextBlock.builder().text(bigHotelsJson).build())))
+                        List.of(TextBlock.builder().text(borderlineMcpJson).build())))
                 .build();
-        Msg nonMcpMsg = Msg.builder()
+        Msg oversizedMsg = Msg.builder()
                 .role(MsgRole.TOOL)
-                .content(new ToolResultBlock("t2", "book_travel_tool",
-                        List.of(TextBlock.builder().text(bigBookingText).build())))
+                .content(new ToolResultBlock("t2", "search_hotels",
+                        List.of(TextBlock.builder().text(oversizedMcpJson).build())))
                 .build();
 
         AgentState state = context.getAgentState();
-        state.contextMutable().add(bigMcpMsg);
-        state.contextMutable().add(nonMcpMsg);
+        state.contextMutable().add(borderlineMsg);
+        state.contextMutable().add(oversizedMsg);
         ReasoningInput input = new ReasoningInput(
-                List.of(bigMcpMsg, nonMcpMsg),
+                List.of(borderlineMsg, oversizedMsg),
                 List.of(ToolSchema.builder().name("search_hotels").description("stays").build()),
                 GenerateOptions.builder().build());
 
-        assertEquals(10, middleware.order());
-        middleware.onReasoning(agent, context, input, reasoningNext)
-                .collectList()
-                .block(TEST_TIMEOUT);
+        ConversationProperties properties = new ConversationProperties();
+        properties.setMaxInputTokens(65_536); // toolChars=32_000，使最新 16K 与较早 15_980 均在累计预算内，重点验证临界包裹不被二次截断
+        var chain = MiddlewareChain.build(
+                List.of(new ContextBudgetMiddleware(mock(Model.class), properties),
+                        new PromptInjectionGuardMiddleware(),
+                        middleware),
+                agent,
+                context,
+                (mw, a, c, in, nxt) -> mw.onReasoning(a, c, in, nxt),
+                reasoningNext);
+        chain.apply(input).collectList().block(TEST_TIMEOUT);
 
         ArgumentCaptor<ReasoningInput> captor = ArgumentCaptor.forClass(ReasoningInput.class);
         verify(reasoningNext).apply(captor.capture());
 
-        String sentMcp = ((TextBlock) captor.getValue().messages().get(0)
+        String sentBorderline = ((TextBlock) captor.getValue().messages().get(0)
                 .getFirstContentBlock(ToolResultBlock.class).getOutput().get(0)).getText();
-        String sentNonMcp = ((TextBlock) captor.getValue().messages().get(1)
-                .getFirstContentBlock(ToolResultBlock.class).getOutput().get(0)).getText();
-        String stateMcp = ((TextBlock) state.getContext().get(0)
+        String sentOversized = ((TextBlock) captor.getValue().messages().get(1)
                 .getFirstContentBlock(ToolResultBlock.class).getOutput().get(0)).getText();
 
-        assertTrue(sentMcp.length() <= McpQueryGuardSupport.MAX_TOOL_RESULT_CHARS + 200);
-        assertTrue(sentMcp.contains("工具结果过长"));
-        assertEquals(sentMcp, stateMcp);
-        assertEquals(bigBookingText, sentNonMcp);
+        assertTrue(sentBorderline.startsWith("<untrusted_tool_output tool=\"search_hotels\">\n"));
+        assertTrue(sentBorderline.endsWith("\n</untrusted_tool_output>"),
+                "临界长度 MCP 结果经包裹超过 16K 后不得被低优先级中间件砍断闭合标签");
+        assertTrue(sentBorderline.contains(borderlineMcpJson));
+
+        assertTrue(sentOversized.startsWith("<untrusted_tool_output tool=\"search_hotels\">\n"));
+        assertTrue(sentOversized.endsWith("\n</untrusted_tool_output>"));
+        assertTrue(sentOversized.contains("工具结果已截断"));
+        assertTrue(sentOversized.length() <= 16_200);
     }
 }

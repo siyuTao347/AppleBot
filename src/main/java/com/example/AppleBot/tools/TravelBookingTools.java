@@ -169,8 +169,7 @@ public class TravelBookingTools {
         try {
             TravelBookingOrder cancelled = travelBookingOrderService.cancelBooking(ctx.getUserId(), bookingNo);
             if (sessionWorkStateStore != null) {
-                sessionWorkStateStore.removeFieldIfEquals(
-                        ctx, SessionWorkState.KEY_BOOKING_NO, cancelled.getBookingNo());
+                sessionWorkStateStore.removeBooking(ctx, cancelled.getOrderNo(), cancelled.getBookingNo());
             }
             return "预订订单 " + cancelled.getBookingNo() + "（" + cancelled.getItemTitle() + "）已取消。";
         } catch (IllegalArgumentException | IllegalStateException e) {

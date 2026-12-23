@@ -34,9 +34,50 @@ public class HistoryRecallTools {
     public static final class TurnHistory {
         private final Map<Long, String> excerpts = new LinkedHashMap<>();
         private String olderPage = "";
+        private final long watermark;
+        private String pendingPage = "";
+
+        public TurnHistory() {
+            this(0L);
+        }
+
+        public TurnHistory(long watermark) {
+            this.watermark = watermark;
+        }
 
         public synchronized String text() {
-            return olderPage + String.join("\n", excerpts.values());
+            return olderPage + pendingPage + String.join("\n", excerpts.values());
+        }
+    }
+
+    @Tool(name = "recall_pending_history", description = "近期原文和摘要目录之间有缺口时，按时间从早到晚查看本轮开始时尚未摘要的问答，每次替换上一页。")
+    public String recallPendingHistory(RuntimeContext ctx,
+            @ToolParam(name = "after_id", required = false, description = "首次不传，翻页用上次返回的 after_id") Long afterId) {
+        ChatTurnContext turn = scope(ctx);
+        if (turn == null || (afterId != null && afterId < 0)) {
+            return UNAVAILABLE;
+        }
+        TurnHistory history = ctx.get(TurnHistory.class);
+        long after = afterId == null ? history.watermark : Math.max(history.watermark, afterId);
+        try {
+            List<ChatTurn> rows = turns.selectPendingTurns(turn.userId(), turn.sessionId(), after, 480, 9);
+            if (rows.isEmpty()) {
+                return "当前会话没有更多未摘要问答。";
+            }
+            StringBuilder page = new StringBuilder("【未摘要问答，每条问答各截取前480字】\n");
+            for (ChatTurn row : rows.subList(0, Math.min(8, rows.size()))) {
+                page.append("用户：").append(row.getQuestion()).append('\n');
+                if (StringUtils.hasText(row.getAnswer())) {
+                    page.append("助手：").append(row.getAnswer()).append('\n');
+                }
+            }
+            synchronized (history) {
+                history.pendingPage = page.toString();
+            }
+            return rows.size() > 8 ? "已载入未摘要问答，下一页 after_id=" + rows.get(7).getId() : "已载入最后一页未摘要问答。";
+        } catch (DataAccessException e) {
+            log.warn("未摘要问答读取失败, sessionId={}, error={}", turn.sessionId(), e.getClass().getSimpleName());
+            return UNAVAILABLE;
         }
     }
 
@@ -135,16 +176,27 @@ public class HistoryRecallTools {
 
     private static String formatSegment(Long id, List<ChatTurn> rows) {
         StringBuilder text = new StringBuilder("【历史原文 S").append(id).append("】\n");
-        for (ChatTurn row : rows.subList(0, Math.min(rows.size(), MAX_TURNS))) {
-            text.append("用户：").append(row.getQuestion()).append('\n');
-            if (StringUtils.hasText(row.getAnswer())) {
-                text.append("助手：").append(row.getAnswer()).append('\n');
+        // 先给后续各轮留出展示空间，避免一条长回答把同段其余轮次挤出回查结果。
+        int count = Math.min(rows.size(), MAX_TURNS);
+        boolean truncated = rows.size() > count;
+        int fullChars = rows.subList(0, count).stream().mapToInt(row ->
+                (row.getQuestion() == null ? 0 : row.getQuestion().length())
+                        + (row.getAnswer() == null ? 0 : row.getAnswer().length()) + 8).sum();
+        boolean fits = text.length() + fullChars + (truncated ? 10 : 0) <= SEGMENT_CHARS;
+        for (int i = 0; i < count; i++) {
+            ChatTurn row = rows.get(i);
+            int room = fits ? SEGMENT_CHARS : (SEGMENT_CHARS - text.length() - 10) / (count - i) - 8;
+            String q = row.getQuestion() == null ? "" : row.getQuestion();
+            String a = row.getAnswer() == null ? "" : row.getAnswer();
+            int qChars = Math.min(q.length(), Math.max(room / 2, room - a.length()));
+            int aChars = Math.min(a.length(), room - qChars);
+            text.append("用户：").append(q, 0, qChars).append('\n');
+            if (aChars > 0) {
+                text.append("助手：").append(a, 0, aChars).append('\n');
             }
-            if (text.length() > SEGMENT_CHARS) {
-                return text.substring(0, SEGMENT_CHARS) + "…【本段已截断】";
-            }
+            truncated |= qChars < q.length() || aChars < a.length();
         }
-        if (rows.size() > MAX_TURNS) {
+        if (truncated) {
             text.append("【本段已截断】");
         }
         return text.toString();

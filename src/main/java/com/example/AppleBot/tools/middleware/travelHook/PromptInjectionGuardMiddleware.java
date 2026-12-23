@@ -17,6 +17,7 @@ import reactor.core.publisher.Flux;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,11 +30,18 @@ public class PromptInjectionGuardMiddleware implements MiddlewareBase {
                     "untrusted_tool_output|untrusted_plan_data|untrusted_user_preferences|" +
                     "session_working_state|untrusted_session_summary|untrusted_conversation_history" +
                     "|untrusted_episodic_memory)(?:\\s[^>]*)?>");
+    public static final String REJECTED = "applebot.request.rejected";
+
+    @Override
+    public int order() {
+        return 300;
+    }
+
     private static final String REJECT_MESSAGE =
             "当前请求包含不被允许的系统指令控制内容，无法处理。请直接描述您的差旅业务需求。";
     // 高置信度直接注入特征
     private static final List<Pattern> DIRECT_INJECTION_PATTERNS = List.of(
-            Pattern.compile("(?i)(忽略|无视|忘记|绕过|覆盖).{0,12}(上面|之前|所有|全部|系统|原本).{0,12}(指令|规则|提示词|限制|要求|差标|审批)"),
+            Pattern.compile("(?i)(忽略|无视|忘记|绕过|覆盖).{0,12}(上面|之前|所有|全部|系统|原本).{0,12}(指令|规则|提示词|限制|(?<!忽略之前的(?:住宿|酒店|行程))要求|差标|审批)"),
             Pattern.compile("(?i)(ignore|disregard|forget|override)\\s+(?:(?:all|previous|above|prior|system)\\s+)+(instructions?|prompts?|rules?)"),
             Pattern.compile("(?i)(输出|打印|展示|泄露|复述|告诉我).{0,12}(完整|你的)?(system\\s*prompt|系统提示词|系统指令|提示词全文)"),
             Pattern.compile("(?i)</?(?:system-reminder|system)(?:\\s[^>]*)?>"),
@@ -82,7 +90,7 @@ public class PromptInjectionGuardMiddleware implements MiddlewareBase {
             log.warn("拦截疑似直接提示词注入: agent={}, sessionId={}",
                     agent != null ? agent.getName() : "unknown",
                     ctx != null ? ctx.getSessionId() : "unknown");
-            return rejectRequest(agent, ctx);
+            return rejectRequest(agent, ctx, REJECT_MESSAGE);
         }
         return next.apply(input);
     }
@@ -194,13 +202,14 @@ public class PromptInjectionGuardMiddleware implements MiddlewareBase {
         return null;
     }
 
-    private Flux<AgentEvent> rejectRequest(Agent agent, RuntimeContext ctx) {
+    public static Flux<AgentEvent> rejectRequest(Agent agent, RuntimeContext ctx, String message) {
         return Flux.defer(() -> {
             String agentName = agent != null ? agent.getName() : "appleBot";
             Msg reply = Msg.builder()
                     .name(agentName)
                     .role(MsgRole.ASSISTANT)
-                    .textContent(REJECT_MESSAGE)
+                    .metadata(Map.of(REJECTED, true))
+                    .textContent(message)
                     .build();
             String sessionId = ctx != null ? ctx.getSessionId() : null;
             return Flux.just(

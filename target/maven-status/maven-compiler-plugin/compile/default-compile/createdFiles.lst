@@ -114,6 +114,7 @@ com/example/AppleBot/entity/record/FeishuContactInfo.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactory.class
 com/example/AppleBot/memory/EpisodicMemoryExtractor$ArbitrationAction.class
 com/example/AppleBot/tools/planner/ItineraryPlannerEngine$PlannedOption.class
+com/example/AppleBot/conversation/SessionWorkState$OrderState.class
 com/example/AppleBot/entity/vo/TravelOrderRespVO$TravelOrderRespVOBuilder.class
 com/example/AppleBot/config/mcpConfig/McpConfigSupport$1.class
 com/example/AppleBot/config/mcpConfig/FlightMcpConfig.class
@@ -168,6 +169,7 @@ com/example/AppleBot/entity/record/EpisodicMemoryRecord.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactory$1.class
 com/example/AppleBot/entity/pojo/ChatSession.class
 com/example/AppleBot/enums/AskUserUiType.class
+com/example/AppleBot/conversation/ContextBudgetMiddleware.class
 com/example/AppleBot/tools/planner/SearchResultConverter$SeatPrice.class
 com/example/AppleBot/config/PgVectorConfig.class
 com/example/AppleBot/channels/TravelOrderCardBuilder.class

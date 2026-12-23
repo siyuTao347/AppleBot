@@ -1,5 +1,6 @@
 package com.example.AppleBot.conversation;
 
+import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.State;
 import io.agentscope.core.util.JsonUtils;
@@ -31,6 +32,7 @@ public class RedisAgentStateStore implements AgentStateStore {
 
     private static final String DEFAULT_KEY_PREFIX = "applebot:agent:state:";
     private static final String KEYS_INDEX_SUFFIX = ":_keys";
+    private static final int MAX_STATE_BYTES = 512 * 1024;
     private static final Duration DEFAULT_TTL = Duration.ofHours(24);
 
     private final RedissonClient redissonClient;
@@ -60,6 +62,16 @@ public class RedisAgentStateStore implements AgentStateStore {
         String slot = slotPrefix(userId, sessionId);
         String singleKey = stateBucketKey(slot, stateKey);
         String json = JsonUtils.getJsonCodec().toJson(state);
+        if (state instanceof AgentState && json.getBytes(StandardCharsets.UTF_8).length > MAX_STATE_BYTES) {
+            // 异常退出也可能直接保存状态，裁剪副本，不能改动执行中的工具断点。
+            AgentState copy = JsonUtils.getJsonCodec().fromJson(json, AgentState.class);
+            ContextBudgetMiddleware.boundToolResults(copy.contextMutable(), 16_000);
+            ConversationHistoryMiddleware.trimContextByUserTurns(copy.contextMutable(), 1);
+            json = JsonUtils.getJsonCodec().toJson(copy);
+            if (json.getBytes(StandardCharsets.UTF_8).length > MAX_STATE_BYTES) {
+                throw new IllegalStateException("当前轮运行态超过 512 KiB，保留原有断点");
+            }
+        }
 
         RBucket<String> bucket = redissonClient.getBucket(singleKey, StringCodec.INSTANCE);
         bucket.set(json, ttl);

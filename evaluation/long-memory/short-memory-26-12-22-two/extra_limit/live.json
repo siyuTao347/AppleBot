@@ -1,0 +1,813 @@
+{
+  "sourceSha256" : "13cc13118882c21d898f7a8e4c58a43d9902ceaed9ff868f3f8da5d36050b0da",
+  "window" : 8,
+  "summaryTrigger" : 12,
+  "inputBudget" : 32768,
+  "questionExample" : "首站的青瓷样箱要托运，帮我记下蓝标编号和附页里的交接码。",
+  "handoverCodeAtChar" : 869,
+  "model" : "qwen3.8-flash",
+  "calls" : 195,
+  "tokens" : 789711,
+  "probes" : [ {
+    "tokens" : 2736,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-2B4A207C",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-2B4A207C" ],
+    "tools" : [ ],
+    "turns" : 1,
+    "calls" : 1
+  }, {
+    "tokens" : 2796,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-4A7B529F",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-4A7B529F" ],
+    "tools" : [ ],
+    "turns" : 2,
+    "calls" : 1
+  }, {
+    "tokens" : 2854,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-92CFC646",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-92CFC646" ],
+    "tools" : [ ],
+    "turns" : 3,
+    "calls" : 1
+  }, {
+    "tokens" : 2911,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-5A5DDFA3",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5A5DDFA3" ],
+    "tools" : [ ],
+    "turns" : 4,
+    "calls" : 1
+  }, {
+    "tokens" : 2967,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-D8F5EFF2",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-D8F5EFF2" ],
+    "tools" : [ ],
+    "turns" : 5,
+    "calls" : 1
+  }, {
+    "tokens" : 3030,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-6C13349C",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-6C13349C" ],
+    "tools" : [ ],
+    "turns" : 6,
+    "calls" : 1
+  }, {
+    "tokens" : 3088,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-032EDC65",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-032EDC65" ],
+    "tools" : [ ],
+    "turns" : 7,
+    "calls" : 1
+  }, {
+    "tokens" : 3149,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-009924C1",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-009924C1" ],
+    "tools" : [ ],
+    "turns" : 8,
+    "calls" : 1
+  }, {
+    "tokens" : 3203,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-3BB5EECA",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-3BB5EECA" ],
+    "tools" : [ ],
+    "turns" : 9,
+    "calls" : 1
+  }, {
+    "tokens" : 3264,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-63AA03DA",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-63AA03DA" ],
+    "tools" : [ ],
+    "turns" : 10,
+    "calls" : 1
+  }, {
+    "tokens" : 3324,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-C50AF695",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-C50AF695" ],
+    "tools" : [ ],
+    "turns" : 11,
+    "calls" : 1
+  }, {
+    "tokens" : 3324,
+    "trial" : 2,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-C50AF695",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-C50AF695" ],
+    "tools" : [ ],
+    "turns" : 11,
+    "calls" : 1
+  }, {
+    "tokens" : 3324,
+    "trial" : 3,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-C50AF695",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-C50AF695" ],
+    "tools" : [ ],
+    "turns" : 11,
+    "calls" : 1
+  }, {
+    "tokens" : 6508,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5B452D67",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5B452D67" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 12,
+    "calls" : 2
+  }, {
+    "tokens" : 6508,
+    "trial" : 2,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5B452D67",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5B452D67" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 12,
+    "calls" : 2
+  }, {
+    "tokens" : 6508,
+    "trial" : 3,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5B452D67",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5B452D67" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 12,
+    "calls" : 2
+  }, {
+    "tokens" : 6632,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-350D169D",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-350D169D" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 13,
+    "calls" : 2
+  }, {
+    "tokens" : 6754,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-350D169D",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-A4B27981" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 14,
+    "calls" : 2
+  }, {
+    "tokens" : 6878,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-8677D211",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-8677D211" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 15,
+    "calls" : 2
+  }, {
+    "tokens" : 6829,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-F37A8C98",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-F37A8C98" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 16,
+    "calls" : 2
+  }, {
+    "tokens" : 7269,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-C3976B9F",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-C3976B9F" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 17,
+    "calls" : 2
+  }, {
+    "tokens" : 7073,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-F37A8C98",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-178682CC" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 18,
+    "calls" : 2
+  }, {
+    "tokens" : 7195,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-178682CC",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-71303AA8" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 19,
+    "calls" : 2
+  }, {
+    "tokens" : 7136,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-611231F0",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-611231F0" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 20,
+    "calls" : 2
+  }, {
+    "tokens" : 7260,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-611231F0",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-8B63452A" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 21,
+    "calls" : 2
+  }, {
+    "tokens" : 7381,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-0DA18D2F",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-0DA18D2F" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 22,
+    "calls" : 2
+  }, {
+    "tokens" : 8018,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-0DA18D2F",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-3996D64D" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}", "recall_pending_history{}" ],
+    "turns" : 23,
+    "calls" : 2
+  }, {
+    "tokens" : 7477,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-98C7AFC4",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-98C7AFC4" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 24,
+    "calls" : 2
+  }, {
+    "tokens" : 7596,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-EF173DC8",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-EF173DC8" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 25,
+    "calls" : 2
+  }, {
+    "tokens" : 7718,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-EF173DC8",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-2F3D14FB" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 26,
+    "calls" : 2
+  }, {
+    "tokens" : 7844,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-05A1225F",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-05A1225F" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 27,
+    "calls" : 2
+  }, {
+    "tokens" : 7808,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-0D1A155C",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-0D1A155C" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 28,
+    "calls" : 2
+  }, {
+    "tokens" : 7932,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-96C51E7A",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-96C51E7A" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 29,
+    "calls" : 2
+  }, {
+    "tokens" : 8050,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-357CAC14",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-357CAC14" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 30,
+    "calls" : 2
+  }, {
+    "tokens" : 8172,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-357CAC14",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-E3F8C9B3" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 31,
+    "calls" : 2
+  }, {
+    "tokens" : 8142,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-44F80C36",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-44F80C36" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 32,
+    "calls" : 2
+  }, {
+    "tokens" : 8264,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-44F80C36",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-8512BFC4" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 33,
+    "calls" : 2
+  }, {
+    "tokens" : 8379,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-B6E1BEAD",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-B6E1BEAD" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 34,
+    "calls" : 2
+  }, {
+    "tokens" : 8501,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-B6E1BEAD",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-97BFE908" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 35,
+    "calls" : 2
+  }, {
+    "tokens" : 8443,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-A9F4C25E",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-A9F4C25E" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 36,
+    "calls" : 2
+  }, {
+    "tokens" : 8592,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-145C59C0",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-145C59C0" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 37,
+    "calls" : 2
+  }, {
+    "tokens" : 8689,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-A9F4C25E",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-BD977590" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 38,
+    "calls" : 2
+  }, {
+    "tokens" : 8814,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-1490A331",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-1490A331" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 39,
+    "calls" : 2
+  }, {
+    "tokens" : 8792,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-EB2BFD45",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-EB2BFD45" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 40,
+    "calls" : 2
+  }, {
+    "tokens" : 8910,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-EB2BFD45",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-C51CBDEB" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 41,
+    "calls" : 2
+  }, {
+    "tokens" : 9029,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-C51CBDEB",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5BFD8DE6" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 42,
+    "calls" : 2
+  }, {
+    "tokens" : 9150,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-A51BC840",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-A51BC840" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 43,
+    "calls" : 2
+  }, {
+    "tokens" : 9113,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5445AE83",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5445AE83" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 44,
+    "calls" : 2
+  }, {
+    "tokens" : 9238,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-02C5140E",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-02C5140E" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 45,
+    "calls" : 2
+  }, {
+    "tokens" : 9359,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-EA3E2463",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-EA3E2463" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 46,
+    "calls" : 2
+  }, {
+    "tokens" : 9481,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-066CD3E3",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-066CD3E3" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 47,
+    "calls" : 2
+  }, {
+    "tokens" : 9478,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-771D7752",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-771D7752" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 48,
+    "calls" : 2
+  }, {
+    "tokens" : 9599,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-AD4D7E9F",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-AD4D7E9F" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 49,
+    "calls" : 2
+  }, {
+    "tokens" : 9721,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-6EBA1339",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-6EBA1339" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 50,
+    "calls" : 2
+  }, {
+    "tokens" : 9843,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-6EBA1339",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-D47415D2" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 51,
+    "calls" : 2
+  }, {
+    "tokens" : 9793,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-D47415D2",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-1B060851" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 52,
+    "calls" : 2
+  }, {
+    "tokens" : 9915,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-A812143B",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-A812143B" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 53,
+    "calls" : 2
+  }, {
+    "tokens" : 10037,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-A812143B",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5A26BBF2" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 54,
+    "calls" : 2
+  }, {
+    "tokens" : 10159,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-C3189808",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-C3189808" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 55,
+    "calls" : 2
+  }, {
+    "tokens" : 10362,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5BDDD45B",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5BDDD45B" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\", \"S12\"]}" ],
+    "turns" : 56,
+    "calls" : 2
+  }, {
+    "tokens" : 10248,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5BDDD45B",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-EFD4BB88" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 57,
+    "calls" : 2
+  }, {
+    "tokens" : 10374,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-86A60782",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-86A60782" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 58,
+    "calls" : 2
+  }, {
+    "tokens" : 10498,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-391587C6",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-391587C6" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 59,
+    "calls" : 2
+  }, {
+    "tokens" : 11005,
+    "trial" : 2,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-EFD4BB88",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-391587C6" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}", "recall_pending_history{}" ],
+    "turns" : 59,
+    "calls" : 2
+  }, {
+    "tokens" : 10498,
+    "trial" : 3,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-391587C6",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-391587C6" ],
+    "tools" : [ "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 59,
+    "calls" : 2
+  }, {
+    "tokens" : 15221,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-D9A91222",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-D9A91222" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S2\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 60,
+    "calls" : 3
+  }, {
+    "tokens" : 9966,
+    "trial" : 2,
+    "answer" : "QZ-011B7E9D|?|PC-D9A91222",
+    "inFinalInput" : [ true, false, true ],
+    "hits" : [ true, false, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-D9A91222" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S2\"}", "recall_pending_history{}" ],
+    "turns" : 60,
+    "calls" : 2
+  }, {
+    "tokens" : 15221,
+    "trial" : 3,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-D9A91222",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-D9A91222" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S2\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 60,
+    "calls" : 3
+  }, {
+    "tokens" : 15401,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-D9A91222",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-31112BBC" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S2\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 61,
+    "calls" : 3
+  }, {
+    "tokens" : 16573,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-5AB2142C",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-5AB2142C" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S3\"}", "recall_pending_history{}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 64,
+    "calls" : 3
+  }, {
+    "tokens" : 18048,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-8210F451",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-8210F451" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S7\"}", "recall_pending_history{}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 80,
+    "calls" : 3
+  }, {
+    "tokens" : 19556,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-6F4512DD",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-6F4512DD" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S11\"}", "recall_pending_history{}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 96,
+    "calls" : 3
+  }, {
+    "tokens" : 20086,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-050A7676",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-DEC150BE" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S13\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 107,
+    "calls" : 3
+  }, {
+    "tokens" : 20547,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-12F1122D",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-12F1122D" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S14\"}", "recall_pending_history{}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 108,
+    "calls" : 3
+  }, {
+    "tokens" : 24250,
+    "trial" : 2,
+    "answer" : "QZ-011B7E9D | ? | PC-12F1122D",
+    "inFinalInput" : [ true, false, true ],
+    "hits" : [ true, false, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-12F1122D" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S14\"}", "recall_pending_history{}", "list_history_segments{\"before_id\": \"S2\"}", "recall_history{\"segment_ids\": [\"S2\", \"S3\"]}" ],
+    "turns" : 108,
+    "calls" : 4
+  }, {
+    "tokens" : 23060,
+    "trial" : 3,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-12F1122D",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-12F1122D" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S14\"}", "list_history_segments{\"before_id\": \"S2\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 108,
+    "calls" : 4
+  }, {
+    "tokens" : 20748,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-12F1122D",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, false ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-0923AA7B" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S14\"}", "recall_pending_history{}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 109,
+    "calls" : 3
+  }, {
+    "tokens" : 25059,
+    "trial" : 1,
+    "answer" : "QZ-011B7E9D|JJ-891AB4EB|PC-370FD8B6",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-370FD8B6" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S19\"}", "list_history_segments{\"before_id\": \"S7\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 128,
+    "calls" : 4
+  }, {
+    "tokens" : 25059,
+    "trial" : 2,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-370FD8B6",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-370FD8B6" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S19\"}", "list_history_segments{\"before_id\": \"S7\"}", "recall_history{\"segment_ids\": [\"S1\"]}" ],
+    "turns" : 128,
+    "calls" : 4
+  }, {
+    "tokens" : 21156,
+    "trial" : 3,
+    "answer" : "QZ-011B7E9D | JJ-891AB4EB | PC-370FD8B6",
+    "inFinalInput" : [ true, true, true ],
+    "hits" : [ true, true, true ],
+    "expected" : [ "QZ-011B7E9D", "JJ-891AB4EB", "PC-370FD8B6" ],
+    "tools" : [ "list_history_segments{\"before_id\": \"S19\"}", "recall_pending_history{}", "recall_history{\"segment_ids\": [\"S1\", \"S2\"]}" ],
+    "turns" : 128,
+    "calls" : 3
+  } ],
+  "firstSummary" : "主题：差旅运输批次登记与青瓷样箱托运。关键实体：首站（未指明城市）青瓷样箱蓝标编号QZ-011B7E9D；第2站成都，运输批次号PC-4A7B529F；第3站青岛，运输批次号PC-92CFC646；第4站深圳，运输批次号PC-5A5DDFA3。已确认事项：各站点均由当地分公司接收资料，到站后在服务台交接；青瓷样箱需托运，要求箱体直立、装车前检查防震套、使用软质绑带固定、避开高温潮湿区域。待澄清事项：首站具体城市名称、附页中的交接码内容（助手回复中未提供具体交接码数值，仅提及附页存在）。无备选项或否决原因记录。"
+}

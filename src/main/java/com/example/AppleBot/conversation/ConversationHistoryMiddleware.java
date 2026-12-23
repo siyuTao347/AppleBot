@@ -35,10 +35,10 @@ import java.util.function.Function;
 @Component
 public class ConversationHistoryMiddleware implements MiddlewareBase {
     static final String AGENT_STATE_KEY = "agent_state";
-    static final String RUNNING_SUMMARY_KEY = "applebot.stm.running_summary";
+    public static final String RUNNING_SUMMARY_KEY = "applebot.stm.running_summary";
     static final String SUMMARY_TAG = "untrusted_session_summary";
-    private static final String SUMMARY_REMINDER_KIND = "session_running_summary";
-    private static final String RECALL_REMINDER_KIND = "session_history_recall";
+    static final String SUMMARY_REMINDER_KIND = "session_running_summary";
+    static final String RECALL_REMINDER_KIND = "session_history_recall";
     private static final int DEFAULT_TURN_WINDOW = 8;
     private static final int DEFAULT_SUMMARY_TRIGGER = 12;
 
@@ -71,7 +71,7 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
 
     @Override
     public int order() {
-        return 200; // 先恢复历史，再执行权限校验和意图识别。
+        return 200; // 通过访问和注入检查后，为意图路由准备历史。
     }
 
     @Override
@@ -83,12 +83,20 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
             Assert.isTrue(String.valueOf(turn.userId()).equals(ctx.getUserId()), "会话用户不匹配");
             Assert.hasText(turn.sessionId(), "缺少业务会话ID");
             Assert.hasText(ctx.getSessionId(), "缺少运行会话ID");
-            ctx.put(TurnHistory.class, new TurnHistory());
+            ctx.put(TurnHistory.class, null);
+            ctx.put(SessionWorkState.class, null);
             ctx.put(RUNNING_SUMMARY_KEY, null);
-            if (IntentRoutingMiddleWare.isResumeMessage(input)) {
-                return next.apply(input);
-            }
-            return Mono.fromCallable(() -> prepareTurnInput(ctx, turn, input))
+            return Mono.fromCallable(() -> {
+                        if (IntentRoutingMiddleWare.isResumeMessage(input)) {
+                            // 只补参考数据，保持 AgentScope 的挂起工具与恢复消息原样配对。
+                            var summary = conversationService.loadSummaryState(turn.userId(), turn.sessionId());
+                            if (summary != null) {
+                                restoreReferences(ctx, turn, summary.runningSummary(), summary.workStateJson(), summary.watermark());
+                            }
+                            return input;
+                        }
+                        return prepareTurnInput(ctx, turn, input);
+                    })
                     .subscribeOn(Schedulers.boundedElastic())
                     .flatMapMany(next);
         });
@@ -133,6 +141,19 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
                 .build();
     }
 
+    private void restoreReferences(RuntimeContext ctx, ChatTurnContext turn, String summary, String json, long watermark) {
+        ctx.put(TurnHistory.class, new TurnHistory(watermark));
+        if (StringUtils.hasText(summary)) {
+            ctx.put(RUNNING_SUMMARY_KEY, summary.trim());
+        }
+        if (sessionWorkStateStore != null) {
+            if (StringUtils.hasText(json)) {
+                sessionWorkStateStore.hydrateIfAbsent(turn.sessionId(), json);
+            }
+            ctx.put(SessionWorkState.class, sessionWorkStateStore.load(turn.sessionId()));
+        }
+    }
+
     private AgentInput prepareTurnInput(RuntimeContext ctx, ChatTurnContext turn, AgentInput input) {
         Optional<AgentState> cachedOpt = agentStateStore != null
                 ? agentStateStore.get(ctx.getUserId(), ctx.getSessionId(), AGENT_STATE_KEY, AgentState.class)
@@ -146,12 +167,7 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
                     : null;
             int keepTurns = recentWindow;
             if (summaryState != null) {
-                if (StringUtils.hasText(summaryState.runningSummary())) {
-                    ctx.put(RUNNING_SUMMARY_KEY, summaryState.runningSummary().trim());
-                }
-                if (sessionWorkStateStore != null && StringUtils.hasText(summaryState.workStateJson())) {
-                    sessionWorkStateStore.hydrateIfAbsent(turn.sessionId(), summaryState.workStateJson());
-                }
+                restoreReferences(ctx, turn, summaryState.runningSummary(), summaryState.workStateJson(), summaryState.watermark());
                 // 按未摘要轮次动态对齐裁剪边界，避免摘要尚未触发前提前裁掉早期轮次造成空窗。
                 int windowCap = Math.max(recentWindow, triggerWindow);
                 keepTurns = Math.min(windowCap, Math.max(recentWindow, summaryState.unsummarizedTurns()));
@@ -168,11 +184,8 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
         List<ChatTurn> history = window != null && window.recentTurns() != null
                 ? window.recentTurns()
                 : List.of();
-        if (window != null && StringUtils.hasText(window.runningSummary())) {
-            ctx.put(RUNNING_SUMMARY_KEY, window.runningSummary().trim());
-        }
-        if (window != null && sessionWorkStateStore != null && StringUtils.hasText(window.workStateJson())) {
-            sessionWorkStateStore.hydrateIfAbsent(turn.sessionId(), window.workStateJson());
+        if (window != null) {
+            restoreReferences(ctx, turn, window.runningSummary(), window.workStateJson(), window.watermark());
         }
         List<Msg> messages = new ArrayList<>();
         history.forEach(item -> {
@@ -223,7 +236,7 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
         return true;
     }
 
-    private static boolean isUserTurnStart(Msg msg) {
+    static boolean isUserTurnStart(Msg msg) {
         if (msg == null || msg.getRole() != MsgRole.USER) {
             return false;
         }
@@ -231,6 +244,8 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
         if ("system".equals(name) || "__compaction_summary__".equals(name)) {
             return false;
         }
-        return msg.getMetadata() == null || !Boolean.TRUE.equals(msg.getMetadata().get(Msg.METADATA_SYNTHETIC));
+        var metadata = msg.getMetadata();
+        return metadata == null || (!Boolean.TRUE.equals(metadata.get(Msg.METADATA_SYNTHETIC))
+                && !metadata.containsKey(Msg.METADATA_CONFIRM_RESULTS));
     }
 }

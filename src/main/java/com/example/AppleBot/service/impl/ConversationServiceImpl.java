@@ -160,7 +160,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .gt(ChatTurn::getId, watermark)
                 .orderByDesc(ChatTurn::getId)
                 .last(limit(windowCap)));
-        return new SessionWindow(summaryDirectory(session, watermark), List.copyOf(recent.reversed()), session.getWorkStateJson());
+        return new SessionWindow(summaryDirectory(session, watermark), List.copyOf(recent.reversed()), session.getWorkStateJson(), watermark);
     }
 
     @Override
@@ -173,7 +173,7 @@ public class ConversationServiceImpl implements ConversationService {
                 .eq(ChatTurn::getStatus, ChatTurnStatus.COMPLETED)
                 .gt(ChatTurn::getId, watermark));
         int unsummarized = count == null ? 0 : (int) Math.min(count, Integer.MAX_VALUE);
-        return new SessionSummaryState(summaryDirectory(session, watermark), unsummarized, session.getWorkStateJson());
+        return new SessionSummaryState(summaryDirectory(session, watermark), unsummarized, session.getWorkStateJson(), watermark);
     }
 
     private String summaryDirectory(ChatSession session, long watermark) {

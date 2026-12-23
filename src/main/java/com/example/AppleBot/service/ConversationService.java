@@ -19,12 +19,18 @@ public interface ConversationService {
         finishTurn(userId, sessionId, turnId, answer, status);
     }
     List<ChatTurn> loadHistory(Long userId, String sessionId);
-    record SessionWindow(String runningSummary, List<ChatTurn> recentTurns, String workStateJson) {
+    record SessionWindow(String runningSummary, List<ChatTurn> recentTurns, String workStateJson, long watermark) {
+        public SessionWindow(String runningSummary, List<ChatTurn> recentTurns, String workStateJson) {
+            this(runningSummary, recentTurns, workStateJson, 0L);
+        }
         public SessionWindow(String runningSummary, List<ChatTurn> recentTurns) {
             this(runningSummary, recentTurns, null);
         }
     }
-    record SessionSummaryState(String runningSummary, int unsummarizedTurns, String workStateJson) {
+    record SessionSummaryState(String runningSummary, int unsummarizedTurns, String workStateJson, long watermark) {
+        public SessionSummaryState(String runningSummary, int unsummarizedTurns, String workStateJson) {
+            this(runningSummary, unsummarizedTurns, workStateJson, 0L);
+        }
         public SessionSummaryState(String runningSummary, int unsummarizedTurns) {
             this(runningSummary, unsummarizedTurns, null);
         }

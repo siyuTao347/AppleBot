@@ -15,6 +15,8 @@ import io.agentscope.core.middleware.MiddlewareBase;
 import io.agentscope.core.middleware.ReasoningInput;
 import io.agentscope.core.state.AgentState;
 import io.agentscope.core.state.Task;
+import io.agentscope.core.tool.Tool;
+import io.agentscope.core.tool.ToolParam;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -43,6 +45,18 @@ public class SessionWorkStateMiddleware implements MiddlewareBase {
     @Autowired
     public SessionWorkStateMiddleware(@Autowired(required = false) SessionWorkStateStore sessionWorkStateStore) {
         this.sessionWorkStateStore = sessionWorkStateStore;
+    }
+
+    @Tool(name = "switch_session_order", description = "用户明确要求继续处理另一张已有差旅单时，切换本会话黑板的活跃单据。不会修改实际订单。")
+    public String switchSessionOrder(RuntimeContext ctx,
+            @ToolParam(name = "order_no", description = "本会话已记录的差旅单号") String orderNo) {
+        ChatTurnContext turn = ctx == null ? null : ctx.get(ChatTurnContext.class);
+        if (sessionWorkStateStore == null || turn == null || turn.userId() == null || turn.userId() <= 0
+                || !turn.userId().toString().equals(ctx.getUserId()) || !StringUtils.hasText(orderNo)
+                || !sessionWorkStateStore.activateOrder(turn.sessionId(), orderNo.trim())) {
+            return "未能切换，请核实本会话的差旅单号，不能沿用其他单据的信息。";
+        }
+        return "已切换当前差旅单，请参考更新后的会话黑板。";
     }
 
     @Override
@@ -118,7 +132,7 @@ public class SessionWorkStateMiddleware implements MiddlewareBase {
                 .filter(task -> task != null && task.getState() != Task.State.COMPLETED)
                 .toList();
         if (ongoing.isEmpty()) {
-            sessionWorkStateStore.removeField(sessionId, SessionWorkState.KEY_ONGOING_TASKS);
+            sessionWorkStateStore.clearOngoingTasks(sessionId);
             return;
         }
         String summary = ongoing.stream()
@@ -134,13 +148,7 @@ public class SessionWorkStateMiddleware implements MiddlewareBase {
 
     private static String formatWorkState(SessionWorkState state) {
         StringBuilder sb = new StringBuilder("<session_working_state>\n");
-        appendField(sb, SessionWorkState.KEY_ORDER_NO, state.orderNo());
-        appendField(sb, SessionWorkState.KEY_PLAN_NO, state.planNo());
-        appendField(sb, SessionWorkState.KEY_BOOKING_NO, state.bookingNo());
-        appendField(sb, SessionWorkState.KEY_ORIGIN_CITY, state.originCity());
-        appendField(sb, SessionWorkState.KEY_DEST_CITY, state.destCity());
-        appendField(sb, SessionWorkState.KEY_START_DATE, state.startDate());
-        appendField(sb, SessionWorkState.KEY_END_DATE, state.endDate());
+        state.promptFields().forEach((key, value) -> appendField(sb, key, value));
         appendField(sb, SessionWorkState.KEY_ONGOING_TASKS, state.ongoingTasks());
         sb.append("</session_working_state>");
         return sb.toString();

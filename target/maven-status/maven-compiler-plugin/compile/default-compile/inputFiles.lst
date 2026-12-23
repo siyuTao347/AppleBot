@@ -18,6 +18,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/McpConfigSupport.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/StaysMcpConfig.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/config/mcpConfig/TrainMcpConfig.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/conversation/ContextBudgetMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/conversation/ConversationHistoryMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/conversation/RedisAgentStateStore.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/conversation/SessionSummaryService.java
@@ -33,6 +34,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserMemoryDreamLog.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/pojo/UserMemoryNote.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ActiveTurn.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ChatSummarySegment.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/ChatTurnContext.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/EpisodicMemoryRecord.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/entity/record/FeishuContactInfo.java
@@ -101,6 +103,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/service/impl/UserAccountServiceImpl.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/AskUserTool.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/EpisodicMemoryTools.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/HistoryRecallTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/ItineraryPlanTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelBookingTools.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/tools/TravelOrderTools.java

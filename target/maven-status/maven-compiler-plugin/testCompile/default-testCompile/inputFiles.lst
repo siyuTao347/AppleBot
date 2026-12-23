@@ -10,6 +10,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/TrainMcpConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/mcpConfig/FlightMcpConfigTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/config/mcpConfig/StaysMcpConfigTest.java
+/Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/ContextBudgetMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/SessionSummaryServiceTest.java
 /Users/yu/IdeaProjects/AppleBot/src/test/java/com/example/AppleBot/conversation/SessionWorkStateTest.java

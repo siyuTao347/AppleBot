@@ -2,12 +2,7 @@ package com.example.AppleBot.tools.middleware.travelHook;
 
 import io.agentscope.core.agent.Agent;
 import io.agentscope.core.agent.RuntimeContext;
-import io.agentscope.core.event.AgentEndEvent;
 import io.agentscope.core.event.AgentEvent;
-import io.agentscope.core.event.AgentResultEvent;
-import io.agentscope.core.event.AgentStartEvent;
-import io.agentscope.core.message.Msg;
-import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.middleware.AgentInput;
 import io.agentscope.core.middleware.MiddlewareBase;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +16,7 @@ import java.util.function.Function;
 @Component
 @RequiredArgsConstructor
 public class TravelAccessMiddleware implements MiddlewareBase {
-    private  static final int ACCESS_CHECK_ORDER = 100;
+    private static final int ACCESS_CHECK_ORDER = 400;
     private final TravelAccessService travelAccessService;
 
     @Override
@@ -39,26 +34,9 @@ public class TravelAccessMiddleware implements MiddlewareBase {
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMapMany(reason -> {
                     if(reason.isPresent()){
-                        return replyAccessDenied(agent,ctx,reason.get());
+                        return PromptInjectionGuardMiddleware.rejectRequest(agent, ctx, reason.get());
                     }
                     return next.apply(input);
                 });
-    }
-
-    private  Flux<AgentEvent> replyAccessDenied(Agent agent, RuntimeContext ctx, String message) {
-        return Flux.defer(()->{
-            Msg reply = Msg.builder()
-                    .name(agent.getName())
-                    .role(MsgRole.ASSISTANT)
-                    .textContent(message)
-                    .build();
-            String replyId = reply.getId();
-            String sessionId = ctx == null ? null : ctx.getSessionId();
-
-            return Flux.<AgentEvent>just(
-                    new AgentStartEvent(sessionId, replyId, agent.getName()),
-                    new AgentResultEvent(reply),
-                    new AgentEndEvent(replyId));
-        });
     }
 }

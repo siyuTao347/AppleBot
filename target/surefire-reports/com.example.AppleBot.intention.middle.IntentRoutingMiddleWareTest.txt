@@ -1,21 +1,21 @@
 -------------------------------------------------------------------------------
 Test set: com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest
 -------------------------------------------------------------------------------
-Tests run: 12, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.565 s <<< FAILURE! -- in com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest
-com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall -- Time elapsed: 0.471 s <<< ERROR!
+Tests run: 14, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.626 s <<< FAILURE! -- in com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest
+com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall -- Time elapsed: 0.521 s <<< ERROR!
 org.mockito.exceptions.misusing.PotentialStubbingProblem: 
 
 Strict stubbing argument mismatch. Please check:
  - this invocation of 'stream' method:
     model.stream(
-    [io.agentscope.core.message.Msg@5d43e843, io.agentscope.core.message.Msg@2e0a3cb5],
+    [io.agentscope.core.message.Msg@2a212b9d, io.agentscope.core.message.Msg@5d21c352],
     null,
     null
 );
     -> at io.agentscope.harness.agent.memory.MemoryFlushManager.flushMemories(MemoryFlushManager.java:157)
  - has following stubbing(s) with different arguments:
     1. model.stream(null, [], null);
-      -> at com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall(IntentRoutingMiddleWareTest.java:246)
+      -> at com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall(IntentRoutingMiddleWareTest.java:249)
 Typically, stubbing argument mismatch indicates user mistake when writing tests.
 Mockito fails early so that you can debug potential problem easily.
 However, there are legit scenarios when this exception generates false negative signal:
@@ -138,5 +138,5 @@ For more information see javadoc for PotentialStubbingProblem class.
 	Suppressed: java.lang.Exception: #block terminated with an error
 		at reactor.core.publisher.BlockingSingleSubscriber.blockingGet(BlockingSingleSubscriber.java:145)
 		at reactor.core.publisher.Mono.block(Mono.java:1800)
-		at com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall(IntentRoutingMiddleWareTest.java:277)
+		at com.example.AppleBot.intention.middle.IntentRoutingMiddleWareTest.multiIntent_preSeedsTaskContextBeforeTaskReminderInFirstReasoningCall(IntentRoutingMiddleWareTest.java:280)
 

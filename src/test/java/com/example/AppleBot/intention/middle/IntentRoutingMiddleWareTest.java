@@ -1,5 +1,7 @@
 package com.example.AppleBot.intention.middle;
 
+import com.example.AppleBot.conversation.ConversationHistoryMiddleware;
+import com.example.AppleBot.conversation.SessionWorkState;
 import com.example.AppleBot.entity.record.IntentRouteResult;
 import com.example.AppleBot.enums.TravelIntentEnum;
 import com.example.AppleBot.intention.component.IntentDecisionMatcher;
@@ -35,6 +37,7 @@ import reactor.core.publisher.Mono;
 import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -301,6 +304,44 @@ class IntentRoutingMiddleWareTest {
         assertTrue(reminderText.contains(TravelIntentEnum.TRAVEL_APPLY.getBotAgent().getAgentId()));
         assertTrue(reminderText.contains(TravelIntentEnum.ITINERARY_PLAN.getBotAgent().getAgentId()));
         assertFalse(reminderText.contains("旧任务"), "上一轮残留任务应在 onAgent 开头被清理");
+    }
+
+    @Test
+    void l3SeesBoardAndBoundedSummaryEvenWithoutRecentMessages() {
+        var ctx = RuntimeContext.builder().userId("1").sessionId("s").agentState(AgentState.builder().build()).build();
+        ctx.put(ConversationHistoryMiddleware.RUNNING_SUMMARY_KEY, "S1 | 上海" + "旧".repeat(800) + "S9 | 成都");
+        ctx.put(SessionWorkState.class, new SessionWorkState("TRV-1", Map.of(
+                "TRV-1", new SessionWorkState.OrderState("PLN-2", List.of(), null, null, null, null),
+                "TRV-2", new SessionWorkState.OrderState("PLN-OTHER", List.of("BKG-OTHER"), null, null, null, null)),
+                "订票"));
+        String q = "按最早那套方案订";
+        when(intentRuleMatcher.requiresContext(q)).thenReturn(true);
+        stubL3();
+        middleWare.onAgent(null, ctx, new AgentInput(List.of(Msg.builder().role(MsgRole.USER).textContent(q).build())),
+                next -> Flux.empty()).blockLast();
+        verify(model).stream(argThat(messages -> {
+            String text = messages.getLast().getTextContent();
+            return text.contains("TRV-1") && text.contains("PLN-2") && text.contains("订票")
+                    && text.contains("TRV-2") && !text.contains("PLN-OTHER") && !text.contains("BKG-OTHER")
+                    && text.contains("上海") && text.contains("成都") && !text.contains("旧".repeat(610))
+                    && text.contains("<untrusted_conversation_history>");
+        }), anyList(), any());
+    }
+
+    @Test
+    void oversizeL3PromptFallsThroughWithoutCallingModel() {
+        var ctx = RuntimeContext.builder().userId("1").sessionId("s").agentState(AgentState.builder().build()).build();
+        ctx.put(ConversationHistoryMiddleware.RUNNING_SUMMARY_KEY, "S1 | 上海");
+        when(intentRuleMatcher.requiresContext("改周五")).thenReturn(true);
+        when(model.getContextWindowSize()).thenReturn(200);
+        var request = new AgentInput(List.of(Msg.builder().role(MsgRole.USER).textContent("改周五").build()));
+        var called = new java.util.concurrent.atomic.AtomicBoolean();
+        middleWare.onAgent(null, ctx, request, next -> {
+            called.set(true);
+            return Flux.empty();
+        }).blockLast();
+        assertTrue(called.get());
+        verify(model, never()).stream(anyList(), anyList(), any());
     }
 
     private void missEarlyLayers(String text) {

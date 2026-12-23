@@ -3,7 +3,6 @@ python3 eval_intent.py \
       --pg-user root --pg-password root \
       --pg-table apple_bot_intention \
       --l3-model qwen3.8-flash \
-      --api-key 'sk-ws-H.XHMMDLX.aORJ.MEUCIQDyQeX4NAfZytVXHUSmUteCCfGoevcaW2EenzHsxSKhsQIgf6Fn7yauia-WC-VaR1_VrGgXloILcJ4nWEBaF-S3F7Q' \
       --out result.json
 
 

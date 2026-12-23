@@ -9,7 +9,7 @@
 
 | 维度 | 当前实现与问题 | 升级后方案 |
 |---|---|---|
-| **短期跨轮历史** | `ConversationHistoryMiddleware` 每轮加载最多 50 轮（100 条消息）并 `delete` `RedisAgentStateStore`；超过 25 轮后每轮都会重复触发 Harness 默认 `CompactionConfig(triggerMessages=50)`，白烧 Token | **持久化滚动摘要**：MySQL `chat_session` 维护 `running_summary` + 水位线，每轮仅加载 `摘要 + 最近 8 轮`；超阈值由轻量模型异步增量压缩 |
+| **短期跨轮历史** | `ConversationHistoryMiddleware` 每轮加载最多 50 轮（100 条消息）并 `delete` `RedisAgentStateStore`；超过 25 轮后每轮都会重复触发 Harness 默认 `CompactionConfig(triggerMessages=50)`，白烧 Token | **分段摘要与滑窗**。MySQL 保存分段目录、水位和原始问答。默认保留最近 8 轮，积压时最多加载 12 轮，超出滑窗的未摘要问答可分页回查 |
 | **短期跨轮工作态** | 普通新消息清空 `AgentStateStore`，导致前序 `order_no`/`plan_no`/多意图 `TaskList` 丢失 | **Session Working State 黑板**：Redis Hash 独立存当前会话关键业务槽位与未完任务，每轮瞬时注入 |
 | **单轮大工具结果** | Harness 默认 `ToolResultEviction(80K)` 阈过高且默认写本地 `large_tool_results/`，多节点不可读 | MCP 后置中间件裁剪冗余字段；若保留驱逐，切至 `RemoteFilesystemSpec(JdbcStore)` 或关闭本地落盘 |
 | **长期记忆范围** | 仅有面向差旅偏好的 `UserGoldenProfile`（Hot Path），缺少城市避坑、客户地址等情景/实体记忆 | **Hot + Deep 双通道**：Hot Path 保留现有 MySQL + Dreaming；Deep Path 复用现有 `pgvector` 按需召回情景/实体记忆 |
@@ -41,7 +41,7 @@
 |            |                                   |  |    |-> 仅挂载 planTravelAgent / bookingAgent |
 |            v                                   |  |    v                                         |
 |   MySQL: chat_session.work_state_json (永久)   |  |   PostgreSQL pgvector: user_episodic_memory  |
-|   (仅存7个业务槽位; ongoing_tasks 仅留Redis24h)|  |            ^                                 |
+|   (持久化业务槽位，ongoing_tasks 仅留Redis 24h)|  |            ^                                 |
 |                                                |  |            | 静默5m防抖 -> 抽取+安全过滤     |
 | [McpQueryGuardSupport (order=10)]              |  |            | -> 双路查重 -> NOOP/ADD/UPDATE/ |
 |    +-> 16K 原地截断大工具结果 (关闭本地驱逐)   |  |            |    SUPERSEDE 仲裁入库           |
@@ -57,11 +57,11 @@
     |                 |                   |                    |                  |                |
     | 1. 发送业务消息 |                   |                    |                  |                |
     |---------------->|                   |                    |                  |                |
-    |                 | 2. 读热态 AgentState / 黑板 workstate / 黄金画像          |                |
+    |                 | 2. 权限、输入大小和注入检查通过后读热态 AgentState        |                |
     |                 |---------------------------------------------------------->|                |
-    |                 | 3. 查 running_summary + 未摘要轮数(冷启动回源近期8轮+黑板)|                |
+    |                 | 3. 查分段目录和水位，回填黑板，冷启动加载近期问答        |                |
     |                 |--------------------------------------->|                  |                |
-    |                 | 4. 注入摘要 / 滑窗 / <session_working_state> / 热画像     |                |
+    |                 | 4. 路由参考精简历史，模型按预算读取摘要、滑窗和黑板      |                |
     |                 |------------------>|                    |                  |                |
 +-- [opt 规划或预订需参考历史避坑/客户地点] -------------------------------------------------------+
     |                 |                   | 5. recall_travel_experience(city, query)               |
@@ -77,7 +77,7 @@
     |                 |                   |------------------->|                  |                |
     |                 |                   |                    |                  |                |
 == 异步后台 (不阻塞用户回复) =======================================================================
-    |  * 短期滚动摘要: 未摘要 COMPLETED 轮次 >= 12 -> 抢锁 -> 轻量模型压旧4轮留近8轮 -> CAS 写 MySQL
+    |  * 短期分段摘要  未摘要 COMPLETED 轮次 >= 12 -> 抢锁 -> 留近8轮 -> 同一事务写分段并推进水位
     |  * 长期情景抽取: 静默 5m 防抖到期 -> 抢锁 -> 抽取+安全过滤 -> 双路查重(同城同实体 / 余弦>=0.80)
     |                  -> 未命中直插 / 命中做 NOOP|ADD|UPDATE|SUPERSEDE 仲裁 -> 写 pgvector + 推水位线
 ```
@@ -90,14 +90,16 @@
 
 | 存储引擎 | 承担表 / Key | 职责 | 对应脚本 |
 |---|---|---|---|
-| **MySQL** (`apple_bot`) | `chat_session`（新增摘要与水位字段）、`chat_turn`、`user_memory_note`、`user_golden_profile`、`user_memory_dream_log`、`agentscope_store`(可选) | 短期滚动摘要与原始对话、长期 Hot Path 偏好账本与黄金画像、做梦审计日志 | [01_mysql_memory_upgrade.sql](../sql/improve-long&short-memory/01_mysql_memory_upgrade.sql) |
-| **PostgreSQL + pgvector** (`apple_bot`) | `user_episodic_memory`（`vector(1536)` + HNSW 索引） | 长期 Deep Path：情景避坑、客户/地点实体关系、个人惯例向量检索 | [02_pgvector_episodic_memory.sql](../sql/improve-long&short-memory/02_pgvector_episodic_memory.sql) |
+| **MySQL** (`apple_bot`) | `chat_session`、`chat_summary_segment`、`chat_turn`、`user_memory_note`、`user_golden_profile`、`user_memory_dream_log`、`agentscope_store`(可选) | 短期分段摘要与原始对话、长期 Hot Path 偏好账本与黄金画像、做梦审计日志 | [01_mysql_memory_upgrade.sql](../sql/improve/improve-long&short-memory/01_mysql_memory_upgrade.sql) 和 [short_memory_mysql.sql](../sql/improve/improve-short-memory/short_memory_mysql.sql) |
+| **PostgreSQL + pgvector** (`apple_bot`) | `user_episodic_memory`（`vector(1536)` + HNSW 索引） | 长期 Deep Path：情景避坑、客户/地点实体关系、个人惯例向量检索 | [02_pgvector_episodic_memory.sql](../sql/improve/improve-long&short-memory/02_pgvector_episodic_memory.sql) |
 | **Redisson** | `applebot:stm:workstate:{sessionId}`、`applebot:stm:summary:lock:{sessionId}`、`applebot:ltm:episodic:lock:{userId}` 及既有 `applebot:ltm:*` | 会话黑板热态（TTL 24h）、黄金画像缓存、异步摘要/抽取分布式锁 | 枚举扩展 `FeishuRedisKey` |
 
 ### 3.2 AgentScope 2.0.3 Harness 配置调整
 
-- **关闭或调优默认压缩**：`ConversationHistoryMiddleware` 接管跨轮滑窗后，Master 与子智能体显式配置 `CompactionConfig.builder().model(fastModel).triggerMessages(30).keepMessages(12).flushBeforeCompact(false).offloadBeforeCompact(false).build()`，仅作为单轮超长工具调用的兜底保护。
-- **大工具结果治理**：关闭默认本地落盘驱逐（`.disableToolResultEviction()`）改为 MCP 后置裁剪 + Redis 候选旁路；若需开启原生驱逐跨节点共享，须配合 `agentscope-extensions-mysql` 的 `JdbcStore` + `RemoteFilesystemSpec(IsolationScope.USER)`（注意：若启用 2.0.3 原生 `MemoryConsolidator`，需用装饰器屏蔽其全局 `["memory","consolidation"]/watermark` 键以规避跨用户串水位 Bug）。
+- 主控先检查访问权限、输入大小和直接注入，再加载历史和执行意图路由。拒绝的普通请求标为 `REJECTED`，不参加历史回放和摘要。L3 读取最近 6 条对话、精简目录和黑板，仅用于理解指代。
+- 主控和四个子智能体使用 `ContextBudgetMiddleware`。关闭 Harness 默认压缩与本地工具驱逐，在临时注入参考资料之前调用 AgentScope 的 `ConversationCompactor`。原始消息达到 30 条或预估占预算 70% 时，按完整轮次压缩旧历史，保留当前请求及工具配对，不将回查正文或黑板写回热态。
+- 单个工具结果正文最多保留 16,000 字符，累计最多保留输入预算数值的一半且不超过 32,000 字符。输入量取框架估算和 UTF-8 序列化字节数折半的较大值，另计工具定义。L3 和分段摘要也在调用模型前检查预算。超限时按整轮移除最早历史，再移除可选参考资料。当前请求和必要上下文仍超限时停止调用。
+- 单份 Redis `AgentState` 超过 512 KiB 时只在副本中裁剪旧轮次和工具输出。仍超限会拒绝写入，保留上一次成功保存的断点。
 - **连接池调整**：[PgVectorConfig.java](../../src/main/java/com/example/AppleBot/config/PgVectorConfig.java) 的 `maximumPoolSize` 建议从 `5` 提升至 `10~15`，避免 Deep Path 检索与 L2 意图向量查询争抢连接。
 
 ### 3.3 多智能体读写权限矩阵
@@ -107,7 +109,7 @@
 | `masterAgent` | 读（中间件） | 读 + 写（任务/单号） | 读 + 写（既有工具） | 读（可选） |
 | `travelOrderAgent` | 继承轮次上下文 | 读 + 写（`order_no`/城市日期） | 只读 | 不挂载 |
 | `planTravelAgent` | 继承轮次上下文 | 读 + 写（`plan_no`） | 只读 | **按需召回工具** |
-| `bookingAgent` | 继承轮次上下文 | 读 + 写（`booking_no`） | 只读 | **按需召回工具** |
+| `bookingAgent` | 继承轮次上下文 | 读 + 写（`booking_no`、`booking_nos`） | 只读 | **按需召回工具** |
 | `consultAgent` | 继承轮次上下文 | 只读 | 不挂载 | 不挂载 |
 
 ### 3.4 Nacos 核心配置项
@@ -115,10 +117,11 @@
 ```yaml
 apple:
   conversation:
-    recent-window-turns: 8        # 每轮注入原文的最近轮数（替代原 50）
-    summary-trigger-turns: 12     # 未摘要 COMPLETED 轮次超过此值触发异步滚动摘要
-    summary-max-chars: 500        # 滚动摘要最大字数
-    summary-model: qwen-flash     # 滚动摘要轻量模型
+    recent-window-turns: 8        # 压缩时保留最近 8 轮
+    summary-trigger-turns: 12     # 未摘要的已完成轮次达到阈值后分段
+    summary-max-chars: 160        # 每个新分段的索引字数上限
+    summary-model: qwen-flash
+    max-input-tokens: 32768       # 估算输入上限，模型有更小窗口时还会为输出预留空间
   memory:
     episodic-enabled: true        # Deep Path 总开关
     episodic-top-k: 3             # 单次召回上限
@@ -130,28 +133,29 @@ apple:
 
 ## 4. 核心模块出入参数定义
 
-### 4.1 短期滚动摘要服务（`SessionSummaryService`）
+### 4.1 短期分段摘要与回查
 
-- **触发时机**：`finishTurn` 完成且 `count(id > summary_upto_turn_id) >= summaryTriggerTurns` 时，异步投递独立线程池，持 `applebot:stm:summary:lock:{sessionId}` 执行。
-
-| 方向 | 字段名 | 类型 | 说明 |
-|---|---|---|---|
-| **入参** | `userId` | `Long` | 租户隔离校验 |
-| **入参** | `sessionId` | `String` | 目标业务会话 ID |
-| **入参** | `keepRecentTurns` | `int` | 保留原文不压缩的尾部轮数（默认 8） |
-| **出参** | `updated` | `boolean` | 是否成功推进水位并更新 MySQL（乐观锁冲突返回 `false`） |
-| **出参** | `newSummary` | `String` | 合并后的最新滚动摘要（`<= 500` 字） |
-| **出参** | `newUptoTurnId` | `long` | 新水位线（对应被压缩最后一条 `chat_turn.id`） |
+- 轮次完成后异步检查 `COMPLETED` 积压。默认满 12 轮时保留最新 8 轮，每批最多处理 20 轮，每次任务最多连续处理 3 批。每分钟扫描一次积压，每次最多选取 32 个会话，补偿排队失败、锁冲突和服务重启。
+- 同会话加锁，生成摘要最多尝试两次。输出为空、被拦截或模型异常且重试失败时，仅写入带轮数的占位索引。`chat_summary_segment` 写入与 `chat_session` 版本及水位更新在同一事务提交。事务失败保留原水位。
+- 主控默认看到最新 12 段的目录。`list_history_segments` 向前翻页，`recall_history` 每轮最多调阅两段，每段最多 20 轮、8,000 字符。`recall_pending_history` 从本轮开始时的水位向后翻页，每页最多 8 轮，每条提问和回答各取前 480 字。回查限定当前用户、会话和已完成轮次。
+- 主控从确认或追问恢复时重新加载目录并按需回填黑板，保留框架挂起的工具调用。
 
 ### 4.2 短期会话黑板（`SessionWorkStateStore`）
 
-- **存储形态**：Redisson `RMap<String, String>`，Key 为 `applebot:stm:workstate:{sessionId}`，TTL 24h；`/new` 切会话自动隔离，每轮 `onReasoning` 格式化为 `<session_working_state>` 瞬时注入。
+- 每个会话在 `applebot:stm:workstate:{sessionId}` 下维护一份黑板，Redis TTL 为 24 小时。`active_order_no` 指向当前差旅单，`orders` 以单号为键保存各单的方案、预订、城市和日期。`ongoing_tasks` 属于整个会话，只保存在 Redis。
+- 工具在会话锁内按 `order_no` 合并对应单据的字段。依次处理 A、B、A 时，切回 A 后可继续使用 A 的原有信息。每单独立保留最近 8 个预订号，取消时按差旅单号和预订号移除对应记录，保留当前活跃单。
+- 用户明确切回已记录的差旅单时，主控可调用 `switch_session_order`。该工具仅切换本会话的活跃单，不修改业务订单。意图路由和 `<session_working_state>` 仅展示活跃单详情及最多 8 个其他单号。未展示的订单仍保留在集合中。
+- 轮末把变更后的整份业务快照写入 `chat_session.work_state_json`。主控冷启动时按需回填。原有单订单 Redis Hash 和 MySQL JSON 均可读取，下次业务变更后写入新格式。
 
-| 操作 | 入参 | 出参 / 存储字段 |
-|---|---|---|
-| `merge(sessionId, patch)` | `sessionId: String`, `patch: Map<String, String>` | 增量合并并刷新 TTL；支持字段：`order_no`, `plan_no`, `origin_city`, `dest_city`, `start_date`, `end_date`, `ongoing_tasks` |
-| `load(sessionId)` | `sessionId: String` | `SessionWorkState`（空会话返回空对象，不抛异常） |
-| `clear(sessionId)` | `sessionId: String` | 删除黑板 Key |
+```json
+{
+  "active_order_no": "TRV-A",
+  "orders": {
+    "TRV-A": {"dest_city": "上海", "plan_no": "PLN-A", "booking_nos": ["BKG-1", "BKG-2"]},
+    "TRV-B": {"dest_city": "成都", "plan_no": "PLN-B"}
+  }
+}
+```
 
 ### 4.3 长期情景记忆异步抽取与写时冲突仲裁（`EpisodicMemoryExtractor`）
 
@@ -216,6 +220,6 @@ apple:
 
 ## 5. 分步实施建议
 
-1. **阶段 A（短期记忆止血）**：执行 [01_mysql_memory_upgrade.sql](../sql/improve-long&short-memory/01_mysql_memory_upgrade.sql) → 落地 `SessionSummaryService` 与 `SessionWorkStateStore` → 改造 `ConversationHistoryMiddleware`（滑窗降至 8 轮）并显式收紧 `CompactionConfig`。
-2. **阶段 B（长期 Deep Path 落地）**：执行 [02_pgvector_episodic_memory.sql](../sql/improve-long&short-memory/02_pgvector_episodic_memory.sql) → 落地 `EpisodicMemoryExtractor`（复用 `MemorySafetyFilter` 并内置双路查重 + `NOOP/ADD/UPDATE/SUPERSEDE` 写时冲突仲裁）与 `recall_travel_experience` 工具挂载到 `planTravelAgent`/`bookingAgent`。
+1. **阶段 A（短期记忆止血）**：执行 [01_mysql_memory_upgrade.sql](../sql/improve/improve-long&short-memory/01_mysql_memory_upgrade.sql) → 落地 `SessionSummaryService` 与 `SessionWorkStateStore` → 改造 `ConversationHistoryMiddleware`（接入分段摘要表和按需回查）并启用上下文预算。
+2. **阶段 B（长期 Deep Path 落地）**：执行 [02_pgvector_episodic_memory.sql](../sql/improve/improve-long&short-memory/02_pgvector_episodic_memory.sql) → 落地 `EpisodicMemoryExtractor`（复用 `MemorySafetyFilter` 并内置双路查重 + `NOOP/ADD/UPDATE/SUPERSEDE` 写时冲突仲裁）与 `recall_travel_experience` 工具挂载到 `planTravelAgent`/`bookingAgent`。
 3. **阶段 C（治理与观测）**：扩展 `/prefs`、`/forget` 覆盖情景记忆，补充定期过期清理任务与摘要/召回命中率日志打点。

@@ -13,6 +13,7 @@ com/example/AppleBot/memory/EpisodicMemoryTest$1.class
 com/example/AppleBot/tools/planner/SearchResultConverterTest.class
 com/example/AppleBot/config/mcpConfig/FlightMcpConfigTest.class
 com/example/AppleBot/tools/ItineraryPlanToolsTest.class
+com/example/AppleBot/conversation/ContextBudgetMiddlewareTest.class
 com/example/AppleBot/intention/component/MultiIntentPlanFactoryTest.class
 com/example/AppleBot/tools/TravelOrderToolsTest.class
 com/example/AppleBot/config/SubAgentConfigTest$5.class

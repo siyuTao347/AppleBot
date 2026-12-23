@@ -16,9 +16,11 @@ import java.util.concurrent.Executor;
 @Component
 @ConfigurationProperties(prefix = "apple.conversation")
 public class ConversationProperties {
+    public static final int DEFAULT_INPUT_TOKENS = 32_768;
+    private int maxInputTokens = DEFAULT_INPUT_TOKENS;
     private int recentWindowTurns = 8;
     private int summaryTriggerTurns = 12;
-    private int summaryMaxChars = 500;
+    private int summaryMaxChars = 160;
     private int sessionListLimit = 10;
     private String summaryModel = "qwen-flash";
 
@@ -41,7 +43,7 @@ public class ConversationProperties {
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(15);
         executor.setRejectedExecutionHandler((task, pool) ->
-                log.warn("短期滚动摘要线程池队列已满，丢弃本次异步摘要任务"));
+                log.warn("短期摘要队列已满，积压会话将由定时扫描补偿"));
         executor.initialize();
         return executor;
     }

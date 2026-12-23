@@ -1,5 +1,7 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.conversation.ContextBudgetMiddleware;
+import com.example.AppleBot.conversation.SessionSummaryService;
 import com.example.AppleBot.entity.record.SubagentSpec;
 import com.example.AppleBot.enums.agentEnums.BotAgentEnum;
 import com.example.AppleBot.memory.UserPreferenceMiddleware;
@@ -20,6 +22,7 @@ import io.agentscope.core.state.ConflictPolicy;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.tools.ToolsConfig;
+import io.agentscope.spring.boot.dashscope.DashScopeProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -36,6 +39,12 @@ public class SubAgentConfig {
 
     @Autowired
     private ConfigurableEnvironment environment;
+
+    @Autowired(required = false)
+    private ConversationProperties conversationProperties;
+
+    @Autowired(required = false)
+    private DashScopeProperties dashScopeProperties;
 
     private final Model model;
     private final AgentStateStore agentStateStore;
@@ -258,6 +267,7 @@ public class SubAgentConfig {
                             .toolkit(buildToolkit(BotAgentEnum.CONSULT_TRAVEL, travelPolicyTools))
                             .stateStore(agentStateStore)
                             .conflictPolicy(ConflictPolicy.FAIL)
+                            .middleware(contextBudgetMiddleware())
                             .middleware(travelOrderGuardMiddleware)
                             .maxRetries(2);
                     if (sessionWorkStateMiddleware != null) {
@@ -301,7 +311,8 @@ public class SubAgentConfig {
                 .disableAtPathExpansion()
                 .toolsConfig(subagentToolsConfig)
                 .disableTranscript()
-                // 子智能体为单轮隔离任务且禁用了文件系统工具，关闭默认摘要压缩与本地落盘驱逐。
+                // 默认压缩会将临时注入内容写回 AgentState，改在注入前使用同一框架的压缩器（优先轻量无思考模型）。
+                .middleware(contextBudgetMiddleware())
                 .disableCompaction()
                 .disableToolResultEviction();
         if (sessionWorkStateMiddleware != null) {
@@ -311,6 +322,12 @@ public class SubAgentConfig {
             builder.middleware(promptInjectionGuardMiddleware);
         }
         return builder;
+    }
+
+    private ContextBudgetMiddleware contextBudgetMiddleware() {
+        Model compactionModel = SessionSummaryService.resolveSummaryModel(
+                model, conversationProperties, dashScopeProperties);
+        return new ContextBudgetMiddleware(model, compactionModel, conversationProperties);
     }
 
     private Toolkit buildToolkit(BotAgentEnum agentEnum, Object... tools) {

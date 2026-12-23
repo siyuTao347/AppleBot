@@ -825,6 +825,8 @@ class SubAgentConfigTest {
                 "execute", "read_file", "write_file", "edit_file",
                 "agent_spawn", "skill_manage", "memory_search");
         for (HarnessAgent sub : harnessAgents) {
+            assertTrue(sub.getDelegate().getMiddlewares().stream()
+                    .anyMatch(com.example.AppleBot.conversation.ContextBudgetMiddleware.class::isInstance));
             assertNull(sub.getCompactionHook(), sub.getName() + " 应关闭默认 CompactionMiddleware");
             assertTrue(sub.getDelegate().getMiddlewares().stream()
                     .noneMatch(m -> m instanceof CompactionMiddleware || m instanceof ToolResultEvictionMiddleware),
@@ -847,8 +849,8 @@ class SubAgentConfigTest {
     @DisplayName("consultAgent 通过构造注入挂载 SessionWorkStateMiddleware 并只读注入黑板")
     void consultSubagent_mountsSessionWorkStateMiddlewareInReadOnlyMode() {
         SessionWorkStateStore workStateStore = mock(SessionWorkStateStore.class);
-        when(workStateStore.load("sess-consult")).thenReturn(new SessionWorkState(
-                "TRV-999", null, null, "北京", "深圳", "2026-12-25", null, null));
+        when(workStateStore.load("sess-consult")).thenReturn(SessionWorkState.fromMap(Map.of(
+                "order_no", "TRV-999", "origin_city", "北京", "dest_city", "深圳", "start_date", "2026-12-25")));
 
         java.util.concurrent.atomic.AtomicReference<List<Msg>> capturedMsgs = new java.util.concurrent.atomic.AtomicReference<>();
         Model consultModel = new Model() {
@@ -893,7 +895,7 @@ class SubAgentConfigTest {
                         && m.getTextContent().contains("<session_working_state>")
                         && m.getTextContent().contains("dest_city: 深圳")));
         verify(workStateStore, never()).merge(anyString(), anyMap());
-        verify(workStateStore, never()).removeField(anyString(), anyString());
+        verify(workStateStore, never()).clearOngoingTasks(anyString());
     }
 
     static class CustomBookingPluginTool {

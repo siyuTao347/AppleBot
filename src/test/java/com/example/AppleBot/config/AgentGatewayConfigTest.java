@@ -11,6 +11,7 @@ import com.example.AppleBot.memory.MemorySafetyFilter;
 import com.example.AppleBot.tools.AskUserTool;
 import com.example.AppleBot.tools.UserPreferenceTools;
 import com.example.AppleBot.tools.middleware.travelHook.PromptInjectionGuardMiddleware;
+import com.example.AppleBot.tools.middleware.travelHook.SessionWorkStateMiddleware;
 import com.example.AppleBot.tools.middleware.travelHook.TravelAccessMiddleware;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.Agent;
@@ -68,6 +69,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -190,6 +192,15 @@ class AgentGatewayConfigTest {
         assertEquals(1, loadedList.size());
         assertEquals("s:1", loadedList.getFirst().getSessionId());
 
+        state.contextMutable().addFirst(Msg.builder().role(MsgRole.USER).textContent("历史".repeat(100_000)).build());
+        writerNode.save("u:1", "s:1", "agent_state", state);
+        assertEquals(2, state.getContext().size(), "存储裁剪不能修改运行中的上下文");
+        assertEquals(1, readerNode.get("u:1", "s:1", "agent_state", AgentState.class).orElseThrow().getContext().size());
+        state.contextMutable().add(Msg.builder().role(MsgRole.USER).textContent("超长".repeat(100_000)).build());
+        assertThrows(IllegalStateException.class, () -> writerNode.save("u:1", "s:1", "agent_state", state));
+        assertEquals("查明天北京到上海", readerNode.get("u:1", "s:1", "agent_state", AgentState.class)
+                .orElseThrow().getContext().getFirst().getTextContent());
+
         readerNode.delete("u:1", "s:1");
         assertFalse(writerNode.exists("u:1", "s:1"));
         assertTrue(writerNode.get("u:1", "s:1", "agent_state", AgentState.class).isEmpty());
@@ -311,8 +322,11 @@ class AgentGatewayConfigTest {
         ReflectionTestUtils.setField(config, "environment", env);
         HarnessAgent master = config.masterAgentWithMemory(
                 masterModel, stateStore, passIntent, passHistory, specs,
-                new AskUserTool(), passAccess, new PromptInjectionGuardMiddleware(), prefTools, null);
+                new AskUserTool(), passAccess, new PromptInjectionGuardMiddleware(), prefTools, null,
+                new SessionWorkStateMiddleware(null));
 
+        assertTrue(master.getDelegate().getMiddlewares().stream()
+                .anyMatch(com.example.AppleBot.conversation.ContextBudgetMiddleware.class::isInstance));
         assertNull(master.getCompactionHook(), "主控应显式关闭默认 CompactionMiddleware");
         assertTrue(master.getDelegate().getMiddlewares().stream()
                 .noneMatch(m -> m instanceof CompactionMiddleware || m instanceof ToolResultEvictionMiddleware),
@@ -320,6 +334,7 @@ class AgentGatewayConfigTest {
 
         Set<String> toolNames = master.getToolkit().getToolNames();
         assertTrue(toolNames.contains(AskUserTool.ASK_USER));
+        assertTrue(toolNames.contains("switch_session_order"));
         assertTrue(toolNames.contains(UserPreferenceTools.RECORD_PREFERENCE));
         assertTrue(toolNames.contains("todo_write"));
         assertTrue(toolNames.contains("agent_spawn"));

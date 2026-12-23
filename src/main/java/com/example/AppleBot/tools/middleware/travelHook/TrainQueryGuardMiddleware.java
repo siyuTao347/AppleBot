@@ -74,13 +74,13 @@ public class TrainQueryGuardMiddleware implements MiddlewareBase {
 
     @Override
     public int order() {
-        return 10; // 先于 PromptInjectionGuardMiddleware(1) 裁剪超长 MCP 结果，避免破坏不可信数据包裹标签
+        return 10;
     }
 
     @Override
     public Flux<AgentEvent> onReasoning(Agent agent, RuntimeContext ctx, ReasoningInput input,
                                         Function<ReasoningInput, Flux<AgentEvent>> next) {
-        return guardSupport.prepareReasoningInput(agent, ctx, input, next);
+        return guardSupport.filterWhenCircuitOpen(input, next);
     }
 
     private McpQueryGuardSupport.PartitionResult partitionCalls(

@@ -62,7 +62,7 @@ public class TravelOrderTools {
         try {
             TravelOrderRespVO order = travelOrderService.createTravelOrder(
                     ctx.getUserId(), startCity, endCity, parsedStartDate, parsedEndDate, reason);
-            syncOrderToWorkState(ctx, order, true);
+            syncOrderToWorkState(ctx, order);
             return formatDraftSummary("差旅申请单草稿已创建", order);
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "提交差旅申请单失败：" + e.getMessage();
@@ -97,7 +97,7 @@ public class TravelOrderTools {
         try {
             TravelOrderRespVO order = travelOrderService.updateDraftOrder(
                     ctx.getUserId(), orderNo, startCity, endCity, parsedStartDate, parsedEndDate, reason);
-            syncOrderToWorkState(ctx, order, false);
+            syncOrderToWorkState(ctx, order);
             return formatDraftSummary("差旅申请单草稿已更新", order);
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "修改差旅申请单失败：" + e.getMessage();
@@ -112,26 +112,9 @@ public class TravelOrderTools {
         return travelOrderService.queryOrderByUserId(cxt.getUserId());
     }
 
-    private void syncOrderToWorkState(RuntimeContext ctx, TravelOrderRespVO order, boolean isNewOrder) {
+    private void syncOrderToWorkState(RuntimeContext ctx, TravelOrderRespVO order) {
         if (sessionWorkStateStore == null || order == null) {
             return;
-        }
-        boolean orderSwitched = isNewOrder;
-        if (!orderSwitched) {
-            SessionWorkState existing = sessionWorkStateStore.loadFromContext(ctx);
-            orderSwitched = existing != null && StringUtils.hasText(existing.orderNo())
-                    && !existing.orderNo().equals(order.getOrderNo());
-        }
-        List<String> staleFields = new ArrayList<>();
-        if (orderSwitched) {
-            staleFields.add(SessionWorkState.KEY_PLAN_NO);
-            staleFields.add(SessionWorkState.KEY_BOOKING_NO);
-        }
-        if (order.getEndDate() == null) {
-            staleFields.add(SessionWorkState.KEY_END_DATE);
-        }
-        if (!staleFields.isEmpty()) {
-            sessionWorkStateStore.removeFieldsFromContext(ctx, staleFields.toArray(String[]::new));
         }
         Map<String, String> patch = new HashMap<>();
         patch.put(SessionWorkState.KEY_ORDER_NO, order.getOrderNo());
@@ -140,9 +123,7 @@ public class TravelOrderTools {
         if (order.getStartDate() != null) {
             patch.put(SessionWorkState.KEY_START_DATE, String.valueOf(order.getStartDate()));
         }
-        if (order.getEndDate() != null) {
-            patch.put(SessionWorkState.KEY_END_DATE, String.valueOf(order.getEndDate()));
-        }
+        patch.put(SessionWorkState.KEY_END_DATE, order.getEndDate() == null ? "" : order.getEndDate().toString());
         sessionWorkStateStore.mergeFromContext(ctx, patch);
     }
 

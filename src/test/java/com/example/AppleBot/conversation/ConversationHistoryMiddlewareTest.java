@@ -3,6 +3,9 @@ package com.example.AppleBot.conversation;
 import com.example.AppleBot.config.ConversationProperties;
 import com.example.AppleBot.entity.pojo.ChatTurn;
 import com.example.AppleBot.entity.record.ChatTurnContext;
+import com.example.AppleBot.mapper.ChatSessionMapper;
+import com.example.AppleBot.mapper.ChatTurnMapper;
+import com.example.AppleBot.tools.HistoryRecallTools;
 import com.example.AppleBot.service.ConversationService;
 import io.agentscope.core.ReActAgent;
 import io.agentscope.core.agent.RuntimeContext;
@@ -235,6 +238,73 @@ class ConversationHistoryMiddlewareTest {
         when(service.loadSessionWindow(1L, "s1")).thenThrow(new IllegalStateException("数据库不可用"));
         assertThrows(IllegalStateException.class, () -> middleware.onAgent(null, context(1L, "s1"), input,
                 ignored -> { fail("不能静默丢弃历史继续调用"); return Flux.empty(); }).blockLast());
+    }
+
+    @Test
+    void resumeRestoresReferencesWithoutReplayingHistoryOrTrimmingPendingTools() {
+        var board = mock(SessionWorkStateStore.class);
+        var mw = new ConversationHistoryMiddleware(service, store, new ConversationProperties(), board);
+        RuntimeContext ctx = context(1L, "s1");
+        when(service.loadSummaryState(1L, "s1")).thenReturn(new ConversationService.SessionSummaryState("S9 | 行程", 12, "{}"));
+        var input = new AgentInput(List.of(Msg.builder().role(MsgRole.TOOL)
+                .content(new ToolResultBlock("t1", "ask_user", List.of(TextBlock.builder().text("周五").build()))).build()));
+        mw.onAgent(null, ctx, input, actual -> {
+            assertSame(input, actual);
+            return Flux.empty();
+        }).blockLast();
+        verify(service, never()).loadSessionWindow(any(), any());
+        verify(board).hydrateIfAbsent("s1", "{}");
+        assertEquals("S9 | 行程", ctx.get(ConversationHistoryMiddleware.RUNNING_SUMMARY_KEY));
+    }
+
+    @Test
+    void pendingRecallUsesTurnWatermarkAndReplacesPageWithoutChangingAgentState() {
+        var ctx = context(1L, "s1");
+        when(service.loadSessionWindow(1L, "s1")).thenReturn(new ConversationService.SessionWindow("S1", List.of(), null, 10L));
+        middleware.onAgent(null, ctx, new AgentInput(List.of(message("之前呢"))), ignored -> Flux.empty()).blockLast();
+        var turns = mock(ChatTurnMapper.class);
+        var tools = new HistoryRecallTools(mock(ChatSessionMapper.class), turns);
+        List<ChatTurn> rows = new ArrayList<>();
+        for (long i = 11; i <= 19; i++) {
+            var row = turn("问题" + i, "答");
+            row.setId(i);
+            rows.add(row);
+        }
+        when(turns.selectPendingTurns(1L, "s1", 10L, 480, 9)).thenReturn(rows);
+        when(turns.selectPendingTurns(1L, "s1", 18L, 480, 9)).thenReturn(rows.subList(8, 9));
+        assertTrue(tools.recallPendingHistory(ctx, 2L).contains("after_id=18"));
+        var history = ctx.get(HistoryRecallTools.TurnHistory.class);
+        assertTrue(history.text().contains("问题11"));
+        assertFalse(history.text().contains("问题19"));
+        tools.recallPendingHistory(ctx, 18L);
+        assertTrue(history.text().contains("问题19"));
+        assertFalse(history.text().contains("问题11"));
+        assertTrue(ctx.getAgentState().getContext().isEmpty());
+        var forged = RuntimeContext.builder().userId("2").sessionId("gw-s1")
+                .put(ChatTurnContext.class, new ChatTurnContext(1L, "s1"))
+                .put(HistoryRecallTools.TurnHistory.class, history).build();
+        assertTrue(tools.recallPendingHistory(forged, null).contains("无法回查"));
+        verify(turns).selectPendingTurns(1L, "s1", 10L, 480, 9);
+        verify(turns).selectPendingTurns(1L, "s1", 18L, 480, 9);
+        verifyNoMoreInteractions(turns);
+    }
+
+    @Test
+    void recallLongSegmentLeavesRoomForAllTwentyTurns() {
+        var ctx = context(1L, "s1");
+        var history = new HistoryRecallTools.TurnHistory(20L);
+        ctx.put(HistoryRecallTools.TurnHistory.class, history);
+        var turns = mock(ChatTurnMapper.class);
+        var rows = new ArrayList<ChatTurn>();
+        for (int i = 1; i <= 20; i++) {
+            rows.add(turn("问题" + i, "回答" + i + "长".repeat(8_000)));
+        }
+        when(turns.selectSegmentTurns(1L, "s1", 1L, 8001, 21)).thenReturn(rows);
+        new HistoryRecallTools(mock(ChatSessionMapper.class), turns).recallHistory(ctx, List.of("S1"));
+        assertTrue(history.text().contains("问题20"));
+        assertTrue(history.text().contains("回答20"));
+        assertTrue(history.text().contains("已截断"));
+        assertTrue(history.text().length() <= 8_000);
     }
 
     private static RuntimeContext context(Long userId, String sessionId) {
