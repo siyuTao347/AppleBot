@@ -1,0 +1,4 @@
+/traces/
+/runs/
+__pycache__/
+/.env

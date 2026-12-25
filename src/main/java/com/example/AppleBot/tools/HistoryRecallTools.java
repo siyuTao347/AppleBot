@@ -3,6 +3,7 @@ package com.example.AppleBot.tools;
 import com.example.AppleBot.entity.pojo.ChatTurn;
 import com.example.AppleBot.entity.record.ChatSummarySegment;
 import com.example.AppleBot.entity.record.ChatTurnContext;
+import com.example.AppleBot.evaluation.TraceMiddleware;
 import com.example.AppleBot.mapper.ChatSessionMapper;
 import com.example.AppleBot.mapper.ChatTurnMapper;
 import io.agentscope.core.agent.RuntimeContext;
@@ -71,9 +72,11 @@ public class HistoryRecallTools {
                     page.append("助手：").append(row.getAnswer()).append('\n');
                 }
             }
+            String content = page.toString();
             synchronized (history) {
-                history.pendingPage = page.toString();
+                history.pendingPage = content;
             }
+            traceRecall(ctx, "recall_pending_history", content);
             return rows.size() > 8 ? "已载入未摘要问答，下一页 after_id=" + rows.get(7).getId() : "已载入最后一页未摘要问答。";
         } catch (DataAccessException e) {
             log.warn("未摘要问答读取失败, sessionId={}, error={}", turn.sessionId(), e.getClass().getSimpleName());
@@ -96,9 +99,11 @@ public class HistoryRecallTools {
             if (page.isEmpty()) {
                 return "当前会话没有更早的摘要。";
             }
+            String content = "【更早的分段目录】\n" + ChatSummarySegment.directory(page) + "\n";
             synchronized (history) {
-                history.olderPage = "【更早的分段目录】\n" + ChatSummarySegment.directory(page) + "\n";
+                history.olderPage = content;
             }
+            traceRecall(ctx, "list_history_segments", content);
             return "已载入更早的摘要目录，请参考本轮历史数据。";
         } catch (DataAccessException e) {
             log.warn("读取历史目录失败, sessionId={}, error={}", turn.sessionId(), e.getClass().getSimpleName());
@@ -149,7 +154,15 @@ public class HistoryRecallTools {
                 return UNAVAILABLE;
             }
             history.excerpts.putAll(loaded);
+            traceRecall(ctx, "recall_history", String.join("\n", loaded.values()));
             return "已载入所选分段，请参考本轮历史原文。标注截断的部分不可臆测。";
+        }
+    }
+
+    private static void traceRecall(RuntimeContext ctx, String tool, String loaded) {
+        TraceMiddleware.Span span = TraceMiddleware.current(ctx);
+        if (span != null) {
+            span.emit("history.recall", "tool", tool, "content", span.text(loaded));
         }
     }
 

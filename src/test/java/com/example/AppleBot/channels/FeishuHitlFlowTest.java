@@ -1,5 +1,10 @@
 package com.example.AppleBot.channels;
 
+import com.example.AppleBot.evaluation.TraceMiddleware;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import org.junit.jupiter.api.io.TempDir;
+import io.agentscope.core.model.ChatUsage;
 import com.example.AppleBot.config.AppleBotProperties;
 import com.example.AppleBot.entity.pojo.ChatSession;
 import com.example.AppleBot.entity.pojo.ChatTurn;
@@ -107,10 +112,13 @@ class FeishuHitlFlowTest {
     private Client apiClient;
     private TravelBookingOrderService bookingService;
     private TravelOrderGuardMiddleware guardMiddleware;
+    @TempDir Path traceDir;
+    private TraceMiddleware trace;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() throws Exception {
+        trace = new TraceMiddleware(traceDir.resolve("events.jsonl").toString(), true);
         conversations = mock(ConversationService.class);
         accounts = mock(UserAccountService.class);
         redis = mock(RedissonClient.class);
@@ -254,6 +262,33 @@ class FeishuHitlFlowTest {
         } finally {
             gw2.stop();
         }
+        var events = new java.util.ArrayList<com.fasterxml.jackson.databind.JsonNode>();
+        for (String line : Files.readAllLines(traceDir.resolve("events.jsonl"))) {
+            var row = objectMapper.readTree(line);
+            if (!row.path("event").asText().startsWith("card.")) {
+                assertEquals("turn_1", row.path("trace_id").asText());
+            }
+            events.add(row);
+        }
+        assertTrue(events.stream().anyMatch(e -> e.path("event").asText().equals("hitl.suspend")
+                && interactionId.equals(e.path("interaction_id").asText())));
+        assertTrue(events.stream().anyMatch(e -> e.path("event").asText().equals("hitl.resume")
+                && e.path("confirmed").asBoolean() && "turn_2".equals(e.path("turn_id").asText())));
+        assertTrue(events.stream().anyMatch(e -> e.path("agent").asText().equals("bookingAgent")
+                && e.path("input_tokens").asInt() == 109 && e.path("output_tokens").asInt() == 24));
+        assertTrue(events.stream().anyMatch(e -> e.path("trace_id").asText().equals("card:evt_confirm_2")
+                && e.path("status").asText().equals(FeishuToastType.WARNING.getValue())));
+        var ends = new java.util.HashSet<String>();
+        for (var event : events) {
+            if (event.path("event").asText().endsWith(".end")) {
+                assertTrue(ends.add(event.get("span_id").asText()), "每次调用只能结束一次");
+            }
+        }
+        assertTrue(events.stream().anyMatch(e -> e.path("status").asText().equals("awaiting_confirmation")));
+        assertEquals(1, events.stream().filter(e -> e.path("event").asText().equals("tool.start")
+                && TravelBookingTools.BOOK_TRAVEL.equals(e.path("tool").asText())).count());
+        assertEquals(1, events.stream().filter(e -> e.path("event").asText().equals("tool.end")
+                && e.path("result").asText().contains("BKG-9001")).count());
     }
 
     @Test
@@ -399,6 +434,7 @@ class FeishuHitlFlowTest {
 
     private FeiShuChannel newChannel() {
         FeiShuChannel ch = new FeiShuChannel(new AppleBotProperties());
+        ReflectionTestUtils.setField(ch, "traceMiddleware", trace);
         ReflectionTestUtils.setField(ch, "conversationService", conversations);
         ReflectionTestUtils.setField(ch, "userAccountService", accounts);
         ReflectionTestUtils.setField(ch, "redissonClient", redis);
@@ -419,6 +455,7 @@ class FeishuHitlFlowTest {
                 .model(bookingModel)
                 .toolkit(bookingToolkit)
                 .middleware(guardMiddleware)
+                .middleware(trace)
                 .stateStore(sharedStateStore)
                 .permissionContext(PermissionContextState.builder()
                         .mode(PermissionMode.BYPASS)
@@ -444,6 +481,7 @@ class FeishuHitlFlowTest {
                 .sysPrompt("差旅总控")
                 .model(masterModel)
                 .toolkit(masterToolkit)
+                .middleware(trace)
                 .stateStore(sharedStateStore)
                 .disableMemoryTools()
                 .disableMemoryHooks()
@@ -506,6 +544,7 @@ class FeishuHitlFlowTest {
                 }
                 return Flux.just(ChatResponse.builder()
                         .id("b-0")
+                        .usage(new ChatUsage(109, 24, 0.1))
                         .content(List.of(new ToolUseBlock(
                                 "call_book_mu5101",
                                 TravelBookingTools.BOOK_TRAVEL,

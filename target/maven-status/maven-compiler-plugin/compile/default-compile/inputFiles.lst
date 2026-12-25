@@ -66,6 +66,7 @@
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/agentEnums/BotAgentEnum.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/agentEnums/ItineraryPlanReviewStatus.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/enums/agentEnums/UserAgentStatus.java
+/Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/evaluation/TraceMiddleware.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/intention/component/IntentDecisionMatcher.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/intention/component/IntentPrompts.java
 /Users/yu/IdeaProjects/AppleBot/src/main/java/com/example/AppleBot/intention/component/IntentRuleMatcher.java

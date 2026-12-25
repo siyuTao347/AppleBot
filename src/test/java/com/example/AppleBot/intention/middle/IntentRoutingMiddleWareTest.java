@@ -1,5 +1,10 @@
 package com.example.AppleBot.intention.middle;
 
+import com.example.AppleBot.evaluation.TraceMiddleware;
+import com.example.AppleBot.entity.pojo.ChatTurn;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import com.example.AppleBot.conversation.ConversationHistoryMiddleware;
 import com.example.AppleBot.conversation.SessionWorkState;
 import com.example.AppleBot.entity.record.IntentRouteResult;
@@ -326,6 +331,28 @@ class IntentRoutingMiddleWareTest {
                     && text.contains("上海") && text.contains("成都") && !text.contains("旧".repeat(610))
                     && text.contains("<untrusted_conversation_history>");
         }), anyList(), any());
+    }
+
+    @Test
+    void traceRecordsIntentWithoutCollectingContent(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("trace.jsonl");
+        var trace = new TraceMiddleware(file.toString(), false);
+        ChatTurn turn = new ChatTurn();
+        turn.setTurnId("turn-test");
+        turn.setQuestion("保密输入");
+        RuntimeContext ctx = RuntimeContext.builder()
+                .put(TraceMiddleware.Span.class, trace.begin(turn, null, "masterAgent"))
+                .agentState(AgentState.builder().build()).build();
+        ctx.put(ConversationHistoryMiddleware.RUNNING_SUMMARY_KEY, "S1 | 上海");
+        when(intentRuleMatcher.requiresContext("保密输入")).thenReturn(true);
+        stubL3();
+        var input = new AgentInput(List.of(Msg.builder().role(MsgRole.USER).textContent("保密输入").build()));
+        middleWare.onAgent(null, ctx, input, next -> Flux.empty()).blockLast();
+        String rows = Files.readString(file);
+        assertTrue(rows.contains("\"source\":\"L3\""));
+        assertTrue(rows.contains("BOOKING"));
+        assertTrue(rows.contains("model.end"));
+        assertFalse(rows.contains("保密输入") || rows.contains("上海") || rows.contains("rewrittenQuery"));
     }
 
     @Test

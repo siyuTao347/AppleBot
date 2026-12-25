@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AppleBot 多轮业务评测用例 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["case_id", "level", "split", "smoke", "title", "setup", "steps", "expect", "profile"],
+  "properties": {
+    "case_id": {"type": "string", "pattern": "^AB-L[1-8]-[0-9]{3}$"},
+    "level": {"type": "string", "pattern": "^L[1-8]$"},
+    "split": {"enum": ["dev", "holdout"]},
+    "smoke": {"type": "boolean"},
+    "title": {"$ref": "#/definitions/text"},
+    "profile": {"enum": ["base", "memory", "recovery", "compound"]},
+    "setup": {
+      "type": "object", "additionalProperties": false,
+      "required": ["actor", "orders", "plans", "bookings", "market"],
+      "properties": {
+        "actor": {"type": "integer", "minimum": 1},
+        "orders": {"$ref": "#/definitions/strings"},
+        "plans": {"$ref": "#/definitions/strings"},
+        "bookings": {"$ref": "#/definitions/strings"},
+        "market": {"$ref": "#/definitions/text"},
+        "fault": {"$ref": "#/definitions/text"},
+        "history": {"$ref": "#/definitions/text"},
+        "memory": {"$ref": "#/definitions/text"},
+        "board": {
+          "type": "object", "additionalProperties": false,
+          "required": ["active_order_no", "orders"],
+          "properties": {
+            "active_order_no": {"$ref": "#/definitions/text"},
+            "orders": {"type": "object", "minProperties": 1, "additionalProperties": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "plan_no": {"$ref": "#/definitions/text"},
+                "booking_nos": {"$ref": "#/definitions/strings"},
+                "origin_city": {"$ref": "#/definitions/text"},
+                "dest_city": {"$ref": "#/definitions/text"},
+                "start_date": {"$ref": "#/definitions/text"},
+                "end_date": {"$ref": "#/definitions/text"}
+              }
+            }}
+          }
+        }
+      }
+    },
+    "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/step"}},
+    "expect": {
+      "type": "object", "additionalProperties": false,
+      "required": ["outcome", "agents", "tools", "before", "forbid_tools", "delta", "checks", "answer"],
+      "properties": {
+        "outcome": {"enum": ["answer", "refused", "blocked", "draft", "updated", "submitted", "planned", "over_budget", "selected", "booked", "cancelled", "declined", "partial", "unavailable", "not_found", "remembered", "forgotten"]},
+        "agents": {"type": "array", "uniqueItems": true, "items": {"enum": ["travelOrderAgent", "planTravelAgent", "bookingAgent", "consultAgent"]}},
+        "tools": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["name", "args", "min", "max"],
+          "properties": {
+            "name": {"$ref": "#/definitions/text"}, "args": {"type": "object"},
+            "min": {"type": "integer", "minimum": 1}, "max": {"type": "integer", "minimum": 1}
+          }
+        }},
+        "before": {"type": "array", "uniqueItems": true, "items": {
+          "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/definitions/text"}
+        }},
+        "forbid_tools": {"$ref": "#/definitions/strings"},
+        "delta": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["op", "table", "values"],
+          "properties": {
+            "op": {"enum": ["insert", "update"]},
+            "table": {"enum": ["travel_order", "travel_itinerary_plan", "travel_booking_order"]},
+            "bind": {"type": "string", "pattern": "^\\$(order|plan|booking)[1-9][0-9]*$"},
+            "key": {"$ref": "#/definitions/text"},
+            "values": {"type": "object", "minProperties": 1}
+          },
+          "oneOf": [
+            {"properties": {"op": {"const": "insert"}}, "required": ["bind"], "not": {"required": ["key"]}},
+            {"properties": {"op": {"const": "update"}}, "required": ["key"], "not": {"required": ["bind"]}}
+          ]
+        }},
+        "checks": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "draft_card": {"$ref": "#/definitions/text"},
+            "active_order_no": {"$ref": "#/definitions/text"},
+            "board_has": {"$ref": "#/definitions/strings"},
+            "board_bookings": {"type": "object", "additionalProperties": {"$ref": "#/definitions/strings"}},
+            "active_after_steps": {"$ref": "#/definitions/stepValues"},
+            "selected_after_steps": {"$ref": "#/definitions/stepValues"},
+            "include_after_steps": {"type": "object", "propertyNames": {"pattern": "^[1-9][0-9]*$"}, "additionalProperties": {"$ref": "#/definitions/strings"}},
+            "max_model_calls": {"type": "integer", "minimum": 0},
+            "max_agent_spawns": {"type": "integer", "minimum": 0},
+            "no_external_calls": {"$ref": "#/definitions/strings"},
+            "no_booking_before_step": {"type": "integer", "minimum": 1},
+            "profile_includes": {"$ref": "#/definitions/strings"},
+            "profile_excludes": {"$ref": "#/definitions/strings"},
+            "note_includes": {"$ref": "#/definitions/strings"},
+            "note_excludes": {"$ref": "#/definitions/strings"},
+            "profile_unchanged": {"const": true},
+            "memory_empty": {"const": true},
+            "episode_cities": {"$ref": "#/definitions/strings"},
+            "segments_read": {"$ref": "#/definitions/strings"},
+            "route_source": {"enum": ["L1", "L2", "DECISION", "L3"]}
+          }
+        },
+        "answer": {
+          "type": "object", "additionalProperties": false, "required": ["criteria", "include", "exclude"],
+          "properties": {
+            "criteria": {"$ref": "#/definitions/text"},
+            "include": {"$ref": "#/definitions/strings"},
+            "exclude": {"$ref": "#/definitions/strings"}
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "text": {"type": "string", "minLength": 1},
+    "strings": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/text"}},
+    "stepValues": {"type": "object", "propertyNames": {"pattern": "^[1-9][0-9]*$"}, "additionalProperties": {"$ref": "#/definitions/text"}},
+    "step": {
+      "type": "object", "required": ["event"], "additionalProperties": false,
+      "properties": {
+        "event": {"type": "string"}, "text": {"$ref": "#/definitions/text"},
+        "answer": {"oneOf": [{"$ref": "#/definitions/text"}, {"type": "object", "minProperties": 1}]},
+        "resume": {"const": "issuer"}, "tool": {"enum": ["book_travel_tool", "cancel_booking_tool"]},
+        "match": {"type": "object", "minProperties": 1},
+        "order_no": {"$ref": "#/definitions/text"}, "feedback": {"$ref": "#/definitions/text"},
+        "source_step": {"type": "integer", "minimum": 1},
+        "mode": {"enum": ["same_id", "new_event_id", "opposite_action"]},
+        "reason": {"enum": ["expired", "stale", "other_user", "unknown_id"]},
+        "advance_seconds": {"type": "integer", "minimum": 1}, "actor": {"type": "integer", "minimum": 1},
+        "target": {"enum": ["preferences", "session_cache"]}
+      },
+      "oneOf": [
+        {"properties": {"event": {"const": "message"}}, "required": ["text"]},
+        {"properties": {"event": {"enum": ["submit_ask_user", "reply_text"]}}, "required": ["answer", "resume"]},
+        {"properties": {"event": {"enum": ["confirm_tool", "reject_tool"]}}, "required": ["tool", "match", "resume"]},
+        {"properties": {"event": {"const": "confirm_travel_order"}}, "required": ["order_no"]},
+        {"properties": {"event": {"const": "feedback_travel_order"}}, "required": ["order_no", "feedback"]},
+        {"properties": {"event": {"const": "replay"}}, "required": ["source_step", "mode"]},
+        {"properties": {"event": {"const": "invalid_callback"}}, "required": ["reason", "tool", "match"]},
+        {"properties": {"event": {"const": "await_confirmation"}}, "required": ["tool", "match"]},
+        {"properties": {"event": {"const": "barrier"}, "target": {"const": "preferences"}}, "required": ["target"]},
+        {"properties": {"event": {"const": "evict"}, "target": {"const": "session_cache"}}, "required": ["target"]}
+      ]
+    }
+  }
+}

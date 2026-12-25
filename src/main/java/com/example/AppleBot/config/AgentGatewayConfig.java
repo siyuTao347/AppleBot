@@ -1,5 +1,6 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.evaluation.TraceMiddleware;
 import com.example.AppleBot.channels.FeiShuChannel;
 import com.example.AppleBot.conversation.ConversationHistoryMiddleware;
 import com.example.AppleBot.conversation.RedisAgentStateStore;
@@ -41,6 +42,9 @@ import java.util.stream.Collectors;
 
 @Configuration
 public class AgentGatewayConfig {
+    @Autowired(required = false)
+    private TraceMiddleware traceMiddleware;
+
 
     @Autowired
     private ConfigurableEnvironment environment;
@@ -157,6 +161,7 @@ public class AgentGatewayConfig {
                 .middleware(travelAccessMiddleware)
                 .middleware(promptInjectionGuardMiddleware)
                 .middleware(intentRoutingMiddleWare);
+        if (traceMiddleware != null) masterAgent.middleware(traceMiddleware);
         if (sessionWorkStateMiddleware != null) {
             masterAgent.middleware(sessionWorkStateMiddleware);
         }

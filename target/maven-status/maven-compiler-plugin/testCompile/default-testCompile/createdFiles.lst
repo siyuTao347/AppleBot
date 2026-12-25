@@ -29,12 +29,14 @@ com/example/AppleBot/config/SubAgentConfigTest$8.class
 com/example/AppleBot/tools/middleware/travelHook/TravelOrderGuardMiddlewareTest.class
 com/example/AppleBot/config/AgentGatewayConfigTest$3.class
 com/example/AppleBot/memory/LongMemoryE2EComparisonTest$TokenMeterConfig.class
+com/example/AppleBot/evaluation/EvaluationController.class
 com/example/AppleBot/config/SubAgentConfigTest$10.class
 com/example/AppleBot/tools/planner/DeterministicPlannerLiveE2ETest.class
 com/example/AppleBot/memory/LongMemoryE2EComparisonTest$TokenMeterConfig$1.class
 com/example/AppleBot/config/AgentGatewayConfigTest$2.class
 com/example/AppleBot/config/SubAgentConfigTest$13.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$1.class
+com/example/AppleBot/evaluation/EvaluationController$1.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionRedTeamTest.class
 com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddlewareTest.class
 com/example/AppleBot/tools/planner/TravelSearchFacadeTest.class
@@ -62,8 +64,10 @@ com/example/AppleBot/config/SubAgentConfigTest$4.class
 com/example/AppleBot/intention/component/IntentVectorMatcherTest.class
 com/example/AppleBot/tools/AskUserToolTest.class
 com/example/AppleBot/config/AgentGatewayConfigTest.class
+com/example/AppleBot/evaluation/EvaluationEnvironment.class
 com/example/AppleBot/config/SubAgentConfigTest$7.class
 com/example/AppleBot/config/SubAgentConfigTest$11.class
+com/example/AppleBot/evaluation/EvaluationEnvironment$2.class
 com/example/AppleBot/config/SubAgentConfigTest$14.class
 com/example/AppleBot/config/AgentGatewayConfigTest$4.class
 com/example/AppleBot/conversation/ConversationHistoryMiddlewareTest.class
@@ -76,6 +80,7 @@ com/example/AppleBot/tools/middleware/travelHook/PromptInjectionRedTeamTest$1.cl
 com/example/AppleBot/memory/LongMemoryTest$1.class
 com/example/AppleBot/tools/planner/SearchCandidateStoreTest.class
 com/example/AppleBot/tools/policy/TravelPolicyTest.class
+com/example/AppleBot/evaluation/TraceMiddlewareTest.class
 com/example/AppleBot/intention/component/IntentDecisionMatcherTest.class
 com/example/AppleBot/conversation/SessionSummaryServiceTest.class
 com/example/AppleBot/config/SubAgentConfigTest.class
@@ -91,6 +96,7 @@ com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$
 com/example/AppleBot/poc/Phase1PocTest$3.class
 com/example/AppleBot/config/TrainMcpConfigTest.class
 com/example/AppleBot/config/SubAgentConfigTest$CustomWeatherMcpTool.class
+com/example/AppleBot/evaluation/EvaluationEnvironment$1.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$McpTraceResult.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$3.class
 com/example/AppleBot/memory/EpisodicMemoryTest.class

@@ -1,0 +1,30 @@
+# 密钥从进程环境读取。不要把真实密钥写入文件。
+agent:
+  model: qwen3.8-flash
+  key_env: DASHSCOPE_API_KEY
+  step_timeout_seconds: 180
+
+judge:
+  model: deepseek-v4.1-flash-1214
+  endpoint: https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+  key_env: DASHSCOPE_API_KEY
+  timeout_seconds: 120
+  retries: 2
+
+run:
+  suite: smoke
+  repeat: 3
+  workers: 1
+  # 按上海当天平移夹具、输入和断言的 ISO 日期，业务编号不变。
+  rebase_dates: true
+
+scoring:
+  min_judge_grade: 3
+  # 按对话步累计预算，含 HITL 回复。内网穿透按最慢单步计，超时延宽限最多扣 0.5 级。
+  models_per_step: 4
+  tokens_per_step: 20000
+  tools_per_step: 4
+  latency_grace_seconds: 60
+  # 仅在确认模型单价后填写，单位为元 / 百万 Token。
+  input_price: null
+  output_price: null

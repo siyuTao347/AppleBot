@@ -1,5 +1,6 @@
 package com.example.AppleBot.channels;
 
+import com.example.AppleBot.evaluation.TraceMiddleware;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.example.AppleBot.config.AppleBotProperties;
 import com.example.AppleBot.entity.pojo.UserAccount;
@@ -110,6 +111,9 @@ import static java.util.concurrent.Executors.*;
 @Component
 @RequiredArgsConstructor
 public class FeiShuChannel implements Channel {
+    @Autowired(required = false)
+    private TraceMiddleware traceMiddleware;
+
     @Resource
     private RedissonClient redissonClient;
     @Resource
@@ -251,9 +255,33 @@ public class FeiShuChannel implements Channel {
         String eventId = event != null && event.getHeader() != null
                 ? event.getHeader().getEventId() : null;
         if (eventId != null && isDuplicateEvent(FeishuRedisKey.DEDUP_EVENT, eventId)) {
+            if (traceMiddleware != null) traceMiddleware.channel(CARD_EVENT_SOURCE_PREFIX + eventId).emit("card.duplicate");
             log.info("忽略重复卡片回调事件, eventId={}", eventId);
             return new P2CardActionTriggerResponse();
         }
+        String source = eventId != null ? eventId : UUID.randomUUID().toString();
+        if (traceMiddleware == null) return dispatchCard(event, source);
+        var span = traceMiddleware.channel(CARD_EVENT_SOURCE_PREFIX + source);
+        var action = event == null || event.getEvent() == null ? null : event.getEvent().getAction();
+        var values = action == null ? null : action.getValue();
+        String code = readStringValue(values, FeishuCardAction.ACTION_KEY);
+        span.emit("card.start", "action", java.util.Arrays.stream(FeishuCardAction.values())
+                        .filter(a -> a.matches(code)).findFirst().map(FeishuCardAction::getCode).orElse("unknown"),
+                "interaction_id", readStringValue(values, FeishuCardAction.INTERACTION_ID_KEY),
+                "order_no", span.text(readStringValue(values, FeishuCardAction.ORDER_NO_KEY)));
+        try {
+            var response = dispatchCard(event, source);
+            var toast = response.getToast();
+            span.emit("card.end", "status", toast == null ? "ignored" : toast.getType(),
+                    "output", toast == null ? null : span.text(toast.getContent()));
+            return response;
+        } catch (RuntimeException error) {
+            span.emit("card.end", "status", "error", "error", error.getClass().getSimpleName());
+            throw error;
+        }
+    }
+
+    private P2CardActionTriggerResponse dispatchCard(P2CardActionTrigger event, String eventId) {
         var data = event != null ? event.getEvent() : null;
         CallBackAction actionObj = data != null ? data.getAction() : null;
         Map<String, Object> value = actionObj != null ? actionObj.getValue() : null;
@@ -273,19 +301,19 @@ public class FeiShuChannel implements Channel {
         if (FeishuCardAction.FEEDBACK_TRAVEL_ORDER.matches(action)) {
             return handleFeedbackTravelOrderAction(
                     openId, chatId, openMessageId, readStringValue(value, FeishuCardAction.ORDER_NO_KEY), formValue,
-                    eventId != null ? eventId : UUID.randomUUID().toString());
+                    eventId);
         }
         String interactionId = readStringValue(value, FeishuCardAction.INTERACTION_ID_KEY);
         if (FeishuCardAction.CONFIRM_TOOL.matches(action) || FeishuCardAction.REJECT_TOOL.matches(action)) {
             boolean confirmed = FeishuCardAction.CONFIRM_TOOL.matches(action);
             return handleConfirmToolAction(
                     openId, chatId, openMessageId, interactionId, confirmed,
-                    eventId != null ? eventId : UUID.randomUUID().toString());
+                    eventId);
         }
         if (FeishuCardAction.SUBMIT_ASK_USER.matches(action)) {
             return handleSubmitAskUserAction(
                     openId, chatId, openMessageId, interactionId, value, formValue,
-                    eventId != null ? eventId : UUID.randomUUID().toString());
+                    eventId);
         }
         return buildCallbackResponse(FeishuToastType.INFO, FeishuReplyText.ACTION_RECEIVED.getText(), null);
     }
@@ -659,7 +687,7 @@ public class FeiShuChannel implements Channel {
         if (FeishuCommand.NEW_SESSION.matches(text)) {
             ChatSession session = conversationService.createSession(userId, CHANNEL_ID, chatId);
             deletePendingInteraction(String.valueOf(userId), chatId);
-            replyTextMessage(messageId, FeishuCommand.NEW_SESSION.getReplyText()
+            replyCommand(messageId, text, FeishuCommand.NEW_SESSION.getReplyText()
                     + FeishuReplyText.SESSION_ID_LINE.format(session.getSessionId()));
             return true;
         }
@@ -670,46 +698,55 @@ public class FeiShuChannel implements Channel {
                             (Boolean.TRUE.equals(session.getIsCurrent()) ? FeishuReplyText.SESSION_CURRENT_TAG.getText() : "")
                                     + session.getTitle() + NEWLINE + session.getSessionId())
                     .collect(Collectors.joining(DOUBLE_NEWLINE)) + DOUBLE_NEWLINE + FeishuCommand.LIST_SESSIONS.getReplyText();
-            replyTextMessage(messageId, reply);
+            replyCommand(messageId, text, reply);
             return true;
         }
         if (FeishuCommand.SHOW_PREFS.matches(text)) {
-            replyTextMessage(messageId, buildUserPrefsReply(userId));
+            replyCommand(messageId, text, buildUserPrefsReply(userId));
             return true;
         }
         String[] parts = text.split(WHITESPACE_REGEX, 2);
         if (FeishuCommand.SET_PREF.matches(parts[0])) {
             if (parts.length < 2 || parts[1].isBlank()) {
-                replyTextMessage(messageId, FeishuCommand.SET_PREF.getReplyText());
+                replyCommand(messageId, text, FeishuCommand.SET_PREF.getReplyText());
             } else {
-                replyTextMessage(messageId, handleExplicitSetPref(userId, parts[1].trim()));
+                replyCommand(messageId, text, handleExplicitSetPref(userId, parts[1].trim()));
             }
             return true;
         }
         if (FeishuCommand.FORGET_PREFS.matches(parts[0])) {
             if (parts.length >= 2 && !parts[1].isBlank()) {
-                replyTextMessage(messageId, handleForgetEpisodicByKeyword(userId, parts[1].trim()));
+                replyCommand(messageId, text, handleForgetEpisodicByKeyword(userId, parts[1].trim()));
             } else {
-                replyTextMessage(messageId, handleForgetPrefs(userId));
+                replyCommand(messageId, text, handleForgetPrefs(userId));
             }
             return true;
         }
         if (FeishuCommand.RESUME_SESSION.matches(parts[0])) {
             if (parts.length < 2 || parts[1].isBlank()) {
-                replyTextMessage(messageId, FeishuCommand.RESUME_SESSION.getReplyText());
+                replyCommand(messageId, text, FeishuCommand.RESUME_SESSION.getReplyText());
             } else {
                 try {
                     ChatSession session = conversationService.resumeSession(userId, CHANNEL_ID, chatId, parts[1].trim());
                     deletePendingInteraction(String.valueOf(userId), chatId);
-                    replyTextMessage(messageId, FeishuReplyText.SESSION_SWITCHED.format(
+                    replyCommand(messageId, text, FeishuReplyText.SESSION_SWITCHED.format(
                             session.getTitle(), session.getSessionId()));
                 } catch (IllegalArgumentException invalidSession) {
-                    replyTextMessage(messageId, invalidSession.getMessage());
+                    replyCommand(messageId, text, invalidSession.getMessage());
                 }
             }
             return true;
         }
         return false;
+    }
+
+    private void replyCommand(String messageId, String command, String reply) throws Exception {
+        replyTextMessage(messageId, reply);
+        if (traceMiddleware != null) {
+            var span = traceMiddleware.channel(messageId);
+            span.emit("command.reply", "command", command.split(WHITESPACE_REGEX, 2)[0],
+                    "input", span.text(command), "output", span.text(reply));
+        }
     }
 
     private String buildUserPrefsReply(Long userId) {
@@ -847,12 +884,14 @@ public class FeiShuChannel implements Channel {
         RouteResult route = router.resolveRoute(config, inbound);
         String runtimeSessionId = GATEWAY_SESSION_PREFIX
                 + SessionIdUtils.deterministicHash(route.context().canonicalKey());
-        executeTurnStream(
+        var trace = traceMiddleware == null ? null : traceMiddleware.begin(turn, null, route.agentId());
+        if (trace != null) runtime.put(TraceMiddleware.Span.class, trace);
+        executeTurnStream(trace,
                 userId, session.getSessionId(), session.getChatId(), turn,
-                replyToMessageId, route.agentId(), runtimeSessionId, dispatchStream(inbound));
+                replyToMessageId, route.agentId(), runtimeSessionId, Flux.defer(() -> dispatchStream(inbound)));
     }
 
-    private void executeTurnStream(Long userId,
+    private void executeTurnStream(TraceMiddleware.Span trace, Long userId,
                                    String sessionId,
                                    String chatId,
                                    ChatTurn turn,
@@ -888,9 +927,11 @@ public class FeiShuChannel implements Channel {
                 syncSubagentResumeToMasterState(userId, sessionId, turn.getQuestion(), reply.text());
             }
             sendTravelOrderConfirmCards(replyToMessageId, String.valueOf(userId), reply.draftOrderNos());
-            sendPendingHitlCard(replyToMessageId, String.valueOf(userId), sessionId, chatId,
+            sendPendingHitlCard(trace, replyToMessageId, String.valueOf(userId), sessionId, chatId,
                     defaultAgentId, defaultRuntimeSessionId, reply.pendingHitl());
+            if (trace != null) trace.emit("turn.end", "status", reply.status(), "output", trace.text(reply.text()));
         } catch (Exception error) {
+            if (trace != null) trace.emit("turn.end", "status", "FAILED", "error", error.getClass().getSimpleName());
             try {
                 conversationService.finishTurn(userId, sessionId, turnId,
                         FeishuReplyText.PROCESS_ERROR.getText(), ChatTurnStatus.FAILED);
@@ -903,7 +944,7 @@ public class FeiShuChannel implements Channel {
         }
     }
 
-    private void sendPendingHitlCard(String replyToMessageId,
+    private void sendPendingHitlCard(TraceMiddleware.Span trace, String replyToMessageId,
                                      String userId,
                                      String sessionId,
                                      String chatId,
@@ -927,14 +968,18 @@ public class FeiShuChannel implements Channel {
                 targetAgentId,
                 targetSessionId,
                 uiType,
-                pendingHitl.toolCall());
+                pendingHitl.toolCall(), trace == null ? null : trace.traceId());
         savePendingInteraction(interaction);
         try {
             Map<String, Object> card = pendingHitl.kind() == PendingHitlPrompt.Kind.CONFIRM
                     ? HitlCardBuilder.buildPermissionConfirmCard(interaction)
                     : HitlCardBuilder.buildAskUserCard(interaction);
             replyInteractiveCard(replyToMessageId, card);
+            if (trace != null) trace.emit("hitl.suspend", "interaction_id", interaction.interactionId(),
+                    "target", targetAgentId, "kind", interaction.kind(), "tool", interaction.toolCall().getName(),
+                    "call_id", interaction.toolCall().getId(), "args", trace.arguments(interaction.toolCall()));
         } catch (Exception e) {
+            if (trace != null) trace.emit("hitl.send_failed", "interaction_id", interaction.interactionId());
             // 卡片发送失败时清理挂起状态，避免界面无卡片但 Redis 残留挂起导致下一句消息误入续跑。
             deletePendingInteraction(userId, chatId);
             log.error("发送人机协同卡片失败, interactionId={}, kind={}",
@@ -1091,17 +1136,27 @@ public class FeiShuChannel implements Channel {
         HarnessAgent targetAgent = gateway instanceof HarnessGateway hg
                 ? hg.findAgent(pending.targetAgentId())
                 : null;
+        var trace = traceMiddleware == null ? null : traceMiddleware.begin(turn, pending.traceId(), pending.targetAgentId());
+        if (trace != null) {
+            Object decisions = resumeMsg.getMetadata() == null ? null : resumeMsg.getMetadata().get(Msg.METADATA_CONFIRM_RESULTS);
+            Boolean confirmed = decisions instanceof List<?> list && !list.isEmpty()
+                    && list.getFirst() instanceof ConfirmResult result ? result.isConfirmed() : null;
+            trace.emit("hitl.resume", "interaction_id", pending.interactionId(), "kind", pending.kind(),
+                    "tool", pending.toolCall().getName(), "call_id", pending.toolCall().getId(), "confirmed", confirmed);
+        }
         Flux<AgentEvent> stream;
         if (targetAgent != null) {
             RuntimeContext runtimeCtx = RuntimeContext.builder()
                     .userId(pending.userId())
                     .sessionId(pending.targetSessionId())
+                    .put(TraceMiddleware.Span.class, trace)
                     .put(ChatTurnContext.class, new ChatTurnContext(turn.getUserId(), pending.sessionId()))
                     .build();
-            stream = targetAgent.streamEvents(List.of(resumeMsg), runtimeCtx);
+            stream = Flux.defer(() -> targetAgent.streamEvents(List.of(resumeMsg), runtimeCtx));
         } else if (gateway != null && BotAgentEnum.MASTER.getAgentId().equals(pending.targetAgentId())) {
             // GatewayBootstrap 未按显式 masterAgent ID 注册到 agentRegistry 时，走主路由流式入口可命同一 gw- 会话。
             RuntimeContext runtime = RuntimeContext.builder()
+                    .put(TraceMiddleware.Span.class, trace)
                     .put(ChatTurnContext.class, new ChatTurnContext(turn.getUserId(), pending.sessionId()))
                     .build();
             InboundMessage inbound = InboundMessage.builder(
@@ -1111,14 +1166,15 @@ public class FeiShuChannel implements Channel {
                     .senderId(pending.userId())
                     .runtimeContext(runtime)
                     .build();
-            stream = dispatchStream(inbound);
+            stream = Flux.defer(() -> dispatchStream(inbound));
         } else {
+            if (trace != null) trace.emit("turn.end", "status", "FAILED", "error", "MissingTargetAgent");
             conversationService.finishTurn(
                     turn.getUserId(), pending.sessionId(), turn.getTurnId(),
                     FeishuReplyText.PROCESS_ERROR.getText(), ChatTurnStatus.FAILED);
             throw new IllegalStateException("未找到可恢复的目标智能体: " + pending.targetAgentId());
         }
-        executeTurnStream(
+        executeTurnStream(trace,
                 turn.getUserId(), pending.sessionId(), pending.chatId(), turn,
                 replyToMessageId, pending.targetAgentId(), pending.targetSessionId(), stream);
     }

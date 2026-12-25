@@ -1,5 +1,6 @@
 package com.example.AppleBot.config;
 
+import com.example.AppleBot.evaluation.TraceMiddleware;
 import com.example.AppleBot.conversation.ContextBudgetMiddleware;
 import com.example.AppleBot.conversation.SessionSummaryService;
 import com.example.AppleBot.entity.record.SubagentSpec;
@@ -36,6 +37,8 @@ import static com.example.AppleBot.config.AgentGatewayConfig.SUBAGENT_SECURITY_G
 
 @Configuration
 public class SubAgentConfig {
+    @Autowired(required = false)
+    private TraceMiddleware traceMiddleware;
 
     @Autowired
     private ConfigurableEnvironment environment;
@@ -270,6 +273,7 @@ public class SubAgentConfig {
                             .middleware(contextBudgetMiddleware())
                             .middleware(travelOrderGuardMiddleware)
                             .maxRetries(2);
+                    if (traceMiddleware != null) builder.middleware(traceMiddleware);
                     if (sessionWorkStateMiddleware != null) {
                         builder.middleware(sessionWorkStateMiddleware);
                     }
@@ -315,6 +319,7 @@ public class SubAgentConfig {
                 .middleware(contextBudgetMiddleware())
                 .disableCompaction()
                 .disableToolResultEviction();
+        if (traceMiddleware != null) builder.middleware(traceMiddleware);
         if (sessionWorkStateMiddleware != null) {
             builder.middleware(sessionWorkStateMiddleware);
         }
