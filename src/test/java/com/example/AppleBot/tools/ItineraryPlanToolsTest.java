@@ -1,5 +1,6 @@
 package com.example.AppleBot.tools;
 
+import com.example.AppleBot.channels.FeiShuChannel;
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
 import com.example.AppleBot.entity.record.EpisodicMemoryRecord;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
@@ -26,6 +27,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.redisson.api.RBucket;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.test.util.ReflectionTestUtils;
 import reactor.core.publisher.Flux;
 
@@ -36,14 +40,21 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -291,6 +302,79 @@ class ItineraryPlanToolsTest {
         when(planService.selectPlan("1", "PLN-RT-001")).thenReturn(realtimePlan);
         String selectReply = tools.selectItineraryPlanTool(ctx, "PLN-RT-001");
         assertTrue(selectReply.contains("已过有效期"));
+    }
+
+    @Test
+    @DisplayName("同轮 Redis 分布式去重：同 turnId 二次调用（含盲目 force_refresh=true）直接命中缓存，跨轮正常重查")
+    @SuppressWarnings("unchecked")
+    void planItineraryOptionsTool_dedupesWithinSameTurnViaRedisEvenWhenForceRefreshToggled() throws Exception {
+        TravelOrderRespVO order = sampleOrder();
+        TravelSearchFacade searchFacade = mock(TravelSearchFacade.class);
+        ItineraryPlannerEngine plannerEngine = mock(ItineraryPlannerEngine.class);
+        TravelPolicyProvider policyProvider = (uid, topic, city) -> "";
+        when(orderService.findByOrderNo("1", order.getOrderNo())).thenReturn(Optional.of(order));
+
+        SearchCandidateBundle bundle = new SearchCandidateBundle(
+                List.of(), List.of(), List.of(), List.of(),
+                LocalDateTime.now(), LocalDateTime.now().plusMinutes(30));
+        when(searchFacade.searchCandidates(eq("1"), eq(order), eq("TRAIN"), eq(null), any(Boolean.class)))
+                .thenReturn(bundle);
+        ItineraryPlanDetail detail = new ItineraryPlanDetail(
+                null, null, null,
+                new BigDecimal("1000"), new BigDecimal("1000"), new BigDecimal("2000"),
+                PricingMode.REALTIME.getCode(), List.of("符合差标"), List.of(), Map.of(),
+                LocalDateTime.now(McpQueryGuardSupport.CHINA_ZONE).plusMinutes(25));
+        List<ItineraryPlannerEngine.PlannedOption> options = List.of(
+                new ItineraryPlannerEngine.PlannedOption(
+                        "综合推荐", "北京→上海 高铁G101+青松酒店", new BigDecimal("2000"), true, detail));
+        when(plannerEngine.plan(eq(order), any(TravelPolicy.class), eq(bundle), eq(3), eq(List.of())))
+                .thenReturn(new ItineraryPlannerEngine.PlanningResult(false, options, List.of()));
+        TravelItineraryPlan persisted = TravelItineraryPlan.builder()
+                .planNo("PLN-TURN-001")
+                .orderNo(order.getOrderNo())
+                .planSummary("北京→上海 高铁G101+青松酒店")
+                .planDetailJson(detail.toJson())
+                .estimatedAmount(new BigDecimal("2000"))
+                .pricingMode(PricingMode.REALTIME.getCode())
+                .reviewStatus(ItineraryPlanReviewStatus.PASSED.getCode())
+                .selected(0)
+                .build();
+        when(planService.saveEngineGeneratedPlans(eq("1"), eq(order.getOrderNo()), eq(options), eq(null)))
+                .thenReturn(List.of(persisted));
+
+        RedissonClient redis = mock(RedissonClient.class);
+        Map<String, String> cache = new ConcurrentHashMap<>();
+        Map<String, RBucket<String>> buckets = new ConcurrentHashMap<>();
+        RLock lock = mock(RLock.class, org.mockito.AdditionalAnswers.delegatesTo(new ReentrantLock()));
+        when(redis.getLock(anyString())).thenReturn(lock);
+        when(redis.getBucket(anyString(), any())).thenAnswer(inv -> {
+            String key = inv.getArgument(0);
+            return buckets.computeIfAbsent(key, k -> {
+                RBucket<String> bucket = mock(RBucket.class);
+                when(bucket.get()).thenAnswer(i -> cache.get(k));
+                doAnswer(i -> cache.put(k, i.getArgument(0))).when(bucket).set(anyString(), any(Duration.class));
+                return bucket;
+            });
+        });
+
+        ItineraryPlanTools tools = new ItineraryPlanTools(
+                planService, orderService, objectiveReviewEngine, model,
+                searchFacade, plannerEngine, policyProvider);
+        ReflectionTestUtils.setField(tools, "redissonClient", redis);
+
+        RuntimeContext turn1 = RuntimeContext.builder()
+                .userId("1").sessionId("s-1").put(FeiShuChannel.CTX_TURN_ID, "turn-1").build();
+        String first = tools.planItineraryOptionsTool(turn1, order.getOrderNo(), "TRAIN", null, 3, false);
+        String secondSameTurnForce = tools.planItineraryOptionsTool(turn1, order.getOrderNo(), "TRAIN", null, 3, true);
+        assertEquals(first, secondSameTurnForce);
+        assertTrue(first.contains("PLN-TURN-001"));
+        verify(planService, times(1)).saveEngineGeneratedPlans(eq("1"), eq(order.getOrderNo()), eq(options), eq(null));
+
+        // 下一轮新 turnId 允许正常重查与保存
+        RuntimeContext turn2 = RuntimeContext.builder()
+                .userId("1").sessionId("s-1").put(FeiShuChannel.CTX_TURN_ID, "turn-2").build();
+        tools.planItineraryOptionsTool(turn2, order.getOrderNo(), "TRAIN", null, 3, true);
+        verify(planService, times(2)).saveEngineGeneratedPlans(eq("1"), eq(order.getOrderNo()), eq(options), eq(null));
     }
 
     private TravelOrderRespVO sampleOrder() {

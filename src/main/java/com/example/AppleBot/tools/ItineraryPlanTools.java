@@ -1,13 +1,16 @@
 package com.example.AppleBot.tools;
 
+import com.example.AppleBot.channels.FeiShuChannel;
 import com.example.AppleBot.conversation.SessionWorkState;
 import com.example.AppleBot.conversation.SessionWorkStateStore;
 import com.example.AppleBot.entity.pojo.TravelItineraryPlan;
 import com.example.AppleBot.entity.record.EpisodicMemoryRecord;
 import com.example.AppleBot.entity.vo.TravelOrderRespVO;
+import com.example.AppleBot.enums.FeishuRedisKey;
 import com.example.AppleBot.enums.ItineraryPlanReviewStatus;
 import com.example.AppleBot.enums.PricingMode;
 import com.example.AppleBot.enums.TravelOrderStatus;
+import com.example.AppleBot.evaluation.TraceMiddleware;
 import com.example.AppleBot.memory.EpisodicMemoryStore;
 import com.example.AppleBot.service.TravelItineraryPlanService;
 import com.example.AppleBot.service.TravelOrderService;
@@ -28,6 +31,10 @@ import io.agentscope.core.model.Model;
 import io.agentscope.core.tool.Tool;
 import io.agentscope.core.tool.ToolParam;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RBucket;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -35,12 +42,18 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
@@ -55,6 +68,8 @@ public class ItineraryPlanTools {
     private SessionWorkStateStore sessionWorkStateStore;
     @Autowired(required = false)
     private EpisodicMemoryStore episodicMemoryStore;
+    @Autowired(required = false)
+    private RedissonClient redissonClient;
     public static final String PLAN_ITINERARY_OPTIONS = "plan_itinerary_options_tool";
     public static final String SAVE_ITINERARY_PLAN = "save_itinerary_plan_tool";
     public static final String REVIEW_ITINERARY = "review_itinerary_tool";
@@ -120,14 +135,14 @@ public class ItineraryPlanTools {
         this.travelPolicyProvider = travelPolicyProvider;
     }
 
-    @Tool(name = PLAN_ITINERARY_OPTIONS, description = "优先使用！基于关联差旅单实时检索高铁/航班与酒店候选，在 Java 引擎内完成企业差标过滤、往返交通+酒店精确算价与排序，并持久化最多 3 套结构化行程方案（合规方案自动置为 PASSED）。仅当实时查询通道全部不可用时再退回 save_itinerary_plan_tool。")
+    @Tool(name = PLAN_ITINERARY_OPTIONS, description = "优先使用！基于关联差旅单实时检索高铁/航班与酒店候选，在 Java 引擎内完成企业差标过滤、往返交通+酒店精确算价与排序，并持久化最多 3 套结构化行程方案（合规方案自动置为 PASSED）。同一轮内成功返回方案后禁止重复调用（包括传 force_refresh=true），仅当实时查询通道全部不可用且工具明确提示降级时再退回 save_itinerary_plan_tool。")
     public String planItineraryOptionsTool(
             RuntimeContext ctx,
             @ToolParam(name = "order_no", description = "关联差旅单号，如：TRV-20261128-0001") String orderNo,
             @ToolParam(name = "transport_pref", required = false, description = "可选，交通偏好：FLIGHT（仅机票）、TRAIN（仅火车/高铁）或 ANY（不限，默认）") String transportPref,
             @ToolParam(name = "hotel_area_hint", required = false, description = "可选，酒店偏好商圈或区域关键词（如：静安区、南山科技园）") String hotelAreaHint,
             @ToolParam(name = "max_options", required = false, description = "可选，返回候选方案数量（1～5，默认 3）") Integer maxOptions,
-            @ToolParam(name = "force_refresh", required = false, description = "可选，是否忽略 30 分钟候选缓存强制重查，默认 false") Boolean forceRefresh) {
+            @ToolParam(name = "force_refresh", required = false, description = "可选，是否忽略 30 分钟候选缓存强制重查，默认 false；仅在用户明确要求刷新过期报价时传 true") Boolean forceRefresh) {
         if (hasNoUserIdentity(ctx)) {
             return "无法识别当前用户身份，请重新发起会话后再试";
         }
@@ -147,27 +162,44 @@ public class ItineraryPlanTools {
             return "规划行程失败：差旅单 " + normalizedOrderNo + " 已取消，无法规划方案";
         }
 
-        TravelPolicy policy = resolvePolicy(userId, order.getDestCity());
-        String pref = StringUtils.hasText(transportPref) ? transportPref.trim().toUpperCase() : "ANY";
+        String pref = StringUtils.hasText(transportPref) ? transportPref.trim().toUpperCase(Locale.ROOT) : "ANY";
         int limit = maxOptions != null ? maxOptions : 3;
-
-        SearchCandidateBundle bundle = travelSearchFacade.searchCandidates(
-                userId, order, pref, hotelAreaHint, Boolean.TRUE.equals(forceRefresh));
-        List<EpisodicMemoryRecord> cityMemories = loadCityEpisodicMemories(userId, order.getDestCity());
-        ItineraryPlannerEngine.PlanningResult result =
-                itineraryPlannerEngine.plan(order, policy, bundle, limit, cityMemories);
-
-        if (result.degradedToManual() || result.options().isEmpty()) {
-            String notes = result.notes().isEmpty() ? "实时交通候选不足" : String.join("；", result.notes());
-            return "暂未能通过实时票务生成确定性方案（原因：" + notes + "）。"
-                    + "请向用户说明原因，或先使用 " + SAVE_ITINERARY_PLAN + " 与 " + REVIEW_ITINERARY + " 生成预估兜底方案。";
+        String turnCacheKey = buildTurnCacheKey(ctx, userId, normalizedOrderNo, pref, hotelAreaHint, limit);
+        String cached = readTurnCache(turnCacheKey);
+        if (StringUtils.hasText(cached)) {
+            return cached;
         }
 
-        String extraNote = result.notes().isEmpty() ? null : String.join("；", result.notes());
-        List<TravelItineraryPlan> savedPlans = travelItineraryPlanService.saveEngineGeneratedPlans(
-                userId, normalizedOrderNo, result.options(), extraNote);
-        syncOrderToWorkState(ctx, normalizedOrderNo);
-        return formatEnginePlanOutput(order, savedPlans, result.notes());
+        RLock lock = acquireOrderPlanLock(userId, normalizedOrderNo);
+        try {
+            // 持锁后二次校验同轮 Redis 缓存，吸收集群内或单轮内的并发双调。
+            cached = readTurnCache(turnCacheKey);
+            if (StringUtils.hasText(cached)) {
+                return cached;
+            }
+            TravelPolicy policy = resolvePolicy(userId, order.getDestCity());
+            SearchCandidateBundle bundle = travelSearchFacade.searchCandidates(
+                    userId, order, pref, hotelAreaHint, Boolean.TRUE.equals(forceRefresh));
+            List<EpisodicMemoryRecord> cityMemories = loadCityEpisodicMemories(userId, order.getDestCity());
+            ItineraryPlannerEngine.PlanningResult result =
+                    itineraryPlannerEngine.plan(order, policy, bundle, limit, cityMemories);
+
+            if (result.degradedToManual() || result.options().isEmpty()) {
+                String notes = result.notes().isEmpty() ? "实时交通候选不足" : String.join("；", result.notes());
+                return "暂未能通过实时票务生成确定性方案（原因：" + notes + "）。"
+                        + "请向用户说明原因，或先使用 " + SAVE_ITINERARY_PLAN + " 与 " + REVIEW_ITINERARY + " 生成预估兜底方案。";
+            }
+
+            String extraNote = result.notes().isEmpty() ? null : String.join("；", result.notes());
+            List<TravelItineraryPlan> savedPlans = travelItineraryPlanService.saveEngineGeneratedPlans(
+                    userId, normalizedOrderNo, result.options(), extraNote);
+            syncOrderToWorkState(ctx, normalizedOrderNo);
+            String formatted = formatEnginePlanOutput(order, savedPlans, result.notes());
+            writeTurnCache(turnCacheKey, formatted);
+            return formatted;
+        } finally {
+            releaseLockQuietly(lock);
+        }
     }
 
     @Tool(name = SAVE_ITINERARY_PLAN, description = "保存一套候选差旅行程规划方案到数据库并返回方案编号（plan_no，初始审核状态为 PENDING）。要求关联的差旅单存在且未取消；保存后须立即调用 review_itinerary_tool 完成审核，未审核方案不可选定。")
@@ -413,12 +445,113 @@ public class ItineraryPlanTools {
             sb.append("说明：").append(String.join("；", notes)).append('\n');
         }
         if (hasPassed) {
-            sb.append("请优先通过 ask_user 向用户展示上述 PASSED 方案供选择，待用户确认后再调用 ")
-                    .append(SELECT_ITINERARY_PLAN).append(" 锁定方案。");
+            sb.append("请直接向用户呈报上述 PASSED 方案（多套可选时通过 ask_user 供选择），待用户确认后再调用 ")
+                    .append(SELECT_ITINERARY_PLAN).append(" 锁定方案。\n");
         } else {
-            sb.append("注意：当前候选项均未通过差旅标准校验，暂不可选定，请提示用户申请特批或调整出行日期。");
+            sb.append("注意：当前候选项均未通过差旅标准校验，暂不可选定，请提示用户申请特批或调整出行日期。\n");
         }
+        sb.append("本次实时检索已返回当前约束下的全部可行组合，禁止本轮再次调用 ")
+                .append(PLAN_ITINERARY_OPTIONS).append("（含 force_refresh=true）或降级调用 ")
+                .append(SAVE_ITINERARY_PLAN).append("。");
         return sb.toString().stripTrailing();
+    }
+
+    private String buildTurnCacheKey(
+            RuntimeContext ctx, String userId, String orderNo, String pref, String hotelAreaHint, int limit) {
+        if (redissonClient == null) {
+            return null;
+        }
+        String turnId = resolveTurnId(ctx);
+        if (!StringUtils.hasText(turnId)) {
+            return null;
+        }
+        // 同轮内故意忽略 force_refresh，吸收模型在同一轮仅因候选数量少而盲目重刷的重复调用；跨轮 turnId 天然刷新。
+        String canonical = String.join("|",
+                userId.trim(),
+                orderNo,
+                pref,
+                StringUtils.hasText(hotelAreaHint) ? hotelAreaHint.trim() : "",
+                String.valueOf(limit));
+        return FeishuRedisKey.TOOL_TURN_CACHE.key(turnId + ":" + PLAN_ITINERARY_OPTIONS + ":" + sha256Prefix(canonical));
+    }
+
+    private static String resolveTurnId(RuntimeContext ctx) {
+        if (ctx == null) {
+            return null;
+        }
+        Object raw = ctx.get(FeiShuChannel.CTX_TURN_ID);
+        if (raw instanceof String s && StringUtils.hasText(s)) {
+            return s.trim();
+        }
+        TraceMiddleware.Span span = TraceMiddleware.current(ctx);
+        return span != null && StringUtils.hasText(span.traceId()) ? span.traceId().trim() : null;
+    }
+
+    private String readTurnCache(String key) {
+        if (redissonClient == null || !StringUtils.hasText(key)) {
+            return null;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(key, StringCodec.INSTANCE);
+            return bucket == null ? null : bucket.get();
+        } catch (Exception e) {
+            log.warn("读取同轮规划缓存失败，降级继续执行 key={}, err={}", key, e.getMessage());
+            return null;
+        }
+    }
+
+    private void writeTurnCache(String key, String value) {
+        if (redissonClient == null || !StringUtils.hasText(key) || !StringUtils.hasText(value)) {
+            return;
+        }
+        try {
+            RBucket<String> bucket = redissonClient.getBucket(key, StringCodec.INSTANCE);
+            if (bucket != null) {
+                bucket.set(value, FeishuRedisKey.TOOL_TURN_CACHE.getTtl());
+            }
+        } catch (Exception e) {
+            log.warn("写入同轮规划缓存失败 key={}, err={}", key, e.getMessage());
+        }
+    }
+
+    private RLock acquireOrderPlanLock(String userId, String orderNo) {
+        if (redissonClient == null) {
+            return null;
+        }
+        String lockKey = FeishuRedisKey.PLANNER_IDEMPOTENCY_LOCK.key(userId.trim() + ":" + orderNo);
+        try {
+            RLock lock = redissonClient.getLock(lockKey);
+            if (lock != null && lock.tryLock(10, TimeUnit.SECONDS)) {
+                return lock;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception e) {
+            log.warn("获取规划分布式锁失败，降级依赖数据库幂等 orderNo={}, err={}", orderNo, e.getMessage());
+        }
+        return null;
+    }
+
+    private void releaseLockQuietly(RLock lock) {
+        if (lock == null) {
+            return;
+        }
+        try {
+            if (lock.isHeldByCurrentThread()) {
+                lock.unlock();
+            }
+        } catch (Exception ignored) {
+            // 释放锁异常不覆盖业务返回
+        }
+    }
+
+    private static String sha256Prefix(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest).substring(0, 16);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 算法不可用", e);
+        }
     }
 
     private TravelPolicy resolvePolicy(String userId, String destCity) {

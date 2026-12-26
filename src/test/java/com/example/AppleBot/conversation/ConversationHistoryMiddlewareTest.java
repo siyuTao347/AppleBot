@@ -258,7 +258,7 @@ class ConversationHistoryMiddlewareTest {
     }
 
     @Test
-    void pendingRecallUsesTurnWatermarkAndReplacesPageWithoutChangingAgentState() {
+    void pendingRecallUsesTurnWatermarkAndRetainsPagesWithoutChangingAgentState() {
         var ctx = context(1L, "s1");
         when(service.loadSessionWindow(1L, "s1")).thenReturn(new ConversationService.SessionWindow("S1", List.of(), null, 10L));
         middleware.onAgent(null, ctx, new AgentInput(List.of(message("之前呢"))), ignored -> Flux.empty()).blockLast();
@@ -278,7 +278,7 @@ class ConversationHistoryMiddlewareTest {
         assertFalse(history.text().contains("问题19"));
         tools.recallPendingHistory(ctx, 18L);
         assertTrue(history.text().contains("问题19"));
-        assertFalse(history.text().contains("问题11"));
+        assertTrue(history.text().contains("问题11"), "同轮翻下一页时应保留上一页内容，避免覆盖丢失中间页答案");
         assertTrue(ctx.getAgentState().getContext().isEmpty());
         var forged = RuntimeContext.builder().userId("2").sessionId("gw-s1")
                 .put(ChatTurnContext.class, new ChatTurnContext(1L, "s1"))
@@ -286,6 +286,44 @@ class ConversationHistoryMiddlewareTest {
         assertTrue(tools.recallPendingHistory(forged, null).contains("无法回查"));
         verify(turns).selectPendingTurns(1L, "s1", 10L, 480, 9);
         verify(turns).selectPendingTurns(1L, "s1", 18L, 480, 9);
+        verifyNoMoreInteractions(turns);
+    }
+
+    @Test
+    void coldStartPendingRecallStopsBeforeRecentWindowAndRetainsGapPages() {
+        var recent = turn("近期13", "答13");
+        recent.setId(13L);
+        var ctx = context(1L, "s1");
+        when(service.loadSessionWindow(1L, "s1"))
+                .thenReturn(new ConversationService.SessionWindow(null, List.of(recent), null, 0L));
+        middleware.onAgent(null, ctx, new AgentInput(List.of(message("北馆样机？"))), ignored -> Flux.empty()).blockLast();
+
+        var turns = mock(ChatTurnMapper.class);
+        var tools = new HistoryRecallTools(mock(ChatSessionMapper.class), turns);
+        List<ChatTurn> firstBatch = new ArrayList<>();
+        for (long i = 1; i <= 9; i++) {
+            var row = turn("问题" + i, i == 9 ? "ZT-314" : "答" + i);
+            row.setId(i);
+            firstBatch.add(row);
+        }
+        List<ChatTurn> secondBatch = new ArrayList<>();
+        for (long i = 9; i <= 12; i++) {
+            var row = turn("问题" + i, i == 9 ? "ZT-314" : "答" + i);
+            row.setId(i);
+            secondBatch.add(row);
+        }
+        when(turns.selectPendingTurnsBefore(1L, "s1", 0L, 13L, 480, 9)).thenReturn(firstBatch);
+        when(turns.selectPendingTurnsBefore(1L, "s1", 8L, 13L, 480, 9)).thenReturn(secondBatch);
+
+        assertTrue(tools.recallPendingHistory(ctx, null).contains("after_id=8"));
+        String lastPageReply = tools.recallPendingHistory(ctx, 8L);
+        assertTrue(lastPageReply.contains("最后一页"));
+        var history = ctx.get(HistoryRecallTools.TurnHistory.class);
+        assertTrue(history.text().contains("问题1"));
+        assertTrue(history.text().contains("ZT-314"));
+        assertEquals("当前会话没有更多未摘要问答。", tools.recallPendingHistory(ctx, 12L));
+        verify(turns).selectPendingTurnsBefore(1L, "s1", 0L, 13L, 480, 9);
+        verify(turns).selectPendingTurnsBefore(1L, "s1", 8L, 13L, 480, 9);
         verifyNoMoreInteractions(turns);
     }
 

@@ -210,4 +210,45 @@ class TravelItineraryPlanServiceImplTest {
         assertTrue(service.findSelectedByOrder("1", "TRV-20261128-0001").isPresent());
         assertTrue(service.findSelectedByOrder("1", " ").isEmpty());
     }
+
+    @Test
+    @DisplayName("引擎方案落库幂等：同单已存在未过期同签名方案时直接复用，不重复 INSERT")
+    void saveEngineGeneratedPlans_reusesMatchingUnexpiredPlanWithoutDuplicateInsert() {
+        when(travelOrderService.findByOrderNo("1", "TRV-20261128-0001"))
+                .thenReturn(Optional.of(TravelOrderRespVO.builder()
+                        .orderNo("TRV-20261128-0001")
+                        .userId(1L)
+                        .status(TravelOrderStatus.APPROVED.getCode())
+                        .build()));
+        LocalDateTime futureExpiry = LocalDateTime.now().plusMinutes(25);
+        ItineraryPlanDetail detail = new ItineraryPlanDetail(
+                null, null, null,
+                new BigDecimal("1000"), new BigDecimal("1000"), new BigDecimal("2000"),
+                PricingMode.REALTIME.getCode(), List.of("符合差标"), List.of(), Map.of(), futureExpiry);
+        TravelItineraryPlan existing = TravelItineraryPlan.builder()
+                .planNo("PLN-EXISTING-001")
+                .orderNo("TRV-20261128-0001")
+                .userId(1L)
+                .planSummary("上海→北京 高铁G101+青松酒店")
+                .planDetailJson(detail.toJson())
+                .estimatedAmount(new BigDecimal("2000.00"))
+                .pricingMode(PricingMode.REALTIME.getCode())
+                .candidateExpiresAt(futureExpiry)
+                .reviewStatus(ItineraryPlanReviewStatus.PASSED.getCode())
+                .reviewComment("【确定性引擎自动核算】符合差标")
+                .selected(0)
+                .build();
+        when(planMapper.selectList(any())).thenReturn(List.of(existing));
+
+        List<ItineraryPlannerEngine.PlannedOption> options = List.of(
+                new ItineraryPlannerEngine.PlannedOption(
+                        "综合推荐", "上海→北京 高铁G101+青松酒店", new BigDecimal("2000"), true, detail));
+
+        List<TravelItineraryPlan> reused = service.saveEngineGeneratedPlans(
+                "1", "TRV-20261128-0001", options, null);
+
+        assertEquals(1, reused.size());
+        assertEquals("PLN-EXISTING-001", reused.get(0).getPlanNo());
+        verify(planMapper, times(0)).insert(any(TravelItineraryPlan.class));
+    }
 }

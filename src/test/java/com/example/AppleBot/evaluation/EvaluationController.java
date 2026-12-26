@@ -70,6 +70,7 @@ public final class EvaluationController implements AutoCloseable {
         var planner = new ItineraryPlanTools(env.plans,env.orders,new ObjectiveReviewEngine(),model,
                 env.search,new ItineraryPlannerEngine(),sub.defaultTravelPolicyProvider());
         setField(planner,"episodicMemoryStore",env.episodes);
+        setField(planner,"redissonClient",env.redis);
         for (Object t : List.of(orderTools,bookTools,planner)) setField(t,"sessionWorkStateStore",env.board);
         var specs = List.of(sub.travelOrderSubAgent(orderTools),sub.bookingSubAgent(bookTools),
                 sub.itineraryPlanSubAgent(planner),sub.infoSubAgent(new TravelPolicyTools(sub.defaultTravelPolicyProvider())));

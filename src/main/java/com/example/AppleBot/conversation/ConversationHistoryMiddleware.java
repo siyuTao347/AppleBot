@@ -142,7 +142,12 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
     }
 
     private void restoreReferences(RuntimeContext ctx, ChatTurnContext turn, String summary, String json, long watermark) {
-        ctx.put(TurnHistory.class, new TurnHistory(watermark));
+        restoreReferences(ctx, turn, summary, json, watermark, null);
+    }
+
+    private void restoreReferences(RuntimeContext ctx, ChatTurnContext turn, String summary, String json,
+                                   long watermark, Long beforeTurnId) {
+        ctx.put(TurnHistory.class, new TurnHistory(watermark, beforeTurnId));
         if (StringUtils.hasText(summary)) {
             ctx.put(RUNNING_SUMMARY_KEY, summary.trim());
         }
@@ -185,7 +190,8 @@ public class ConversationHistoryMiddleware implements MiddlewareBase {
                 ? window.recentTurns()
                 : List.of();
         if (window != null) {
-            restoreReferences(ctx, turn, window.runningSummary(), window.workStateJson(), window.watermark());
+            Long beforeTurnId = history.isEmpty() ? null : history.getFirst().getId();
+            restoreReferences(ctx, turn, window.runningSummary(), window.workStateJson(), window.watermark(), beforeTurnId);
         }
         List<Msg> messages = new ArrayList<>();
         history.forEach(item -> {

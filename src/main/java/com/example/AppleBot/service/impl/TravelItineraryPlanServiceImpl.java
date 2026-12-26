@@ -9,6 +9,7 @@ import com.example.AppleBot.enums.TravelOrderStatus;
 import com.example.AppleBot.mapper.TravelItineraryPlanMapper;
 import com.example.AppleBot.service.TravelItineraryPlanService;
 import com.example.AppleBot.service.TravelOrderService;
+import com.example.AppleBot.tools.middleware.travelHook.McpQueryGuardSupport;
 import com.example.AppleBot.tools.planner.ItineraryPlannerEngine;
 import com.example.AppleBot.tools.planner.model.ItineraryPlanDetail;
 import jakarta.annotation.Resource;
@@ -17,9 +18,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryPlanMapper, TravelItineraryPlan>
@@ -83,6 +88,11 @@ public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryP
             throw new IllegalStateException("已取消的差旅申请单无法规划行程方案");
         }
 
+        // 数据库层按业务签名幂等复用未选定且未过期的引擎方案，避免同单重复 INSERT 脏数据。
+        LocalDateTime now = LocalDateTime.now(McpQueryGuardSupport.CHINA_ZONE);
+        List<TravelItineraryPlan> existingPlans = listPlansByOrder(userId, normalizedOrderNo);
+        Set<String> reusedPlanNos = new HashSet<>();
+
         List<TravelItineraryPlan> saved = new ArrayList<>(options.size());
         for (ItineraryPlannerEngine.PlannedOption option : options) {
             if (option == null || option.totalAmount() == null
@@ -95,20 +105,32 @@ public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryP
             String pricingMode = detail != null && StringUtils.hasText(detail.pricingMode())
                     ? detail.pricingMode()
                     : PricingMode.REALTIME.getCode();
+            String reviewStatus = option.withinPolicy()
+                    ? ItineraryPlanReviewStatus.PASSED.getCode()
+                    : ItineraryPlanReviewStatus.REJECTED.getCode();
             String reviewComment = buildEngineReviewComment(detail, extraReviewNote);
+            String detailJson = detail != null ? detail.toJson() : null;
+            LocalDateTime expiresAt = detail != null ? detail.candidateExpiresAt() : null;
+
+            TravelItineraryPlan reusable = findReusableEnginePlan(
+                    existingPlans, reusedPlanNos, summary, option.totalAmount(), pricingMode, reviewStatus, now);
+            if (reusable != null) {
+                reusedPlanNos.add(reusable.getPlanNo());
+                refreshReusablePlanIfNeeded(uid, reusable, detailJson, expiresAt, reviewComment);
+                saved.add(reusable);
+                continue;
+            }
 
             TravelItineraryPlan plan = TravelItineraryPlan.builder()
                     .planNo(TravelOrderServiceImpl.generateBizNo(PLAN_NO_PREFIX))
                     .orderNo(normalizedOrderNo)
                     .userId(uid)
                     .planSummary(summary)
-                    .planDetailJson(detail != null ? detail.toJson() : null)
+                    .planDetailJson(detailJson)
                     .estimatedAmount(option.totalAmount())
                     .pricingMode(pricingMode)
-                    .candidateExpiresAt(detail != null ? detail.candidateExpiresAt() : null)
-                    .reviewStatus(option.withinPolicy()
-                            ? ItineraryPlanReviewStatus.PASSED.getCode()
-                            : ItineraryPlanReviewStatus.REJECTED.getCode())
+                    .candidateExpiresAt(expiresAt)
+                    .reviewStatus(reviewStatus)
                     .reviewComment(reviewComment)
                     .selected(0)
                     .build();
@@ -116,6 +138,67 @@ public class TravelItineraryPlanServiceImpl extends ServiceImpl<TravelItineraryP
             saved.add(plan);
         }
         return List.copyOf(saved);
+    }
+
+    private TravelItineraryPlan findReusableEnginePlan(
+            List<TravelItineraryPlan> existingPlans,
+            Set<String> reusedPlanNos,
+            String summary,
+            BigDecimal amount,
+            String pricingMode,
+            String reviewStatus,
+            LocalDateTime now) {
+        if (existingPlans == null || existingPlans.isEmpty()) {
+            return null;
+        }
+        for (TravelItineraryPlan existing : existingPlans) {
+            if (existing == null || !StringUtils.hasText(existing.getPlanNo())
+                    || reusedPlanNos.contains(existing.getPlanNo())
+                    || Integer.valueOf(1).equals(existing.getSelected())) {
+                continue;
+            }
+            if (existing.getCandidateExpiresAt() != null && !existing.getCandidateExpiresAt().isAfter(now)) {
+                continue;
+            }
+            if (Objects.equals(existing.getPlanSummary(), summary)
+                    && existing.getEstimatedAmount() != null
+                    && existing.getEstimatedAmount().compareTo(amount) == 0
+                    && Objects.equals(existing.getPricingMode(), pricingMode)
+                    && Objects.equals(existing.getReviewStatus(), reviewStatus)) {
+                return existing;
+            }
+        }
+        return null;
+    }
+
+    private void refreshReusablePlanIfNeeded(
+            Long uid,
+            TravelItineraryPlan existing,
+            String detailJson,
+            LocalDateTime expiresAt,
+            String reviewComment) {
+        boolean detailChanged = detailJson != null && !Objects.equals(existing.getPlanDetailJson(), detailJson);
+        boolean expiryChanged = expiresAt != null && !Objects.equals(existing.getCandidateExpiresAt(), expiresAt);
+        boolean commentChanged = reviewComment != null && !Objects.equals(existing.getReviewComment(), reviewComment);
+        if (!detailChanged && !expiryChanged && !commentChanged) {
+            return;
+        }
+        lambdaUpdate()
+                .eq(TravelItineraryPlan::getUserId, uid)
+                .eq(TravelItineraryPlan::getPlanNo, existing.getPlanNo())
+                .set(detailChanged, TravelItineraryPlan::getPlanDetailJson, detailJson)
+                .set(expiryChanged, TravelItineraryPlan::getCandidateExpiresAt, expiresAt)
+                .set(commentChanged, TravelItineraryPlan::getReviewComment, reviewComment)
+                .update();
+        if (detailChanged) {
+            existing.setPlanDetailJson(detailJson);
+        }
+        if (expiryChanged) {
+            existing.setCandidateExpiresAt(expiresAt);
+        }
+        if (commentChanged) {
+            existing.setReviewComment(reviewComment);
+        }
     }
 
     @Override

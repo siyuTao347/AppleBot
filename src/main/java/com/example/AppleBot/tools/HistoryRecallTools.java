@@ -36,22 +36,42 @@ public class HistoryRecallTools {
         private final Map<Long, String> excerpts = new LinkedHashMap<>();
         private String olderPage = "";
         private final long watermark;
-        private String pendingPage = "";
+        private final Long beforeTurnId;
+        private final Map<Long, String> pendingPages = new LinkedHashMap<>();
 
         public TurnHistory() {
-            this(0L);
+            this(0L, null);
         }
 
         public TurnHistory(long watermark) {
+            this(watermark, null);
+        }
+
+        public TurnHistory(long watermark, Long beforeTurnId) {
             this.watermark = watermark;
+            this.beforeTurnId = beforeTurnId;
+        }
+
+        private synchronized void addPendingPage(long cursor, String page) {
+            pendingPages.put(cursor, page);
+            int total = pendingPages.values().stream().mapToInt(String::length).sum();
+            var it = pendingPages.entrySet().iterator();
+            while (total > SEGMENT_CHARS && pendingPages.size() > 1 && it.hasNext()) {
+                var entry = it.next();
+                if (entry.getKey().equals(cursor)) {
+                    continue;
+                }
+                total -= entry.getValue().length();
+                it.remove();
+            }
         }
 
         public synchronized String text() {
-            return olderPage + pendingPage + String.join("\n", excerpts.values());
+            return olderPage + String.join("", pendingPages.values()) + String.join("\n", excerpts.values());
         }
     }
 
-    @Tool(name = "recall_pending_history", description = "近期原文和摘要目录之间有缺口时，按时间从早到晚查看本轮开始时尚未摘要的问答，每次替换上一页。")
+    @Tool(name = "recall_pending_history", description = "近期原文和摘要目录之间有缺口时，按时间从早到晚查看本轮开始时尚未摘要的问答；本轮内保留已翻阅页面，找到答案后可直接回答无需继续翻页。")
     public String recallPendingHistory(RuntimeContext ctx,
             @ToolParam(name = "after_id", required = false, description = "首次不传，翻页用上次返回的 after_id") Long afterId) {
         ChatTurnContext turn = scope(ctx);
@@ -60,24 +80,33 @@ public class HistoryRecallTools {
         }
         TurnHistory history = ctx.get(TurnHistory.class);
         long after = afterId == null ? history.watermark : Math.max(history.watermark, afterId);
+        if (history.beforeTurnId != null && after >= history.beforeTurnId - 1) {
+            return "当前会话没有更多未摘要问答。";
+        }
         try {
-            List<ChatTurn> rows = turns.selectPendingTurns(turn.userId(), turn.sessionId(), after, 480, 9);
+            List<ChatTurn> rows = history.beforeTurnId != null
+                    ? turns.selectPendingTurnsBefore(turn.userId(), turn.sessionId(), after, history.beforeTurnId, 480, 9)
+                    : turns.selectPendingTurns(turn.userId(), turn.sessionId(), after, 480, 9);
             if (rows.isEmpty()) {
                 return "当前会话没有更多未摘要问答。";
             }
+            List<ChatTurn> pageRows = rows.subList(0, Math.min(8, rows.size()));
             StringBuilder page = new StringBuilder("【未摘要问答，每条问答各截取前480字】\n");
-            for (ChatTurn row : rows.subList(0, Math.min(8, rows.size()))) {
+            for (ChatTurn row : pageRows) {
                 page.append("用户：").append(row.getQuestion()).append('\n');
                 if (StringUtils.hasText(row.getAnswer())) {
                     page.append("助手：").append(row.getAnswer()).append('\n');
                 }
             }
             String content = page.toString();
-            synchronized (history) {
-                history.pendingPage = content;
-            }
+            history.addPendingPage(after, content);
             traceRecall(ctx, "recall_pending_history", content);
-            return rows.size() > 8 ? "已载入未摘要问答，下一页 after_id=" + rows.get(7).getId() : "已载入最后一页未摘要问答。";
+            Long firstId = pageRows.getFirst().getId();
+            Long lastId = pageRows.getLast().getId();
+            String range = firstId != null && lastId != null ? "（轮次 " + firstId + "~" + lastId + "）" : "";
+            return rows.size() > 8
+                    ? "已载入未摘要问答" + range + "，若已找到答案可直接回答，否则下一页 after_id=" + lastId
+                    : "已载入最后一页未摘要问答" + range + "。";
         } catch (DataAccessException e) {
             log.warn("未摘要问答读取失败, sessionId={}, error={}", turn.sessionId(), e.getClass().getSimpleName());
             return UNAVAILABLE;

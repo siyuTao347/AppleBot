@@ -153,7 +153,8 @@ public class TravelBookingTools {
                     + "，金额 " + booking.getAmount().stripTrailingZeros().toPlainString() + " 元"
                     + "，状态：" + TravelBookingStatus.resolveLabel(booking.getStatus())
                     + (StringUtils.hasText(booking.getProviderOrderNo())
-                            ? "，外部单号：" + booking.getProviderOrderNo() : "");
+                            ? "，外部单号：" + booking.getProviderOrderNo() : "")
+                    + "（注：仅表示系统预订已确认与订单金额，不代表已完成实际支付、扣款或出票）";
         } catch (IllegalArgumentException | IllegalStateException e) {
             return "办理预订失败：" + e.getMessage();
         }

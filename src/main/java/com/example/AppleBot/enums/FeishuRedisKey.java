@@ -23,6 +23,8 @@ public enum FeishuRedisKey {
     STM_SUMMARY_LOCK("applebot:stm:summary:lock:", Duration.ofSeconds(60)),
     PENDING_INTERACTION("applebot:hitl:pending:", Duration.ofMinutes(60)),
     PLANNER_CANDIDATES("applebot:planner:candidates:", Duration.ofMinutes(30)),
+    PLANNER_IDEMPOTENCY_LOCK("applebot:lock:planner:", null),
+    TOOL_TURN_CACHE("applebot:tool:turn:", Duration.ofMinutes(10)),
     TURN_INTERRUPT_TOPIC("applebot:turn:interrupt", null);
     private final String prefix;
     private final Duration ttl;

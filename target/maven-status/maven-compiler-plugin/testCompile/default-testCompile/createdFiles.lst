@@ -36,6 +36,7 @@ com/example/AppleBot/memory/LongMemoryE2EComparisonTest$TokenMeterConfig$1.class
 com/example/AppleBot/config/AgentGatewayConfigTest$2.class
 com/example/AppleBot/config/SubAgentConfigTest$13.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionLiveRedTeamTest$1.class
+com/example/AppleBot/tools/middleware/travelHook/MasterToolGuardMiddlewareTest.class
 com/example/AppleBot/evaluation/EvaluationController$1.class
 com/example/AppleBot/tools/middleware/travelHook/PromptInjectionRedTeamTest.class
 com/example/AppleBot/tools/middleware/travelHook/FlightQueryGuardMiddlewareTest.class

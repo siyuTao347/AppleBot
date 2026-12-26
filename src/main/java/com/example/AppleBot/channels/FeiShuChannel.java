@@ -111,6 +111,9 @@ import static java.util.concurrent.Executors.*;
 @Component
 @RequiredArgsConstructor
 public class FeiShuChannel implements Channel {
+    /** 透传到 RuntimeContext 的当前逻辑轮次/链路 ID，供跨节点分布式工具去重使用。 */
+    public static final String CTX_TURN_ID = "applebot.turn_id";
+
     @Autowired(required = false)
     private TraceMiddleware traceMiddleware;
 
@@ -877,7 +880,8 @@ public class FeiShuChannel implements Channel {
         Msg userMsg = Msg.builder().role(MsgRole.USER).name(String.valueOf(userId))
                 .textContent(turn.getQuestion()).build();
         RuntimeContext runtime = RuntimeContext.builder()
-                .put(ChatTurnContext.class, new ChatTurnContext(userId, session.getSessionId())).build();
+                .put(ChatTurnContext.class, new ChatTurnContext(userId, session.getSessionId()))
+                .put(CTX_TURN_ID, turn.getTurnId()).build();
         InboundMessage inbound = InboundMessage.builder(
                         CHANNEL_ID, Peer.direct(compositeKey(userId, session.getSessionId())), List.of(userMsg))
                 .senderId(String.valueOf(userId)).runtimeContext(runtime).build();
@@ -1144,12 +1148,14 @@ public class FeiShuChannel implements Channel {
             trace.emit("hitl.resume", "interaction_id", pending.interactionId(), "kind", pending.kind(),
                     "tool", pending.toolCall().getName(), "call_id", pending.toolCall().getId(), "confirmed", confirmed);
         }
+        String logicalTurnId = StringUtils.hasText(pending.traceId()) ? pending.traceId() : turn.getTurnId();
         Flux<AgentEvent> stream;
         if (targetAgent != null) {
             RuntimeContext runtimeCtx = RuntimeContext.builder()
                     .userId(pending.userId())
                     .sessionId(pending.targetSessionId())
                     .put(TraceMiddleware.Span.class, trace)
+                    .put(CTX_TURN_ID, logicalTurnId)
                     .put(ChatTurnContext.class, new ChatTurnContext(turn.getUserId(), pending.sessionId()))
                     .build();
             stream = Flux.defer(() -> targetAgent.streamEvents(List.of(resumeMsg), runtimeCtx));
@@ -1157,6 +1163,7 @@ public class FeiShuChannel implements Channel {
             // GatewayBootstrap 未按显式 masterAgent ID 注册到 agentRegistry 时，走主路由流式入口可命同一 gw- 会话。
             RuntimeContext runtime = RuntimeContext.builder()
                     .put(TraceMiddleware.Span.class, trace)
+                    .put(CTX_TURN_ID, logicalTurnId)
                     .put(ChatTurnContext.class, new ChatTurnContext(turn.getUserId(), pending.sessionId()))
                     .build();
             InboundMessage inbound = InboundMessage.builder(
